@@ -5,7 +5,6 @@ featured: true
 order: 3
 summary: "Eduplex, a student e-learning dashboard in light and dark modes built around core visual design principles."
 year: 2024
-context: "ITI UI/UX track exercise · 2024"
 tools:
   - "Figma"
 team: false
@@ -32,4 +31,4 @@ process:
   - "Delivered complete light-mode and dark-mode versions of the student dashboard."
 ---
 
-Eduplex is a student e-learning dashboard featuring course cards, hours activity charts, a daily schedule, calendar, and assignments. Every section was designed and annotated around foundational UI principles in both light and dark themes.
+Eduplex is a student e-learning dashboard featuring course cards, hours activity charts, a daily schedule, calendar, and assignments. The layout was designed around foundational UI principles, with key sections annotated, in both light and dark themes.

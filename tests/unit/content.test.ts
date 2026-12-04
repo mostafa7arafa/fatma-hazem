@@ -67,11 +67,15 @@ describe('projects content collection', () => {
 
   it('sets team=true and exact role only for ser-el-sanaa, taxico, and resrvo', () => {
     const teamSlugs = new Set(['ser-el-sanaa', 'taxico', 'resrvo']);
+    const visualSoloSlugs = new Set(['iti-illustrator', 'iti-social']);
 
     for (const { data } of projects) {
       if (teamSlugs.has(data.slug)) {
         expect(data.team).toBe(true);
         expect(data.role).toBe('Team project · Fatma led design and research');
+      } else if (visualSoloSlugs.has(data.slug)) {
+        expect(data.team).toBe(false);
+        expect(data.role).toBe('Solo project · Visual design');
       } else {
         expect(data.team).toBe(false);
         expect(data.role).toBe('Solo project · UI/UX design');

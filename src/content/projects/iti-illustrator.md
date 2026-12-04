@@ -9,7 +9,7 @@ context: "ITI UI/UX track exercise · 2024"
 tools:
   - "Illustrator"
 team: false
-role: "Solo project · UI/UX design"
+role: "Solo project · Visual design"
 behanceUrl: "https://www.behance.net/gallery/202529865/ITI-illustrator-Tasks-MY-LOGO-MY-Flat-Character-"
 cover: "../../assets/projects/iti-illustrator/cover.webp"
 screens: []

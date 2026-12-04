@@ -5,7 +5,7 @@ featured: true
 order: 2
 summary: "Ride-hailing mobile app for riders and drivers: user research, competitive analysis, flows, site map, and sketches."
 year: 2024
-context: "ITI UI/UX track case study · 2024"
+context: "ITI team case study · 2024"
 tools:
   - "Figma"
 team: true

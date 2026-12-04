@@ -33,4 +33,4 @@ process:
   - "Applied three distinct color harmonies to the same interface: monochromatic purple, complementary terracotta and blue, and dark analogous yellow/orange/red (60/30/10)."
 ---
 
-Book Store is a mobile e-commerce UI study for browsing, previewing, and purchasing books. The same shopping and three-step checkout flow is explored across three color harmonies to test visual hierarchy and contrast.
+Book Store is a mobile e-commerce UI study for browsing, previewing, and purchasing books. The same shopping and three-step checkout flow is explored across three color harmonies.

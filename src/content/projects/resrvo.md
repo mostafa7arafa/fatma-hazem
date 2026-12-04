@@ -35,10 +35,10 @@ screens:
     alt: "Resrvo user persona Ali Salah with bio, personality, pain points, and goals, plus the start of the user journey map"
 problem: "Travelers face friction finding available rooms, comparing prices, understanding amenities, and trusting payment security. Hotels also need reliable tools to manage bookings, availability, and pricing."
 process:
-  - "Understand: user research, user interviews, survey of travelers across Arab countries, and competitive analysis of Airbnb, Elmosafer, and Booking."
+  - "Understand: user research, user interviews, survey of travelers (target audience: ages 16–60 across Arab countries), and competitive analysis of Airbnb, Elmosafer, and Booking."
   - "Define: user persona (Ali Salah), empathy map, value proposition canvas, and user journey map."
   - "Ideate: card sorting, information architecture, and reservation and payment user flows."
-  - "Design: low-fidelity wireframes, style guide (teal #2AB0B1, warm sand #C09B7A, Segoe UI), high-fidelity mobile screens, and interactive prototype."
+  - "Design: low-fidelity wireframes, style guide (teal #2AB0B1, warm sand #C09B7A, Segoe UI), high-fidelity mobile screens, and prototype."
 ---
 
-Resrvo is a hotel booking mobile app designed over six weeks for travelers across Arab countries. Survey findings highlighted inaccurate listings, limited search filters, and missing booking confirmations on arrival, shaping the search, trip planning, and checkout flows.
+Resrvo is a hotel booking mobile app designed over six weeks for travelers across Arab countries. Survey findings highlighted inaccurate listings, limited search filters, and missing booking confirmations on arrival.

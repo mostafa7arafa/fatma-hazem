@@ -37,8 +37,8 @@ process:
   - "Define: affinity diagram, customer and artisan personas, empathy maps, and journey maps."
   - "Ideate: information architecture and user flows for both the customer and artisan apps."
   - "Design: brand identity, paper sketches, wireframes, design system, 90+ screens across mobile, landing page, and admin dashboard."
-  - "Test: moderated usability testing with 5 users across 3 tasks each, followed by targeted screen redesigns."
-learned: "Usability testing revealed three friction points: a repeated profile link on the homepage was removed, the swipe-to-pay control was replaced with a press button, and the workshops search bar was redesigned so users stopped mistaking it for search results."
+  - "Test: usability testing with 5 users across 3 tasks each, followed by targeted screen redesigns."
+learned: "Usability testing revealed three friction points: the profile repeated at the top and bottom of the homepage was removed, the swipe-to-pay control was replaced with a press button, and the workshops search bar was redesigned so users stopped mistaking it for search results."
 ---
 
-Ser El Sanaa is an Arabic-first dual-app platform built for Egyptian handmade crafts over a 45+ day graduation sprint. The customer app supports browsing, custom item requests, and online workshops; the artisan app covers shop profiles, product publishing, orders, and earnings reports, backed by a landing page and RTL admin dashboard.
+Ser El Sanaa is an Arabic-first dual-app platform built for Egyptian handmade crafts over a 45+ day graduation project. The customer app supports browsing, custom item requests, and online workshops; the artisan app covers shop profiles, product publishing, orders, and earnings reports, backed by a landing page and RTL admin dashboard.
