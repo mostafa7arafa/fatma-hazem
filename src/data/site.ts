@@ -57,7 +57,7 @@ export const site: SiteData = {
     },
     {
       client: 'Lugmety',
-      what: 'Designed and built the website for a premium food delivery service in Saudi Arabia in Framer, and worked on the app revamp: market research, user journeys and personas.',
+      what: 'Designed and built the website for a premium food delivery service in Saudi Arabia in Framer, and worked with the team on the app revamp: market research, user journeys and personas.',
       url: 'https://lugmety.com/',
     },
     {

@@ -24,6 +24,7 @@ interface NavigatorWithHints extends Navigator {
 const teardowns = new WeakMap<HTMLElement, () => void>();
 let activeRoot: HTMLElement | null = null;
 let mountSeq = 0;
+let cachedWebgl2: boolean | null = null;
 
 export function teardownHero(root?: HTMLElement): void {
   const target = root ?? activeRoot;
@@ -40,24 +41,37 @@ export function teardownHero(root?: HTMLElement): void {
 }
 
 function detectWebGL2(): boolean {
+  if (cachedWebgl2 !== null) return cachedWebgl2;
   try {
     const canvas = document.createElement('canvas');
-    return canvas.getContext('webgl2') !== null;
+    const gl = canvas.getContext('webgl2');
+    if (gl) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      cachedWebgl2 = true;
+    } else {
+      cachedWebgl2 = false;
+    }
   } catch {
-    return false;
+    cachedWebgl2 = false;
   }
+  return cachedWebgl2;
 }
 
-function getQueryFlags(): { tierOverride: HeroTier | null; skipFpsProbe: boolean } {
+function getQueryFlags(): {
+  tierOverride: HeroTier | null;
+  skipFpsProbe: boolean;
+  isTestMode: boolean;
+} {
   try {
     const params = new URLSearchParams(window.location.search);
     const param = params.get('tier');
     const tierOverride =
       param === 'webgl' || param === 'css' || param === 'static' ? param : null;
     const skipFpsProbe = params.get('nofps') === '1';
-    return { tierOverride, skipFpsProbe };
+    const isTestMode = params.get('test') === '1';
+    return { tierOverride, skipFpsProbe, isTestMode };
   } catch {
-    return { tierOverride: null, skipFpsProbe: false };
+    return { tierOverride: null, skipFpsProbe: false, isTestMode: false };
   }
 }
 
@@ -99,8 +113,11 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
     saveData: nav.connection?.saveData,
   };
 
-  const { tierOverride, skipFpsProbe } = getQueryFlags();
-  const tier: HeroTier = tierOverride ?? chooseHeroTier(env);
+  const { tierOverride, skipFpsProbe, isTestMode } = getQueryFlags();
+  const exposeTestHooks = import.meta.env.DEV || isTestMode;
+  // Never let ?tier= override prefers-reduced-motion unless ?test=1 is also present
+  const effectiveOverride = env.reducedMotion && !isTestMode ? null : tierOverride;
+  const tier: HeroTier = effectiveOverride ?? chooseHeroTier(env);
   root.dataset.tier = tier;
   window.__hero = { tier, running: false };
 
@@ -142,7 +159,9 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
     canvas.setAttribute('aria-hidden', 'true');
     poster.appendChild(canvas);
 
-    window.__hero = { tier: 'webgl', running: false, highlighted: null };
+    window.__hero = exposeTestHooks
+      ? { tier: 'webgl', running: false, highlighted: null }
+      : { tier: 'webgl', running: false };
 
     const cards = cardLinks.map((el) => {
       const isSection = el.dataset.cardKind === 'section';
@@ -223,13 +242,13 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
         }
       },
       onHighlightChange(slug: string | null) {
-        if (window.__hero && window.__hero.tier === 'webgl') {
+        if (exposeTestHooks && window.__hero && window.__hero.tier === 'webgl') {
           window.__hero.highlighted = slug;
         }
       },
     });
 
-    if (window.__hero && window.__hero.tier === 'webgl') {
+    if (exposeTestHooks && window.__hero && window.__hero.tier === 'webgl') {
       window.__hero.raycastAt = handle.raycastAt;
     }
 

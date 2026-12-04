@@ -16,7 +16,7 @@ test.describe('WebGL constellation hero', () => {
   test('mounts WebGL canvas, highlights on hover/Tab with visible caption, and pauses offscreen or hidden', async ({
     page,
   }) => {
-    await page.goto('./?tier=webgl&nofps=1');
+    await page.goto('./?tier=webgl&nofps=1&test=1');
 
     const hero = page.locator('#hero');
     await expect(hero).toHaveAttribute('data-tier', 'webgl');
@@ -180,7 +180,7 @@ test.describe('WebGL constellation hero', () => {
     const page = await context.newPage();
 
     try {
-      await page.goto('./?tier=webgl&nofps=1');
+      await page.goto('./?tier=webgl&nofps=1&test=1');
 
       const hero = page.locator('#hero');
       await expect(hero).toHaveAttribute('data-tier', 'webgl');

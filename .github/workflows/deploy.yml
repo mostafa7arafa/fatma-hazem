@@ -1,7 +1,10 @@
 name: Check, Test, and Deploy
 
 on:
-  push: {}
+  push:
+    branches:
+      - main
+      - build/site
   pull_request: {}
   workflow_dispatch:
 
@@ -43,7 +46,7 @@ jobs:
         run: npm run e2e
 
       - name: Lighthouse CI
-        run: npm run lhci
+        run: npx lhci autorun --config=lighthouserc.ci.json
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'

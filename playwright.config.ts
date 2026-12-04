@@ -17,7 +17,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4321 --ignore-lock',
+    command: process.env.CI
+      ? 'npm run preview -- --port 4321 --ignore-lock'
+      : 'npm run build && npm run preview -- --port 4321 --ignore-lock',
     url: 'http://localhost:4321/fatma-hazem/',
     reuseExistingServer: !process.env.CI,
   },

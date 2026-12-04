@@ -29,7 +29,6 @@ const projects = defineCollection({
         problem: z.string().optional(),
         process: z.array(z.string()).optional(),
         learned: z.string().optional(),
-        pendingFatma: z.boolean().optional(),
       })
       .refine((data) => !data.featured || data.screens.length >= 3, {
         message: 'Featured projects must include at least 3 screens',

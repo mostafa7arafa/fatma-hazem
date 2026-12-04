@@ -44,8 +44,6 @@ export interface SceneOptions {
 }
 
 export interface HeroSceneHandle {
-  start(): void;
-  stop(): void;
   dispose(): void;
   raycastAt(clientX: number, clientY: number): string | null;
 }
@@ -1011,5 +1009,5 @@ export function createScene(
 
   start();
 
-  return { start, stop, dispose, raycastAt };
+  return { dispose, raycastAt };
 }
