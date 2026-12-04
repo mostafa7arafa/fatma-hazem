@@ -1,0 +1,41 @@
+:root {
+  /* Palette */
+  --c-deep: #060c2e;
+  --c-ground: #0a1446;
+  --c-field: #152166;
+  --c-ink: #eef1ff;
+  --c-ink-muted: #aeb8ee;
+  --c-glow: #8fa3ff;
+  --c-spark: #ffb98a;
+
+  /* Typography */
+  --f-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;
+  --f-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  /* Space scale */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2.5rem;
+  --s-7: 4rem;
+  --s-8: 7rem;
+
+  /* Motion */
+  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-fast: 180ms;
+  --m-base: 420ms;
+  --m-slow: 900ms;
+
+  /* Radius */
+  --r-card: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-fast: 0ms;
+    --m-base: 0ms;
+    --m-slow: 0ms;
+  }
+}

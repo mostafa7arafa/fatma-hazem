@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import bricolageLatinWoff2 from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import hankenLatinWoff2 from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import ContactLinks from '../components/ContactLinks.astro';
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0A1446" />
+    <title>{title}</title>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={bricolageLatinWoff2}
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={hankenLatinWoff2}
+      crossorigin
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#work">Skip to work</a>
+    <header class="site-header">
+      <a class="site-monogram" href={withBase('/')} aria-label={`${site.name} — Home`}>FH</a>
+      <div class="site-header-right">
+        <nav aria-label="Primary">
+          <ul class="site-nav-list">
+            <li><a href={withBase('/#work')}>Work</a></li>
+            <li><a href={withBase('/#experience')}>Experience</a></li>
+            <li><a href={withBase('/#about')}>About</a></li>
+            <li><a href={withBase('/#contact')}>Contact</a></li>
+          </ul>
+        </nav>
+        <ContactLinks variant="header" />
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer id="contact" class="site-footer">
+      <p class="site-footer-name">{site.name}</p>
+      <ContactLinks variant="footer" />
+    </footer>
+  </body>
+</html>

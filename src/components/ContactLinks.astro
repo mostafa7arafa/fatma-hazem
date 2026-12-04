@@ -1,0 +1,26 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  variant: 'hero' | 'header' | 'footer';
+}
+
+const { variant } = Astro.props;
+const emailLabel = variant === 'header' ? 'Email' : site.email;
+---
+
+<ul class={`contact-links contact--${variant}`}>
+  <li>
+    <a href={`mailto:${site.email}`}>{emailLabel}</a>
+  </li>
+  <li>
+    <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+  </li>
+  <li>
+    <a href={site.behance} target="_blank" rel="noopener">Behance</a>
+  </li>
+  <li>
+    <a href={withBase(site.cvPath)} download>Download CV</a>
+  </li>
+</ul>

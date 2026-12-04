@@ -1,16 +1,25 @@
 ---
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fatma Hazem — UI/UX & Product Designer</title>
-  </head>
-  <body>
-    <main>
-      <h1>Fatma Hazem</h1>
-    </main>
-  </body>
-</html>
+<Base
+  title={`${site.name} — ${site.title}`}
+  description={site.heroLine}
+>
+  <section id="work" class="placeholder-work">
+    <h1>{site.name}</h1>
+    <p>{site.heroLine}</p>
+  </section>
+</Base>
+
+<style>
+  .placeholder-work {
+    padding: var(--s-7) var(--s-5);
+  }
+
+  .placeholder-work p {
+    margin-top: var(--s-4);
+    color: var(--c-ink-muted);
+  }
+</style>
