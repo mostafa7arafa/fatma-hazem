@@ -191,12 +191,17 @@ test.describe('WebGL constellation hero', () => {
       expect(h1Box).not.toBeNull();
       expect(h1Box!.y + h1Box!.height).toBeLessThanOrEqual(844);
 
-      const chipOverlap = await page.evaluate(() => {
+      const chipCheck = await page.evaluate(() => {
+        const heroDbg = (
+          window as unknown as {
+            __hero?: { raycastAt?: (x: number, y: number) => string | null };
+          }
+        ).__hero;
         const chips = Array.from(
           document.querySelectorAll<HTMLElement>('[data-hero-labels] .hero-label-chip'),
         ).filter((el) => Number.parseFloat(getComputedStyle(el).opacity) > 0.5);
         const rects = chips.map((el) => ({
-          slug: el.dataset.labelSlug,
+          slug: el.dataset.labelSlug ?? '',
           r: el.getBoundingClientRect(),
         }));
         const overlaps: string[] = [];
@@ -209,10 +214,18 @@ test.describe('WebGL constellation hero', () => {
             }
           }
         }
-        return { visibleCount: rects.length, overlaps };
+        const occlusionMismatches: string[] = [];
+        for (const item of rects) {
+          const hit = heroDbg?.raycastAt?.(item.r.left + 16, item.r.top + item.r.height / 2);
+          if (hit !== item.slug) {
+            occlusionMismatches.push(`${item.slug} -> hit ${hit}`);
+          }
+        }
+        return { visibleCount: rects.length, overlaps, occlusionMismatches };
       });
-      expect(chipOverlap.visibleCount).toBeGreaterThanOrEqual(1);
-      expect(chipOverlap.overlaps).toEqual([]);
+      expect(chipCheck.visibleCount).toBeGreaterThanOrEqual(1);
+      expect(chipCheck.overlaps).toEqual([]);
+      expect(chipCheck.occlusionMismatches).toEqual([]);
 
       // Wheel over hero scrolls the page
       const posterBox = await page.locator('[data-hero-poster]').boundingBox();

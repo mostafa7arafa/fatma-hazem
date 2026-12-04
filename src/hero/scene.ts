@@ -47,6 +47,7 @@ export interface HeroSceneHandle {
   start(): void;
   stop(): void;
   dispose(): void;
+  raycastAt(clientX: number, clientY: number): string | null;
 }
 
 interface CardMeshState {
@@ -127,6 +128,7 @@ void main() {
   color = mix(color, uFogColor, fogFactor * uFogStrength);
 
   gl_FragColor = vec4(color, alpha * tex.a);
+  #include <colorspace_fragment>
 }
 `;
 
@@ -196,32 +198,33 @@ function createSectionCardTexture(
 
     // 1px #8FA3FF/40% inner border (scaled by DPR)
     const borderW = Math.max(1.5, scale);
-    const inset = borderW * 2;
-    const r = Math.min(18 * scale, height * 0.28);
-    ctx.strokeStyle = 'rgba(143, 163, 255, 0.4)';
+    const inset = borderW * 1.5;
+    const r = Math.min(14 * scale, height * 0.28);
+    ctx.strokeStyle = 'rgba(143, 163, 255, 0.45)';
     ctx.lineWidth = borderW;
     ctx.beginPath();
     ctx.roundRect(inset, inset, width - inset * 2, height - inset * 2, r);
     ctx.stroke();
 
-    const padX = Math.round(width * 0.08);
     ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
     const textW = ctx.measureText(label).width;
-    const arrowGap = fontSize * 0.42;
+    const arrowGap = fontSize * 0.45;
     const arrowLen = fontSize * 0.65;
+    const contentW = textW + arrowGap + arrowLen;
+    const startX = Math.max(Math.round(width * 0.08), Math.round((width - contentW) / 2));
 
     ctx.fillStyle = '#EEF1FF';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(label, padX, height / 2);
+    ctx.fillText(label, startX, height / 2);
 
     // Crisp right arrow drawn as a vector path right after measured text + gap
-    const arrowStartX = padX + textW + arrowGap;
+    const arrowStartX = startX + textW + arrowGap;
     const head = fontSize * 0.24;
     const midY = height / 2;
 
     ctx.strokeStyle = '#FFB98A';
-    ctx.lineWidth = Math.max(2, fontSize * 0.085);
+    ctx.lineWidth = Math.max(2, fontSize * 0.09);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -432,11 +435,12 @@ export function createScene(
       const isSection = c.kind === 'section' || !c.cover;
       if (!isSection) return null;
       const r = initialRects[idx];
+      if (!r || r.width === 0 || r.height === 0) return null;
       return {
         idx,
         label: c.label,
-        width: Math.min(720, Math.max(300, Math.round((r?.width || 180) * sectionScale))),
-        height: Math.min(280, Math.max(100, Math.round((r?.height || 56) * sectionScale))),
+        width: Math.min(720, Math.max(160, Math.round(r.width * sectionScale))),
+        height: Math.min(280, Math.max(72, Math.round(r.height * sectionScale))),
       };
     })
     .filter((s): s is NonNullable<typeof s> => s !== null);
@@ -553,10 +557,18 @@ export function createScene(
 
   const projectBL = new Vector3();
   const projectTR = new Vector3();
+  const occlusionRaycaster = new Raycaster();
+  const occlusionNdc = new Vector2();
 
   const updateProjectedCaptions = () => {
     const rect = container.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
+
+    camera.updateMatrixWorld();
+    const visibleMeshes = cardStates.filter((s) => s.mesh.visible).map((s) => s.mesh);
+    for (const m of visibleMeshes) {
+      m.updateMatrixWorld();
+    }
 
     for (const state of cardStates) {
       if (!state.chipEl) continue;
@@ -599,7 +611,6 @@ export function createScene(
       const rightPx = (projectTR.x * 0.5 + 0.5) * rect.width;
       const topPx = (-projectTR.y * 0.5 + 0.5) * rect.height;
 
-      // Never clamp off-screen chips into view: hide if outside poster bounds
       const chipX = leftPx + 8;
       const chipY = bottomPx - 36;
       const outOfBounds =
@@ -614,6 +625,20 @@ export function createScene(
         chipY > rect.height - 12;
 
       if (outOfBounds) {
+        state.chipEl.style.opacity = '0';
+        state.chipEl.style.pointerEvents = 'none';
+        continue;
+      }
+
+      // Batch 2 A: Raycast at the chip anchor point; show chip ONLY if this card is front-most
+      const anchorX = chipX + 16;
+      const anchorY = chipY + 14;
+      occlusionNdc.set((anchorX / rect.width) * 2 - 1, -((anchorY / rect.height) * 2 - 1));
+      occlusionRaycaster.setFromCamera(occlusionNdc, camera);
+      const hits = occlusionRaycaster.intersectObjects(visibleMeshes, false);
+      const isFrontMost = hits.length > 0 && hits[0].object === state.mesh;
+
+      if (!isFrontMost) {
         state.chipEl.style.opacity = '0';
         state.chipEl.style.pointerEvents = 'none';
         continue;
@@ -978,7 +1003,13 @@ export function createScene(
     renderer.dispose();
   };
 
+  const raycastAt = (clientX: number, clientY: number): string | null => {
+    if (!updatePointerNdc(clientX, clientY)) return null;
+    const hit = pickCard();
+    return hit ? hit.input.slug : null;
+  };
+
   start();
 
-  return { start, stop, dispose };
+  return { start, stop, dispose, raycastAt };
 }

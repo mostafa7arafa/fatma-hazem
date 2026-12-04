@@ -9,6 +9,7 @@ declare global {
       tier: HeroTier;
       running: boolean;
       highlighted?: string | null;
+      raycastAt?: (clientX: number, clientY: number) => string | null;
     };
   }
 }
@@ -227,6 +228,10 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
         }
       },
     });
+
+    if (window.__hero && window.__hero.tier === 'webgl') {
+      window.__hero.raycastAt = handle.raycastAt;
+    }
 
     const cleanupWebgl = () => {
       disposed = true;

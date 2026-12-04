@@ -84,6 +84,22 @@ const sectionCards = [
                 class="hero-card hero-card--section"
               >
                 <span class="hero-section-label">{item.label}</span>
+                <svg
+                  class="hero-section-arrow"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </a>
             </li>
           ))
@@ -221,6 +237,7 @@ const sectionCards = [
 
   .hero[data-webgl-settled] .hero-card-image,
   .hero[data-webgl-settled] .hero-section-label,
+  .hero[data-webgl-settled] .hero-section-arrow,
   .hero[data-webgl-ready] .hero-card-caption {
     opacity: 0;
   }
@@ -368,11 +385,17 @@ const sectionCards = [
   }
 
   .hero-card--section {
-    padding: var(--s-3) var(--s-4);
+    padding: 0.8em 1.4em;
     background-color: var(--c-field);
-    min-height: 3.5rem;
-    display: flex;
+    border: 1px solid rgb(143 163 255 / 0.4);
+    display: inline-flex;
     align-items: center;
+    gap: 0.55em;
+    white-space: nowrap;
+  }
+
+  .hero[data-webgl-settled] .hero-card--section {
+    border-color: transparent;
   }
 
   .hero-section-label {
@@ -381,6 +404,11 @@ const sectionCards = [
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--c-ink);
+  }
+
+  .hero-section-arrow {
+    color: var(--c-spark);
+    flex-shrink: 0;
   }
 
   /* Constellation placement (desktop): <=15% corner overlap, all titles & section cards visible */
@@ -432,36 +460,36 @@ const sectionCards = [
   }
 
   .hero-slot--section-1 {
-    width: 9.5rem;
+    width: fit-content;
     top: 84%;
     left: 2%;
     z-index: 3;
     transform: translate3d(0, 0, 0) scale(0.92) rotate(1.5deg);
   }
   .hero-slot--section-1 .hero-card {
-    filter: brightness(0.9);
+    filter: brightness(0.95);
   }
 
   .hero-slot--section-2 {
-    width: 13.5rem;
+    width: fit-content;
     top: 82%;
-    left: 30%;
+    left: 28%;
     z-index: 3;
-    transform: translate3d(0, 0, 0) scale(0.88) rotate(-2deg);
+    transform: translate3d(0, 0, 0) scale(0.92) rotate(-2deg);
   }
   .hero-slot--section-2 .hero-card {
-    filter: brightness(0.88);
+    filter: brightness(0.95);
   }
 
   .hero-slot--section-3 {
-    width: 9.5rem;
+    width: fit-content;
     top: 76%;
-    left: 70%;
+    left: 72%;
     z-index: 3;
-    transform: translate3d(0, 0, 0) scale(0.86) rotate(2deg);
+    transform: translate3d(0, 0, 0) scale(0.92) rotate(2deg);
   }
   .hero-slot--section-3 .hero-card {
-    filter: brightness(0.86);
+    filter: brightness(0.95);
   }
 
   @media (max-width: 1120px) {
@@ -509,8 +537,8 @@ const sectionCards = [
 
     .hero-slot {
       position: absolute;
-      width: 72vw;
-      max-width: 19rem;
+      width: 58vw;
+      max-width: 15.5rem;
     }
 
     .hero-card-image {
@@ -522,29 +550,29 @@ const sectionCards = [
     }
 
     .hero-slot--1 {
-      top: 2%;
-      left: 2%;
+      top: 1%;
+      left: 0;
       z-index: 5;
-      transform: translate3d(0, 0, 0) scale(1) rotate(-2.5deg);
+      transform: translate3d(0, 0, 0) scale(1) rotate(-2deg);
     }
 
     .hero-slot--2 {
-      top: 30%;
+      top: 29%;
       left: auto;
-      right: 2%;
-      width: 68vw;
-      max-width: 18rem;
+      right: 0;
+      width: 58vw;
+      max-width: 15.5rem;
       z-index: 4;
-      transform: translate3d(0, 0, 0) scale(0.94) rotate(3deg);
+      transform: translate3d(0, 0, 0) scale(0.96) rotate(2.5deg);
     }
 
     .hero-slot--3 {
-      top: 56%;
-      left: 6%;
-      width: 64vw;
-      max-width: 17rem;
+      top: 59%;
+      left: 2%;
+      width: 56vw;
+      max-width: 15rem;
       z-index: 3;
-      transform: translate3d(0, 0, 0) scale(0.88) rotate(-3.5deg);
+      transform: translate3d(0, 0, 0) scale(0.92) rotate(-3deg);
     }
 
     .hero-slot--2 .hero-card-caption,
