@@ -107,10 +107,10 @@ const sectionCards = [
     width: 100%;
     max-width: 96rem;
     margin: 0 auto;
-    padding: var(--s-5) var(--s-5) var(--s-7);
+    padding: var(--s-5) var(--s-5) var(--s-6);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
-    gap: var(--s-6);
+    grid-template-columns: minmax(29.5rem, 1.05fr) minmax(0, 1.75fr);
+    gap: var(--s-5);
     align-items: end;
   }
 
@@ -141,6 +141,12 @@ const sectionCards = [
     margin-top: var(--s-2);
   }
 
+  .hero-contact :global(.contact--hero) {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: var(--s-3) var(--s-4);
+  }
+
   .hero-all-work {
     align-self: flex-start;
     margin-top: var(--s-2);
@@ -152,7 +158,8 @@ const sectionCards = [
   .hero-poster {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 16 / 12;
+    min-height: 34rem;
     align-self: center;
   }
 
@@ -167,7 +174,7 @@ const sectionCards = [
 
   .hero-slot {
     position: absolute;
-    width: clamp(13rem, 22vw, 21rem);
+    width: clamp(11.5rem, 17vw, 17.5rem);
   }
 
   .hero-card {
@@ -213,7 +220,7 @@ const sectionCards = [
 
   .hero-card-title {
     font-family: var(--f-display);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--c-ink);
   }
@@ -229,34 +236,34 @@ const sectionCards = [
   }
 
   .hero-card--section {
-    padding: var(--s-4) var(--s-5);
+    padding: var(--s-3) var(--s-4);
     background-color: var(--c-field);
-    min-height: 4.5rem;
+    min-height: 3.5rem;
     display: flex;
     align-items: center;
   }
 
   .hero-section-label {
     font-family: var(--f-display);
-    font-size: 1.0625rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--c-ink);
   }
 
-  /* Constellation placement (desktop) */
+  /* Constellation placement (desktop): <=15% corner overlap, all titles & section cards visible */
   .hero-slot--1 {
-    top: 8%;
-    left: 6%;
+    top: 3%;
+    left: 2%;
     z-index: 5;
     transform: translate3d(0, 0, 0) scale(1) rotate(-2deg);
   }
 
   .hero-slot--2 {
-    top: 2%;
-    left: 44%;
+    top: 1%;
+    left: 39%;
     z-index: 4;
-    transform: translate3d(0, 0, 0) scale(0.92) rotate(3deg);
+    transform: translate3d(0, 0, 0) scale(0.92) rotate(2.5deg);
   }
   .hero-slot--2 .hero-card {
     filter: brightness(0.94);
@@ -264,65 +271,76 @@ const sectionCards = [
 
   .hero-slot--3 {
     top: 44%;
-    left: 24%;
+    left: 8%;
     z-index: 4;
-    transform: translate3d(0, 0, 0) scale(0.94) rotate(-3deg);
+    transform: translate3d(0, 0, 0) scale(0.94) rotate(-2deg);
   }
   .hero-slot--3 .hero-card {
     filter: brightness(0.92);
   }
 
   .hero-slot--4 {
-    top: 34%;
-    left: 68%;
+    top: 38%;
+    left: 48%;
     z-index: 3;
-    transform: translate3d(0, 0, 0) scale(0.84) rotate(4deg);
+    transform: translate3d(0, 0, 0) scale(0.86) rotate(3deg);
   }
   .hero-slot--4 .hero-card {
-    filter: brightness(0.82);
+    filter: brightness(0.84);
   }
 
   .hero-slot--5 {
-    top: 66%;
-    left: 56%;
+    top: 6%;
+    left: 74%;
     z-index: 2;
-    transform: translate3d(0, 0, 0) scale(0.78) rotate(-4deg);
+    transform: translate3d(0, 0, 0) scale(0.8) rotate(-3deg);
   }
   .hero-slot--5 .hero-card {
-    filter: brightness(0.76);
+    filter: brightness(0.78);
   }
 
   .hero-slot--section-1 {
-    width: 11.5rem;
-    top: 64%;
+    width: 9.5rem;
+    top: 84%;
     left: 2%;
     z-index: 3;
-    transform: translate3d(0, 0, 0) scale(0.88) rotate(2deg);
+    transform: translate3d(0, 0, 0) scale(0.92) rotate(1.5deg);
   }
   .hero-slot--section-1 .hero-card {
-    filter: brightness(0.88);
+    filter: brightness(0.9);
   }
 
   .hero-slot--section-2 {
     width: 13.5rem;
-    top: 12%;
-    left: 82%;
-    z-index: 2;
-    transform: translate3d(0, 0, 0) scale(0.8) rotate(-3deg);
+    top: 82%;
+    left: 30%;
+    z-index: 3;
+    transform: translate3d(0, 0, 0) scale(0.88) rotate(-2deg);
   }
   .hero-slot--section-2 .hero-card {
-    filter: brightness(0.8);
+    filter: brightness(0.88);
   }
 
   .hero-slot--section-3 {
-    width: 10.5rem;
-    top: 84%;
-    left: 26%;
-    z-index: 2;
-    transform: translate3d(0, 0, 0) scale(0.82) rotate(3deg);
+    width: 9.5rem;
+    top: 76%;
+    left: 70%;
+    z-index: 3;
+    transform: translate3d(0, 0, 0) scale(0.86) rotate(2deg);
   }
   .hero-slot--section-3 .hero-card {
-    filter: brightness(0.82);
+    filter: brightness(0.86);
+  }
+
+  @media (max-width: 1120px) {
+    .hero-inner {
+      grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.45fr);
+    }
+
+    .hero-contact :global(.contact--hero) {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
   }
 
   @media (max-width: 760px) {
@@ -332,19 +350,27 @@ const sectionCards = [
 
     .hero-inner {
       grid-template-columns: 1fr;
-      gap: var(--s-6);
-      padding: var(--s-4) var(--s-4) var(--s-7);
+      gap: var(--s-4);
+      padding: var(--s-2) var(--s-4) var(--s-6);
+    }
+
+    .hero-copy {
+      gap: var(--s-2);
+      padding-bottom: 0;
     }
 
     .hero-poster {
       order: -1;
       aspect-ratio: auto;
+      min-height: 0;
+      max-height: 46svh;
+      overflow: hidden;
     }
 
     .hero-cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-3);
+      gap: var(--s-2);
       height: auto;
     }
 
@@ -354,13 +380,21 @@ const sectionCards = [
       transform: none;
     }
 
+    .hero-card-image {
+      aspect-ratio: 16 / 10;
+    }
+
+    .hero-card-caption {
+      padding: var(--s-2) var(--s-3);
+    }
+
     .hero-slot--1 {
       grid-column: 1 / -1;
     }
 
     .hero-slot--2,
     .hero-slot--4 {
-      transform: translateY(var(--s-3));
+      transform: translateY(var(--s-2));
     }
 
     .hero-slot--2 .hero-card-caption,

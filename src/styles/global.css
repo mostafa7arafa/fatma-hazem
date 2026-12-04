@@ -66,8 +66,7 @@ h3 {
   font-weight: 600;
 }
 
-p,
-li {
+p {
   max-width: 68ch;
 }
 
@@ -204,8 +203,8 @@ main {
 }
 
 .contact--hero {
-  gap: var(--s-5);
-  font-size: 1rem;
+  gap: var(--s-4);
+  font-size: 0.9375rem;
   color: var(--c-ink);
 }
 
@@ -221,4 +220,30 @@ main {
 
 .contact--footer a:hover {
   color: var(--c-spark);
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    padding: var(--s-3) var(--s-4);
+    flex-wrap: nowrap;
+    gap: var(--s-3);
+  }
+
+  .site-header-right {
+    gap: var(--s-3);
+  }
+
+  .site-nav-list {
+    flex-wrap: nowrap;
+    gap: var(--s-3);
+  }
+
+  .site-nav-list a {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .site-header .contact--header {
+    display: none;
+  }
 }
