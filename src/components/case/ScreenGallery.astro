@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface ScreenItem {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  screens: ScreenItem[];
+}
+
+const { screens } = Astro.props;
+---
+
+<section class="screen-gallery" aria-label="Project screens">
+  <div class="screen-gallery-inner">
+    {
+      screens.map((screen) => {
+        const targetWidth = Math.min(1600, screen.src.width);
+        const targetHeight = Math.round((targetWidth / screen.src.width) * screen.src.height);
+        return (
+          <figure class="screen-figure">
+            <div class="screen-frame">
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                width={targetWidth}
+                height={targetHeight}
+                sizes="(max-width: 900px) 100vw, 82rem"
+                loading="lazy"
+                class="screen-image"
+              />
+            </div>
+            {screen.caption && <figcaption class="screen-caption">{screen.caption}</figcaption>}
+          </figure>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  .screen-gallery {
+    background-color: var(--c-field);
+    padding: var(--s-7) var(--s-5);
+  }
+
+  .screen-gallery-inner {
+    max-width: 82rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-7);
+  }
+
+  .screen-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .screen-frame {
+    border-radius: var(--r-card);
+    overflow: hidden;
+    background-color: var(--c-deep);
+    box-shadow: 0 24px 48px -12px rgb(6 12 46 / 0.7);
+  }
+
+  .screen-image {
+    width: 100%;
+    height: auto;
+  }
+
+  .screen-caption {
+    font-size: 0.9375rem;
+    color: var(--c-ink-muted);
+    max-width: 68ch;
+  }
+
+  @media (max-width: 760px) {
+    .screen-gallery {
+      padding: var(--s-6) var(--s-4);
+    }
+
+    .screen-gallery-inner {
+      gap: var(--s-6);
+    }
+  }
+</style>

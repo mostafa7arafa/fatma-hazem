@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  nextProject: CollectionEntry<'projects'>;
+}
+
+const { nextProject } = Astro.props;
+---
+
+<nav class="next-project" aria-label="Next project">
+  <div class="next-project-inner">
+    <a class="next-project-link" href={withBase(`/work/${nextProject.data.slug}/`)}>
+      <span class="next-project-text">
+        <span class="next-project-title">Next: {nextProject.data.title}</span>
+        <span class="next-project-summary">{nextProject.data.summary}</span>
+      </span>
+      <span class="next-project-thumb">
+        <Image
+          src={nextProject.data.cover}
+          alt={nextProject.data.title}
+          width={480}
+          height={Math.round((480 / nextProject.data.cover.width) * nextProject.data.cover.height)}
+          sizes="(max-width: 760px) 100vw, 22rem"
+          loading="lazy"
+          class="next-project-image"
+        />
+      </span>
+    </a>
+  </div>
+</nav>
+
+<style>
+  .next-project {
+    background-color: var(--c-ground);
+    padding: var(--s-7) var(--s-5);
+  }
+
+  .next-project-inner {
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  .next-project-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: var(--s-6);
+    align-items: center;
+    text-decoration: none;
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background-color: var(--c-field);
+    box-shadow: 0 24px 48px -12px rgb(6 12 46 / 0.7);
+    transition:
+      transform var(--m-base) var(--m-ease-out),
+      box-shadow var(--m-base) var(--m-ease-out);
+  }
+
+  .next-project-link:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 32px 60px -12px rgb(6 12 46 / 0.85);
+    color: var(--c-ink);
+  }
+
+  .next-project-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .next-project-title {
+    font-family: var(--f-display);
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--c-ink);
+    transition: color var(--m-fast) var(--m-ease-out);
+  }
+
+  .next-project-link:hover .next-project-title {
+    color: var(--c-spark);
+  }
+
+  .next-project-summary {
+    color: var(--c-ink-muted);
+    max-width: 52ch;
+  }
+
+  .next-project-thumb {
+    display: block;
+    border-radius: var(--r-card);
+    overflow: hidden;
+    background-color: var(--c-deep);
+  }
+
+  .next-project-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  @media (max-width: 760px) {
+    .next-project {
+      padding: var(--s-6) var(--s-4);
+    }
+
+    .next-project-link {
+      grid-template-columns: 1fr;
+      gap: var(--s-4);
+    }
+  }
+</style>
