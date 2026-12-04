@@ -6,5 +6,6 @@ dist/
 .astro/
 playwright-report/
 test-results/
+.lighthouseci/
 .DS_Store
 .impeccable/config.local.json
