@@ -30,6 +30,9 @@ jobs:
       - name: Install Poppler utilities
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
+      - name: Build site
+        run: npm run build
+
       - name: Unit tests
         run: npm test
 
@@ -41,9 +44,6 @@ jobs:
 
       - name: Lighthouse CI
         run: npm run lhci
-
-      - name: Build site
-        run: npm run build
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'

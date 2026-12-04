@@ -118,6 +118,10 @@ void main() {
   vec3 rimTint = mix(uGlowColor, uSparkColor, uHover);
   color += rimTint * (edgeBand * mix(0.24, 0.52, uHover) + fresnel * 0.16);
 
+  // Crisp 1px-equivalent #FFB98A spark border on hovered/focused card
+  float activeBorder = smoothstep(-0.016, -0.004, dist) * (1.0 - smoothstep(-0.002, 0.006, dist));
+  color = mix(color, uSparkColor, activeBorder * uHover);
+
   float depth = length(vViewPos);
   float fogFactor = smoothstep(uFogNear, uFogFar, depth);
   color = mix(color, uFogColor, fogFactor * uFogStrength);
@@ -145,16 +149,42 @@ function createGlowTexture(): CanvasTexture {
   return tex;
 }
 
+function computeSharedSectionFontSize(
+  specs: { label: string; width: number; height: number }[],
+): number {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  if (!ctx || specs.length === 0) return 32;
+
+  let sharedSize = Math.min(...specs.map((s) => Math.round(s.height * 0.42)));
+
+  for (const spec of specs) {
+    const padX = Math.round(spec.width * 0.08);
+    const maxContentW = spec.width - padX * 2;
+    let size = sharedSize;
+    while (size >= 14) {
+      ctx.font = `600 ${size}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
+      const textW = ctx.measureText(spec.label).width;
+      const arrowGap = size * 0.42;
+      const arrowLen = size * 0.65;
+      if (textW + arrowGap + arrowLen <= maxContentW) {
+        break;
+      }
+      size -= 1;
+    }
+    sharedSize = Math.min(sharedSize, size);
+  }
+
+  return sharedSize;
+}
+
 function createSectionCardTexture(
   label: string,
-  cssWidth: number,
-  cssHeight: number,
-  dprCap: number,
+  width: number,
+  height: number,
+  fontSize: number,
+  scale: number,
 ): CanvasTexture {
-  const scale = Math.min(2, Math.max(1.5, dprCap));
-  const width = Math.min(720, Math.max(300, Math.round((cssWidth || 180) * scale)));
-  const height = Math.min(280, Math.max(100, Math.round((cssHeight || 56) * scale)));
-
   const c = document.createElement('canvas');
   c.width = width;
   c.height = height;
@@ -174,24 +204,11 @@ function createSectionCardTexture(
     ctx.roundRect(inset, inset, width - inset * 2, height - inset * 2, r);
     ctx.stroke();
 
-    // F2: Measure label and shrink font to fit with >= 8% horizontal padding + arrow
     const padX = Math.round(width * 0.08);
-    const maxContentW = width - padX * 2;
-    let fontSize = Math.round(height * 0.42);
-    let textW = 0;
-    let arrowGap = 0;
-    let arrowLen = 0;
-
-    while (fontSize >= 14) {
-      ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
-      textW = ctx.measureText(label).width;
-      arrowGap = fontSize * 0.42;
-      arrowLen = fontSize * 0.65;
-      if (textW + arrowGap + arrowLen <= maxContentW) {
-        break;
-      }
-      fontSize -= 1;
-    }
+    ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
+    const textW = ctx.measureText(label).width;
+    const arrowGap = fontSize * 0.42;
+    const arrowLen = fontSize * 0.65;
 
     ctx.fillStyle = '#EEF1FF';
     ctx.textBaseline = 'middle';
@@ -409,6 +426,29 @@ export function createScene(
     }
   };
 
+  const sectionScale = Math.min(2, Math.max(1.5, opts.dprCap));
+  const sectionSpecs = cards
+    .map((c, idx) => {
+      const isSection = c.kind === 'section' || !c.cover;
+      if (!isSection) return null;
+      const r = initialRects[idx];
+      return {
+        idx,
+        label: c.label,
+        width: Math.min(720, Math.max(300, Math.round((r?.width || 180) * sectionScale))),
+        height: Math.min(280, Math.max(100, Math.round((r?.height || 56) * sectionScale))),
+      };
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  let sharedSectionFontSize: number | null = null;
+  const getSharedSectionFontSize = () => {
+    if (sharedSectionFontSize === null) {
+      sharedSectionFontSize = computeSharedSectionFontSize(sectionSpecs);
+    }
+    return sharedSectionFontSize;
+  };
+
   for (let i = 0; i < cards.length; i++) {
     const input = cards[i];
     const elRect = initialRects[i];
@@ -469,12 +509,22 @@ export function createScene(
     };
     cardStates.push(state);
 
-    if (isSection) {
-      const cssW = elRect?.width ?? 180;
-      const cssH = elRect?.height ?? 56;
+    if (!elRect || elRect.width === 0 || elRect.height === 0) {
+      mesh.visible = false;
+      onTextureDone();
+    } else if (isSection) {
+      const spec = sectionSpecs.find((s) => s.idx === i);
+      const texW = spec?.width ?? 360;
+      const texH = spec?.height ?? 112;
       const buildSectionTex = () => {
         if (destroyed) return;
-        const tex = createSectionCardTexture(input.label, cssW, cssH, opts.dprCap);
+        const tex = createSectionCardTexture(
+          input.label,
+          texW,
+          texH,
+          getSharedSectionFontSize(),
+          sectionScale,
+        );
         tex.anisotropy = maxAniso;
         ownedTextures.push(tex);
         material.uniforms.uMap.value = tex;
@@ -501,7 +551,8 @@ export function createScene(
     }
   }
 
-  const projectVec = new Vector3();
+  const projectBL = new Vector3();
+  const projectTR = new Vector3();
 
   const updateProjectedCaptions = () => {
     const rect = container.getBoundingClientRect();
@@ -509,20 +560,68 @@ export function createScene(
 
     for (const state of cardStates) {
       if (!state.chipEl) continue;
+
+      if (!state.mesh.visible) {
+        state.chipEl.style.opacity = '0';
+        state.chipEl.style.pointerEvents = 'none';
+        continue;
+      }
+
+      // Check DOM card is not clipped outside .hero-poster
+      const elRect = state.input.el?.getBoundingClientRect();
+      const domClipped =
+        !elRect ||
+        elRect.width === 0 ||
+        elRect.height === 0 ||
+        elRect.bottom <= rect.top + 8 ||
+        elRect.top >= rect.bottom - 8 ||
+        elRect.right <= rect.left + 8 ||
+        elRect.left >= rect.right - 8;
+
       const halfW = state.mesh.scale.x * 0.5;
       const halfH = state.mesh.scale.y * 0.5;
-      projectVec.set(
+      projectBL.set(
         state.mesh.position.x - halfW,
         state.mesh.position.y - halfH,
         state.mesh.position.z,
       );
-      projectVec.project(camera);
+      projectBL.project(camera);
 
-      const rawX = (projectVec.x * 0.5 + 0.5) * rect.width + 8;
-      const rawY = (-projectVec.y * 0.5 + 0.5) * rect.height - 34;
-      const x = Math.max(4, Math.min(rect.width - 140, rawX));
-      const y = Math.max(4, Math.min(rect.height - 44, rawY));
-      state.chipEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      projectTR.set(
+        state.mesh.position.x + halfW,
+        state.mesh.position.y + halfH,
+        state.mesh.position.z,
+      );
+      projectTR.project(camera);
+
+      const leftPx = (projectBL.x * 0.5 + 0.5) * rect.width;
+      const bottomPx = (-projectBL.y * 0.5 + 0.5) * rect.height;
+      const rightPx = (projectTR.x * 0.5 + 0.5) * rect.width;
+      const topPx = (-projectTR.y * 0.5 + 0.5) * rect.height;
+
+      // Never clamp off-screen chips into view: hide if outside poster bounds
+      const chipX = leftPx + 8;
+      const chipY = bottomPx - 36;
+      const outOfBounds =
+        domClipped ||
+        rightPx < 0 ||
+        leftPx > rect.width ||
+        bottomPx < 0 ||
+        topPx > rect.height ||
+        chipX < -4 ||
+        chipX > rect.width - 40 ||
+        chipY < -4 ||
+        chipY > rect.height - 12;
+
+      if (outOfBounds) {
+        state.chipEl.style.opacity = '0';
+        state.chipEl.style.pointerEvents = 'none';
+        continue;
+      }
+
+      state.chipEl.style.opacity = '';
+      state.chipEl.style.pointerEvents = '';
+      state.chipEl.style.transform = `translate3d(${chipX.toFixed(1)}px, ${chipY.toFixed(1)}px, 0)`;
     }
   };
 
@@ -545,6 +644,7 @@ export function createScene(
 
       const elRect = state.input.el?.getBoundingClientRect();
       if (elRect && elRect.width > 0 && elRect.height > 0 && rect.width > 0 && rect.height > 0) {
+        state.mesh.visible = true;
         const cx = elRect.left - rect.left + elRect.width / 2;
         const cy = elRect.top - rect.top + elRect.height / 2;
         const nx = (cx / rect.width) * 2 - 1;
@@ -559,6 +659,12 @@ export function createScene(
         state.material.uniforms.uAspect.value = worldW / Math.max(0.01, worldH);
         state.mesh.position.copy(state.basePos);
         state.mesh.scale.set(worldW, worldH, 1);
+      } else {
+        state.mesh.visible = false;
+        if (state.chipEl) {
+          state.chipEl.style.opacity = '0';
+          state.chipEl.style.pointerEvents = 'none';
+        }
       }
     }
   };
@@ -611,7 +717,7 @@ export function createScene(
   const pickCard = (): CardMeshState | null => {
     raycaster.setFromCamera(pointerNdc, camera);
     const hits = raycaster.intersectObjects(
-      cardStates.map((s) => s.mesh),
+      cardStates.filter((s) => s.mesh.visible).map((s) => s.mesh),
       false,
     );
     if (hits.length === 0) return null;

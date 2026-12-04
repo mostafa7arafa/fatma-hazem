@@ -46,8 +46,10 @@ test.describe('CSS 3D hero tier', () => {
         ),
       )
       .toBe(true);
+    await page.waitForTimeout(80);
 
     const serCard = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
+    await serCard.focus();
     const cardBox = await serCard.boundingBox();
     expect(cardBox).not.toBeNull();
     await page.mouse.click(cardBox!.x + cardBox!.width / 2, cardBox!.y + cardBox!.height / 2);

@@ -1,18 +1,11 @@
-import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 const DIST_ASTRO_DIR = path.resolve('dist/_astro');
 
 describe('WebGL hero bundle budget', () => {
-  beforeAll(() => {
-    if (!fs.existsSync(DIST_ASTRO_DIR)) {
-      execSync('npm run build', { stdio: 'inherit' });
-    }
-  });
-
   it('keeps the WebGL scene chunk plus Three.js imports between 50 KB and 200 KB gzipped', () => {
     expect(fs.existsSync(DIST_ASTRO_DIR)).toBe(true);
     const jsFiles = fs

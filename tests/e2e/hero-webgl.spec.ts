@@ -186,6 +186,34 @@ test.describe('WebGL constellation hero', () => {
       await expect(hero).toHaveAttribute('data-tier', 'webgl');
       await expect(hero).toHaveAttribute('data-webgl-ready', '');
 
+      // Mobile first viewport: name block appears above the fold, and visible chips never overlap
+      const h1Box = await page.locator('h1').boundingBox();
+      expect(h1Box).not.toBeNull();
+      expect(h1Box!.y + h1Box!.height).toBeLessThanOrEqual(844);
+
+      const chipOverlap = await page.evaluate(() => {
+        const chips = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-hero-labels] .hero-label-chip'),
+        ).filter((el) => Number.parseFloat(getComputedStyle(el).opacity) > 0.5);
+        const rects = chips.map((el) => ({
+          slug: el.dataset.labelSlug,
+          r: el.getBoundingClientRect(),
+        }));
+        const overlaps: string[] = [];
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const a = rects[i].r;
+            const b = rects[j].r;
+            if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) {
+              overlaps.push(`${rects[i].slug} <-> ${rects[j].slug}`);
+            }
+          }
+        }
+        return { visibleCount: rects.length, overlaps };
+      });
+      expect(chipOverlap.visibleCount).toBeGreaterThanOrEqual(1);
+      expect(chipOverlap.overlaps).toEqual([]);
+
       // Wheel over hero scrolls the page
       const posterBox = await page.locator('[data-hero-poster]').boundingBox();
       expect(posterBox).not.toBeNull();

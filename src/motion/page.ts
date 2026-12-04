@@ -4,16 +4,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 let activeContext: gsap.Context | null = null;
-let refreshCleanup: (() => void) | null = null;
+let runtimeCleanup: (() => void) | null = null;
 
 function isBelowFold(el: HTMLElement): boolean {
   return el.getBoundingClientRect().top >= window.innerHeight;
 }
 
 export function teardownPageMotion(): void {
-  if (refreshCleanup) {
-    refreshCleanup();
-    refreshCleanup = null;
+  if (runtimeCleanup) {
+    runtimeCleanup();
+    runtimeCleanup = null;
   }
   if (activeContext) {
     activeContext.revert();
@@ -42,21 +42,29 @@ export function initPageMotion(): void {
   const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
   if (targets.length === 0) return;
 
+  // Track every animated element so the IntersectionObserver safety net can rescue it
+  const animatedEls = new Set<HTMLElement>();
+
   activeContext = gsap.context(() => {
     if (reducedMotion) {
       for (const el of targets) {
         if (!isBelowFold(el)) continue;
-        gsap.from(el, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.out',
-          immediateRender: true,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 96%',
-            once: true,
+        animatedEls.add(el);
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.3,
+            ease: 'power2.out',
+            clearProps: 'opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 96%',
+              once: true,
+            },
           },
-        });
+        );
       }
       return;
     }
@@ -64,18 +72,23 @@ export function initPageMotion(): void {
     // Headings: rise 24px + fade, 0.9s expo.out
     for (const heading of document.querySelectorAll<HTMLElement>('[data-reveal="heading"]')) {
       if (!isBelowFold(heading)) continue;
-      gsap.from(heading, {
-        y: 24,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'expo.out',
-        immediateRender: true,
-        scrollTrigger: {
-          trigger: heading,
-          start: 'top 96%',
-          once: true,
+      animatedEls.add(heading);
+      gsap.fromTo(
+        heading,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 96%',
+            once: true,
+          },
         },
-      });
+      );
     }
 
     // Work rows: cover slides in 40px from its side with subtle clip-path inset; copy follows 0.08s later
@@ -86,36 +99,49 @@ export function initPageMotion(): void {
       const copy = row.querySelector<HTMLElement>('[data-reveal-copy]');
 
       if (media) {
-        gsap.from(media, {
-          x: isReverse ? 40 : -40,
-          opacity: 0,
-          clipPath: isReverse ? 'inset(0 0% 0 8%)' : 'inset(0 8% 0 0%)',
-          duration: 0.95,
-          ease: 'expo.out',
-          immediateRender: true,
-          clearProps: 'clipPath',
-          scrollTrigger: {
-            trigger: row,
-            start: 'top 88%',
-            once: true,
+        animatedEls.add(media);
+        gsap.fromTo(
+          media,
+          {
+            x: isReverse ? 40 : -40,
+            opacity: 0,
+            clipPath: isReverse ? 'inset(0 0% 0 8%)' : 'inset(0 8% 0 0%)',
           },
-        });
+          {
+            x: 0,
+            opacity: 1,
+            clipPath: 'inset(0 0% 0 0%)',
+            duration: 0.95,
+            ease: 'expo.out',
+            clearProps: 'opacity,transform,clipPath',
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 92%',
+              once: true,
+            },
+          },
+        );
       }
 
       if (copy) {
-        gsap.from(copy, {
-          y: 22,
-          opacity: 0,
-          duration: 0.85,
-          delay: 0.08,
-          ease: 'expo.out',
-          immediateRender: true,
-          scrollTrigger: {
-            trigger: row,
-            start: 'top 88%',
-            once: true,
+        animatedEls.add(copy);
+        gsap.fromTo(
+          copy,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            delay: 0.08,
+            ease: 'expo.out',
+            clearProps: 'opacity,transform',
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 92%',
+              once: true,
+            },
           },
-        });
+        );
       }
     }
 
@@ -124,19 +150,24 @@ export function initPageMotion(): void {
       document.querySelectorAll<HTMLElement>('[data-reveal="experience-item"]'),
     ).filter(isBelowFold);
     if (expItems.length > 0) {
-      gsap.from(expItems, {
-        y: 18,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.06,
-        ease: 'expo.out',
-        immediateRender: true,
-        scrollTrigger: {
-          trigger: expItems[0],
-          start: 'top 90%',
-          once: true,
+      for (const el of expItems) animatedEls.add(el);
+      gsap.fromTo(
+        expItems,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.06,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: expItems[0],
+            start: 'top 95%',
+            once: true,
+          },
         },
-      });
+      );
     }
 
     // About groups: stagger 0.07s (only below-the-fold groups)
@@ -144,36 +175,46 @@ export function initPageMotion(): void {
       document.querySelectorAll<HTMLElement>('[data-reveal="about-group"]'),
     ).filter(isBelowFold);
     if (aboutGroups.length > 0) {
-      gsap.from(aboutGroups, {
-        y: 18,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.07,
-        ease: 'expo.out',
-        immediateRender: true,
-        scrollTrigger: {
-          trigger: aboutGroups[0],
-          start: 'top 90%',
-          once: true,
+      for (const el of aboutGroups) animatedEls.add(el);
+      gsap.fromTo(
+        aboutGroups,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.07,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: aboutGroups[0],
+            start: 'top 95%',
+            once: true,
+          },
         },
-      });
+      );
     }
 
     // Contact email: subtle scale from 0.96
     for (const email of document.querySelectorAll<HTMLElement>('[data-reveal="contact-email"]')) {
       if (!isBelowFold(email)) continue;
-      gsap.from(email, {
-        scale: 0.96,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'expo.out',
-        immediateRender: true,
-        scrollTrigger: {
-          trigger: email,
-          start: 'top 96%',
-          once: true,
+      animatedEls.add(email);
+      gsap.fromTo(
+        email,
+        { scale: 0.96, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.85,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: email,
+            start: 'top 96%',
+            once: true,
+          },
         },
-      });
+      );
     }
 
     // Case sections & gallery figures
@@ -181,38 +222,101 @@ export function initPageMotion(): void {
       '[data-reveal="case-section"], [data-reveal="gallery-figure"]',
     )) {
       if (!isBelowFold(block)) continue;
-      gsap.from(block, {
-        y: 20,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'expo.out',
-        immediateRender: true,
-        scrollTrigger: {
-          trigger: block,
-          start: 'top 90%',
-          once: true,
+      animatedEls.add(block);
+      gsap.fromTo(
+        block,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: block,
+            start: 'top 95%',
+            once: true,
+          },
         },
-      });
+      );
     }
   });
 
-  // Safety net: refresh ScrollTrigger after next frame, fonts, and window load
+  // Safety net 1: IntersectionObserver rescues any element still not at opacity 1 after 1.2s
   let active = true;
-  const doRefresh = () => {
-    if (active) ScrollTrigger.refresh();
+  const timers = new Set<number>();
+
+  const rescueElement = (el: HTMLElement) => {
+    if (!active) return;
+    const opacity = Number.parseFloat(window.getComputedStyle(el).opacity);
+    if (opacity < 0.99) {
+      gsap.set(el, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        clearProps: 'opacity,transform,clipPath',
+      });
+    }
   };
-  const rafId = window.requestAnimationFrame(doRefresh);
-  const timerId = window.setTimeout(doRefresh, 150);
-  window.addEventListener('load', doRefresh, { once: true });
-  window.addEventListener('hashchange', doRefresh);
-  if (document.fonts && typeof document.fonts.ready?.then === 'function') {
-    void document.fonts.ready.then(doRefresh);
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        io.unobserve(el);
+        const t = window.setTimeout(() => {
+          timers.delete(t);
+          rescueElement(el);
+        }, 1200);
+        timers.add(t);
+      }
+    },
+    { threshold: 0 },
+  );
+
+  for (const el of animatedEls) {
+    io.observe(el);
   }
-  refreshCleanup = () => {
+
+  // Safety net 2: Refresh ScrollTrigger after lazy images load, fonts ready, next frame, and load
+  let refreshRaf: number | null = null;
+  const scheduleRefresh = () => {
+    if (!active || refreshRaf !== null) return;
+    refreshRaf = window.requestAnimationFrame(() => {
+      refreshRaf = null;
+      if (active) ScrollTrigger.refresh();
+    });
+  };
+
+  const lazyImgCleanups: (() => void)[] = [];
+  for (const img of document.querySelectorAll<HTMLImageElement>('img')) {
+    if (!img.complete) {
+      img.addEventListener('load', scheduleRefresh, { once: true });
+      lazyImgCleanups.push(() => img.removeEventListener('load', scheduleRefresh));
+    }
+  }
+
+  const timerId = window.setTimeout(scheduleRefresh, 150);
+  window.addEventListener('load', scheduleRefresh, { once: true });
+  window.addEventListener('hashchange', scheduleRefresh);
+  if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+    void document.fonts.ready.then(scheduleRefresh);
+  }
+
+  runtimeCleanup = () => {
     active = false;
-    window.cancelAnimationFrame(rafId);
+    io.disconnect();
+    for (const t of timers) window.clearTimeout(t);
+    timers.clear();
+    if (refreshRaf !== null) {
+      window.cancelAnimationFrame(refreshRaf);
+      refreshRaf = null;
+    }
     window.clearTimeout(timerId);
-    window.removeEventListener('load', doRefresh);
-    window.removeEventListener('hashchange', doRefresh);
+    window.removeEventListener('load', scheduleRefresh);
+    window.removeEventListener('hashchange', scheduleRefresh);
+    for (const cleanup of lazyImgCleanups) cleanup();
   };
 }

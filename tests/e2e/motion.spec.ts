@@ -85,6 +85,40 @@ test.describe('page motion and transitions', () => {
       .toBe('1');
   });
 
+  test('scroll-through in 400px steps reveals #about, about groups, #contact heading, and email (normal and reduced motion)', async ({
+    page,
+  }) => {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto('./');
+
+      const docHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y <= docHeight; y += 400) {
+        await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' as ScrollBehavior }), y);
+        await page.waitForTimeout(120);
+      }
+
+      const selectors = [
+        '#about h2',
+        '#about [data-reveal="about-group"]',
+        '#contact h2',
+        '#contact [data-reveal="contact-email"]',
+      ];
+      for (const selector of selectors) {
+        const loc = page.locator(selector);
+        const count = await loc.count();
+        expect(count, `expected elements for ${selector}`).toBeGreaterThan(0);
+        for (let i = 0; i < count; i++) {
+          await expect
+            .poll(() => loc.nth(i).evaluate((el) => getComputedStyle(el).opacity), {
+              timeout: 2500,
+            })
+            .toBe('1');
+        }
+      }
+    }
+  });
+
   test('navigating home -> case -> back restores scroll position near #work', async ({ page }) => {
     await page.goto('./');
 

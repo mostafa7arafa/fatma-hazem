@@ -1,7 +1,7 @@
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 const DIST_DIR = path.resolve('dist');
@@ -31,12 +31,6 @@ function walkFiles(dir: string): string[] {
 }
 
 describe('built dist/ leak gate', () => {
-  beforeAll(() => {
-    if (!fs.existsSync(DIST_DIR)) {
-      execSync('npm run build', { stdio: 'inherit' });
-    }
-  });
-
   it('contains no private paths, phone numbers, tel: URIs, or _private references anywhere in dist/', () => {
     expect(fs.existsSync(DIST_DIR)).toBe(true);
     const files = walkFiles(DIST_DIR);
