@@ -1,0 +1,7 @@
+# Private reference material (CVs, job-hunt notes): never commit
+_private/
+
+node_modules/
+dist/
+.DS_Store
+.impeccable/config.local.json
