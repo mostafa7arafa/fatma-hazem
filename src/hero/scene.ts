@@ -18,7 +18,6 @@ import {
   Sprite,
   SpriteMaterial,
   Texture,
-  TextureLoader,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -39,6 +38,8 @@ export interface SceneOptions {
   onOpen(href: string): void;
   onReady?: () => void;
   onRunningChange?: (running: boolean) => void;
+  onHighlightChange?: (slug: string | null) => void;
+  onFrameRendered?: (timestamp: number) => void;
   container?: HTMLElement;
 }
 
@@ -52,6 +53,9 @@ interface CardMeshState {
   input: SceneCardInput;
   mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   material: ShaderMaterial;
+  captionEl: HTMLElement | null;
+  captionBaseLeft: number;
+  captionBaseTop: number;
   basePos: Vector3;
   baseScale: Vector2;
   baseRotZ: number;
@@ -109,14 +113,12 @@ void main() {
   vec4 tex = texture2D(uMap, vUv);
   vec3 color = tex.rgb * mix(uDim, 1.06, uHover);
 
-  // Subtle fresnel + border rim glow
   vec3 viewDir = normalize(vViewPos);
   float fresnel = pow(1.0 - clamp(abs(dot(normalize(vNormalView), viewDir)), 0.0, 1.0), 2.2);
   float edgeBand = smoothstep(-0.06, 0.0, dist);
   vec3 rimTint = mix(uGlowColor, uSparkColor, uHover);
   color += rimTint * (edgeBand * mix(0.24, 0.52, uHover) + fresnel * 0.16);
 
-  // Depth fog into ground blue
   float depth = length(vViewPos);
   float fogFactor = smoothstep(uFogNear, uFogFar, depth);
   color = mix(color, uFogColor, fogFactor * 0.65);
@@ -144,25 +146,67 @@ function createGlowTexture(): CanvasTexture {
   return tex;
 }
 
-function createSectionCardTexture(label: string): CanvasTexture {
-  const width = 512;
-  const height = 160;
+function createSectionCardTexture(
+  label: string,
+  cssWidth: number,
+  cssHeight: number,
+  dprCap: number,
+): CanvasTexture {
+  const scale = Math.min(2, Math.max(1.5, dprCap));
+  const width = Math.min(720, Math.max(280, Math.round((cssWidth || 180) * scale)));
+  const height = Math.min(280, Math.max(96, Math.round((cssHeight || 56) * scale)));
+
   const c = document.createElement('canvas');
   c.width = width;
   c.height = height;
   const ctx = c.getContext('2d');
   if (ctx) {
+    // Field blue surface
     ctx.fillStyle = '#152166';
     ctx.fillRect(0, 0, width, height);
 
+    // 1px #8FA3FF/40% inner border (scaled by DPR)
+    const borderW = Math.max(1.5, scale);
+    const inset = borderW * 2;
+    const r = Math.min(18 * scale, height * 0.28);
+    ctx.strokeStyle = 'rgba(143, 163, 255, 0.4)';
+    ctx.lineWidth = borderW;
+    ctx.beginPath();
+    ctx.roundRect(inset, inset, width - inset * 2, height - inset * 2, r);
+    ctx.stroke();
+
+    // Label in Bricolage Grotesque, ~2x larger, left-aligned with generous padding
+    const padX = Math.round(width * 0.1);
+    const fontSize = Math.round(Math.min(height * 0.38, width * 0.11));
     ctx.fillStyle = '#EEF1FF';
-    ctx.font = '600 40px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif';
+    ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(label, 42, height / 2);
+    ctx.fillText(label, padX, height / 2);
+
+    // Crisp right arrow drawn as a vector path after the label
+    const metrics = ctx.measureText(label);
+    const arrowStartX = Math.min(width - padX - fontSize * 0.9, padX + metrics.width + fontSize * 0.55);
+    const arrowLen = fontSize * 0.68;
+    const head = fontSize * 0.24;
+    const midY = height / 2;
+
+    ctx.strokeStyle = '#FFB98A';
+    ctx.lineWidth = Math.max(2, fontSize * 0.085);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(arrowStartX, midY);
+    ctx.lineTo(arrowStartX + arrowLen, midY);
+    ctx.moveTo(arrowStartX + arrowLen - head, midY - head);
+    ctx.lineTo(arrowStartX + arrowLen, midY);
+    ctx.lineTo(arrowStartX + arrowLen - head, midY + head);
+    ctx.stroke();
   }
+
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
+  tex.generateMipmaps = true;
   tex.needsUpdate = true;
   return tex;
 }
@@ -181,11 +225,76 @@ function createPlaceholderTexture(): CanvasTexture {
   return tex;
 }
 
+function loadSizedCoverTexture(
+  url: string,
+  targetCssWidth: number,
+  dprCap: number,
+  maxAniso: number,
+): Promise<CanvasTexture | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const targetW = Math.min(
+        1024,
+        Math.max(256, Math.round((targetCssWidth || 320) * Math.min(2, dprCap))),
+      );
+      const scale = Math.min(1, targetW / Math.max(1, img.naturalWidth));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      const tex = new CanvasTexture(c);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+      resolve(tex);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function getElementRotationRad(el: HTMLElement | undefined): number {
+  if (!el) return 0;
+  const slot = el.parentElement;
+  if (!slot) return 0;
+  const tf = window.getComputedStyle(slot).transform;
+  if (!tf || tf === 'none') return 0;
+  try {
+    const m = new DOMMatrix(tf);
+    return Math.atan2(m.b, m.a);
+  } catch {
+    return 0;
+  }
+}
+
 export function createScene(
   canvas: HTMLCanvasElement,
   cards: SceneCardInput[],
   opts: SceneOptions,
 ): HeroSceneHandle {
+  // Declare lifecycle state at top to prevent TDZ in early callbacks
+  let destroyed = false;
+  let inView = true;
+  let rafId: number | null = null;
+  let readyFired = false;
+  let hasRenderedFrame = false;
+  let texturesRemaining = cards.length;
+  let hoveredState: CardMeshState | null = null;
+  let openingState: CardMeshState | null = null;
+  let openingStart = 0;
+  let lastHighlightedSlug: string | null = null;
+
   const container = opts.container ?? canvas.parentElement ?? document.body;
   const heroRoot = container.closest<HTMLElement>('[data-hero]') ?? container;
 
@@ -243,18 +352,20 @@ export function createScene(
   worldGroup.add(glowSprite);
 
   const sharedGeometry = new PlaneGeometry(1, 1);
-  const loader = new TextureLoader();
   const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const ownedTextures: Texture[] = [glowTexture];
 
-  const cardStates: CardMeshState[] = [];
-  const depthByIndex = [0.6, 0.1, 0.2, -0.4, -0.9, -0.1, -0.2, -0.3];
-  const dimByIndex = [1.0, 0.94, 0.92, 0.84, 0.78, 0.9, 0.88, 0.86];
-  const rotByIndex = [-0.035, 0.044, -0.035, 0.052, -0.052, 0.026, -0.035, 0.035];
+  const placeholderTex = createPlaceholderTexture();
+  ownedTextures.push(placeholderTex);
 
-  let texturesRemaining = cards.length;
-  let readyFired = false;
-  let hasRenderedFrame = false;
+  // Derive visual scale from DOM bounding rects relative to the largest card
+  const initialRects = cards.map((c) => c.el?.getBoundingClientRect() ?? null);
+  const maxWidth = Math.max(
+    1,
+    ...initialRects.map((r) => (r && r.width > 0 ? r.width : 0)),
+  );
+
+  const cardStates: CardMeshState[] = [];
 
   const maybeNotifyReady = () => {
     if (!readyFired && texturesRemaining <= 0 && hasRenderedFrame) {
@@ -268,14 +379,25 @@ export function createScene(
     maybeNotifyReady();
   };
 
-  const placeholderTex = createPlaceholderTexture();
-  ownedTextures.push(placeholderTex);
+  const updateHighlight = () => {
+    const active = hoveredState ?? cardStates.find((s) => s.focused) ?? null;
+    const slug = active ? active.input.slug : null;
+    if (slug !== lastHighlightedSlug) {
+      lastHighlightedSlug = slug;
+      opts.onHighlightChange?.(slug);
+    }
+  };
 
   for (let i = 0; i < cards.length; i++) {
     const input = cards[i];
-    const zDepth = depthByIndex[i] ?? -0.5;
-    const dim = dimByIndex[i] ?? 0.85;
-    const rotZ = rotByIndex[i] ?? 0;
+    const elRect = initialRects[i];
+    const visualScale = elRect && elRect.width > 0 ? Math.min(1, elRect.width / maxWidth) : 0.85;
+    const isSection = input.kind === 'section' || !input.cover;
+
+    // Derive depth, dim, and rotation from DOM geometry
+    const zDepth = isSection ? -0.25 : -1.0 + visualScale * 1.6;
+    const dim = isSection ? 0.96 : 0.74 + visualScale * 0.26;
+    const rotZ = -getElementRotationRad(input.el);
 
     const material = new ShaderMaterial({
       vertexShader: CARD_VERTEX_SHADER,
@@ -300,10 +422,17 @@ export function createScene(
     mesh.rotation.z = rotZ;
     worldGroup.add(mesh);
 
+    const captionEl = !isSection
+      ? (input.el?.querySelector<HTMLElement>('.hero-card-caption') ?? null)
+      : null;
+
     const state: CardMeshState = {
       input,
       mesh,
       material,
+      captionEl,
+      captionBaseLeft: 0,
+      captionBaseTop: 0,
       basePos: new Vector3(0, 0, zDepth),
       baseScale: new Vector2(2.2, 1.7),
       baseRotZ: rotZ,
@@ -317,10 +446,12 @@ export function createScene(
     };
     cardStates.push(state);
 
-    if (input.kind === 'section' || !input.cover) {
+    if (isSection) {
+      const cssW = elRect?.width ?? 180;
+      const cssH = elRect?.height ?? 56;
       const buildSectionTex = () => {
         if (destroyed) return;
-        const tex = createSectionCardTexture(input.label);
+        const tex = createSectionCardTexture(input.label, cssW, cssH, opts.dprCap);
         tex.anisotropy = maxAniso;
         ownedTextures.push(tex);
         material.uniforms.uMap.value = tex;
@@ -332,27 +463,46 @@ export function createScene(
         buildSectionTex();
       }
     } else {
-      loader.load(
-        input.cover,
-        (tex) => {
-          if (destroyed) {
-            tex.dispose();
-            return;
-          }
-          tex.colorSpace = SRGBColorSpace;
-          tex.anisotropy = maxAniso;
-          tex.generateMipmaps = true;
+      const cssW = elRect?.width ?? 320;
+      void loadSizedCoverTexture(input.cover, cssW, opts.dprCap, maxAniso).then((tex) => {
+        if (destroyed) {
+          tex?.dispose();
+          return;
+        }
+        if (tex) {
           ownedTextures.push(tex);
           material.uniforms.uMap.value = tex;
-          onTextureDone();
-        },
-        undefined,
-        () => {
-          onTextureDone();
-        },
-      );
+        }
+        onTextureDone();
+      });
     }
   }
+
+  const projectVec = new Vector3();
+
+  const updateProjectedCaptions = () => {
+    const rect = container.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    for (const state of cardStates) {
+      if (!state.captionEl) continue;
+      const halfW = state.mesh.scale.x * 0.5;
+      const halfH = state.mesh.scale.y * 0.5;
+      projectVec.set(
+        state.mesh.position.x - halfW,
+        state.mesh.position.y - halfH,
+        state.mesh.position.z,
+      );
+      projectVec.project(camera);
+
+      const screenX = (projectVec.x * 0.5 + 0.5) * rect.width;
+      const screenY = (-projectVec.y * 0.5 + 0.5) * rect.height;
+
+      const dx = screenX - state.captionBaseLeft;
+      const dy = screenY - state.captionBaseTop + 6;
+      state.captionEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    }
+  };
 
   // Sync renderer size and map DOM card rects to world positions
   const syncLayout = () => {
@@ -385,7 +535,15 @@ export function createScene(
         state.basePos.y = ny * (visibleH / 2);
         state.baseScale.set(worldW, worldH);
         state.material.uniforms.uAspect.value = worldW / Math.max(0.01, worldH);
+        state.mesh.position.copy(state.basePos);
         state.mesh.scale.set(worldW, worldH, 1);
+
+        if (state.captionEl) {
+          state.captionEl.style.transform = '';
+          const capRect = state.captionEl.getBoundingClientRect();
+          state.captionBaseLeft = capRect.left - rect.left;
+          state.captionBaseTop = capRect.top - rect.top;
+        }
       }
     }
   };
@@ -393,7 +551,12 @@ export function createScene(
   syncLayout();
 
   const resizeObserver = new ResizeObserver(() => {
+    if (destroyed) return;
     syncLayout();
+    if (rafId === null) {
+      updateProjectedCaptions();
+      renderer.render(scene, camera);
+    }
   });
   resizeObserver.observe(container);
 
@@ -406,9 +569,6 @@ export function createScene(
   let targetCamY = 0;
   let currentCamX = 0;
   let currentCamY = 0;
-  let hoveredState: CardMeshState | null = null;
-  let openingState: CardMeshState | null = null;
-  let openingStart = 0;
   const openStartCam = new Vector3();
   const OPEN_DURATION_MS = 700;
 
@@ -422,6 +582,7 @@ export function createScene(
       hoveredState.input.el.dataset.hovered = 'true';
     }
     canvas.style.cursor = hoveredState ? 'pointer' : '';
+    updateHighlight();
   };
 
   const updatePointerNdc = (clientX: number, clientY: number) => {
@@ -445,6 +606,11 @@ export function createScene(
 
   const triggerOpen = (state: CardMeshState) => {
     if (openingState) return;
+    // R4: If render loop is paused, navigate immediately without glide
+    if (rafId === null) {
+      opts.onOpen(state.input.href);
+      return;
+    }
     openingState = state;
     openingStart = performance.now();
     openStartCam.copy(camera.position);
@@ -490,9 +656,11 @@ export function createScene(
     if (!el) continue;
     const onFocus = () => {
       state.focused = true;
+      updateHighlight();
     };
     const onBlur = () => {
       state.focused = false;
+      updateHighlight();
     };
     const onLinkClick = (event: MouseEvent) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -507,12 +675,11 @@ export function createScene(
       el.removeEventListener('blur', onBlur);
       el.removeEventListener('click', onLinkClick);
       delete el.dataset.hovered;
+      if (state.captionEl) {
+        state.captionEl.style.transform = '';
+      }
     });
   }
-
-  let rafId: number | null = null;
-  let inView = true;
-  let destroyed = false;
 
   const renderFrame = (now: number) => {
     if (destroyed) return;
@@ -531,6 +698,11 @@ export function createScene(
       renderer.render(scene, camera);
       if (t >= 1) {
         const href = openingState.input.href;
+        // R1: Clear openingState immediately and reset camera before navigating (bfcache-safe)
+        openingState = null;
+        camera.position.set(0, 0, baseCameraZ);
+        camera.lookAt(0, 0, 0);
+        setHovered(null);
         stop();
         opts.onOpen(href);
         return;
@@ -544,7 +716,6 @@ export function createScene(
     camera.position.set(currentCamX, currentCamY, baseCameraZ);
     camera.lookAt(0, 0, 0);
 
-    // Subtle starfield twinkle
     starMat.opacity = 0.48 + Math.sin(now * 0.0012) * 0.12;
     stars.rotation.z = now * 0.000015;
 
@@ -574,7 +745,10 @@ export function createScene(
       state.material.uniforms.uHover.value = state.hover;
     }
 
+    updateProjectedCaptions();
     renderer.render(scene, camera);
+    opts.onFrameRendered?.(now);
+
     if (!hasRenderedFrame) {
       hasRenderedFrame = true;
       maybeNotifyReady();
@@ -606,6 +780,26 @@ export function createScene(
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
+  // R1: Reset glide & camera state on bfcache restore
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted || destroyed) return;
+    openingState = null;
+    targetCamX = 0;
+    targetCamY = 0;
+    currentCamX = 0;
+    currentCamY = 0;
+    camera.position.set(0, 0, baseCameraZ);
+    camera.lookAt(0, 0, 0);
+    setHovered(null);
+    for (const s of cardStates) {
+      s.focused = false;
+      s.hover = 0;
+    }
+    updateHighlight();
+    start();
+  };
+  window.addEventListener('pageshow', onPageShow);
+
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[0];
@@ -627,6 +821,7 @@ export function createScene(
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pageshow', onPageShow);
     heroRoot.removeEventListener('pointermove', onHeroPointerMove);
     heroRoot.removeEventListener('pointerleave', onHeroPointerLeave);
     canvas.removeEventListener('click', onCanvasClick);
@@ -642,6 +837,7 @@ export function createScene(
     for (const tex of ownedTextures) {
       tex.dispose();
     }
+    renderer.forceContextLoss();
     renderer.dispose();
   };
 

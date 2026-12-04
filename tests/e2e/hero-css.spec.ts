@@ -48,7 +48,11 @@ test.describe('CSS 3D hero tier', () => {
       .toBe(true);
 
     const serCard = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
-    await serCard.click({ force: true });
+    const cardBox = await serCard.boundingBox();
+    expect(cardBox).not.toBeNull();
+    await page.mouse.move(cardBox!.x + cardBox!.width / 2, cardBox!.y + cardBox!.height / 2);
+    await page.waitForTimeout(350);
+    await serCard.click();
     await expect(page).toHaveURL(/\/fatma-hazem\/work\/ser-el-sanaa\/$/);
     await expect(page.locator('h1')).toHaveText('Ser El Sanaa');
   });

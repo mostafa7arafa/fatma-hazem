@@ -7,6 +7,7 @@ declare global {
     __hero?: {
       tier: HeroTier;
       running: boolean;
+      highlighted?: string | null;
     };
   }
 }
@@ -19,6 +20,7 @@ interface NavigatorWithHints extends Navigator {
 }
 
 const teardowns = new WeakMap<HTMLElement, () => void>();
+let mountSeq = 0;
 
 function detectWebGL2(): boolean {
   try {
@@ -45,6 +47,7 @@ function getQueryFlags(): { tierOverride: HeroTier | null; skipFpsProbe: boolean
 function mountCssTier(root: HTMLElement): () => void {
   root.dataset.tier = 'css';
   root.removeAttribute('data-webgl-ready');
+  root.removeAttribute('data-webgl-settled');
   window.__hero = { tier: 'css', running: false };
   return mountCss3d(root, (running) => {
     if (window.__hero) {
@@ -54,6 +57,8 @@ function mountCssTier(root: HTMLElement): () => void {
 }
 
 export async function mountHero(root: HTMLElement): Promise<HeroTier> {
+  const token = ++mountSeq;
+
   const existing = teardowns.get(root);
   if (existing) {
     existing();
@@ -86,7 +91,9 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
 
   // WebGL tier: dynamically import scene module
   const poster = root.querySelector<HTMLElement>('[data-hero-poster]');
-  const cardLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-hero-cards] a[data-card]'));
+  const cardLinks = Array.from(
+    root.querySelectorAll<HTMLAnchorElement>('[data-hero-cards] a[data-card]'),
+  );
 
   if (!poster || cardLinks.length === 0) {
     const teardown = mountCssTier(root);
@@ -96,15 +103,21 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
 
   let canvas: HTMLCanvasElement | null = null;
   let disposed = false;
+  let settleTimer: number | null = null;
 
   try {
     const { createScene } = await import('./scene');
-    if (disposed) return 'static';
+    if (token !== mountSeq || disposed) return tier;
+
+    // Remove any stale canvas before creating a new one
+    poster.querySelectorAll('canvas[data-hero-canvas]').forEach((el) => el.remove());
 
     canvas = document.createElement('canvas');
     canvas.setAttribute('data-hero-canvas', '');
     canvas.setAttribute('aria-hidden', 'true');
     poster.appendChild(canvas);
+
+    window.__hero = { tier: 'webgl', running: false, highlighted: null };
 
     const cards = cardLinks.map((el) => {
       const isSection = el.dataset.cardKind === 'section';
@@ -121,6 +134,26 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
       };
     });
 
+    // R5: Hook FPS probe directly to frames rendered by the scene after onReady
+    let frameWaiter: FrameRequestCallback | null = null;
+    let frameId = 0;
+
+    const markSettled = () => {
+      if (disposed || token !== mountSeq) return;
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+      root.setAttribute('data-webgl-settled', '');
+    };
+
+    const onCanvasTransitionEnd = (event: TransitionEvent) => {
+      if (event.propertyName === 'opacity') {
+        markSettled();
+      }
+    };
+    canvas.addEventListener('transitionend', onCanvasTransitionEnd);
+
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
     const handle = createScene(canvas, cards, {
       dprCap: isCoarse ? 1.5 : 2,
@@ -129,8 +162,30 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
         window.location.href = href;
       },
       onReady() {
-        if (!disposed) {
-          root.setAttribute('data-webgl-ready', '');
+        if (disposed || token !== mountSeq) return;
+        root.setAttribute('data-webgl-ready', '');
+        // R3: Fallback timer in case reduced-motion or 0ms transition skips transitionend
+        settleTimer = window.setTimeout(markSettled, 950);
+
+        if (!skipFpsProbe) {
+          void probeFps((cb) => {
+            frameWaiter = cb;
+            return ++frameId;
+          }, 30).then((fps) => {
+            if (disposed || token !== mountSeq) return;
+            if (shouldDowngrade(fps)) {
+              cleanupWebgl();
+              const cssTeardown = mountCssTier(root);
+              teardowns.set(root, cssTeardown);
+            }
+          });
+        }
+      },
+      onFrameRendered(timestamp: number) {
+        if (frameWaiter) {
+          const cb = frameWaiter;
+          frameWaiter = null;
+          cb(timestamp);
         }
       },
       onRunningChange(running: boolean) {
@@ -138,32 +193,34 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
           window.__hero.running = running;
         }
       },
+      onHighlightChange(slug: string | null) {
+        if (window.__hero && window.__hero.tier === 'webgl') {
+          window.__hero.highlighted = slug;
+        }
+      },
     });
 
     const cleanupWebgl = () => {
       disposed = true;
+      frameWaiter = null;
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+      canvas?.removeEventListener('transitionend', onCanvasTransitionEnd);
       handle.dispose();
       canvas?.remove();
       root.removeAttribute('data-webgl-ready');
+      root.removeAttribute('data-webgl-settled');
     };
     teardowns.set(root, cleanupWebgl);
-
-    if (!skipFpsProbe) {
-      void probeFps((cb) => window.requestAnimationFrame(cb), 30).then((fps) => {
-        if (disposed) return;
-        if (shouldDowngrade(fps)) {
-          cleanupWebgl();
-          const cssTeardown = mountCssTier(root);
-          teardowns.set(root, cssTeardown);
-        }
-      });
-    }
 
     return 'webgl';
   } catch (err) {
     console.warn('WebGL hero failed; falling back to CSS 3D tier:', err);
     canvas?.remove();
     root.removeAttribute('data-webgl-ready');
+    root.removeAttribute('data-webgl-settled');
     const teardown = mountCssTier(root);
     teardowns.set(root, teardown);
     return 'css';

@@ -6,8 +6,14 @@ test.use({
   },
 });
 
+interface HeroDebugState {
+  tier: string;
+  running: boolean;
+  highlighted?: string | null;
+}
+
 test.describe('WebGL constellation hero', () => {
-  test('mounts WebGL canvas, preserves keyboard focusable links, and pauses offscreen or hidden', async ({
+  test('mounts WebGL canvas, highlights on hover/Tab with visible caption, and pauses offscreen or hidden', async ({
     page,
   }) => {
     await page.goto('./?tier=webgl&nofps=1');
@@ -22,11 +28,33 @@ test.describe('WebGL constellation hero', () => {
 
     await expect
       .poll(() =>
-        page.evaluate(() => (window as unknown as { __hero?: { tier: string; running: boolean } }).__hero),
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero),
       )
-      .toEqual({ tier: 'webgl', running: true });
+      .toMatchObject({ tier: 'webgl', running: true });
 
-    // HTML project card links stay in DOM, in project order, focusable with visible focus outline
+    // V1: Hovering the first card's center highlights it and reveals its caption (title + summary)
+    const firstLink = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
+    const firstBox = await firstLink.boundingBox();
+    expect(firstBox).not.toBeNull();
+    await page.mouse.move(firstBox!.x + firstBox!.width / 2, firstBox!.y + firstBox!.height / 2);
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.highlighted),
+      )
+      .toBe('ser-el-sanaa');
+    await expect(firstLink.locator('.hero-card-caption')).toBeVisible();
+    await expect(firstLink.locator('.hero-card-summary')).toBeVisible();
+
+    // Move mouse off hero to clear hover before testing keyboard Tab focus
+    await page.mouse.move(5, 5);
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.highlighted),
+      )
+      .toBeNull();
+
+    // R10: Tab to the first project link -> 3D card highlighted, caption visible, Tab order preserved
     const expectedSlugs = [
       'ser-el-sanaa',
       'taxico',
@@ -37,9 +65,29 @@ test.describe('WebGL constellation hero', () => {
     const projectLinks = page.locator('[data-hero-cards] a[data-card][data-slug]');
     await expect(projectLinks).toHaveCount(5);
 
-    // Focus first project card via Tab until reached, then verify Tab order and visible focus outline
-    const firstLink = projectLinks.first();
-    await firstLink.focus();
+    // Tab from top of page until the first project card receives focus
+    let reachedFirst = false;
+    for (let step = 0; step < 30; step++) {
+      await page.keyboard.press('Tab');
+      const slug = await page
+        .locator(':focus')
+        .getAttribute('data-slug')
+        .catch(() => null);
+      if (slug === 'ser-el-sanaa') {
+        reachedFirst = true;
+        break;
+      }
+    }
+    expect(reachedFirst).toBe(true);
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.highlighted),
+      )
+      .toBe('ser-el-sanaa');
+    await expect(firstLink.locator('.hero-card-caption')).toBeVisible();
+    await expect(firstLink.locator('.hero-card-summary')).toBeVisible();
+
     for (let i = 0; i < expectedSlugs.length; i++) {
       const focused = page.locator(':focus');
       await expect(focused).toHaveAttribute('data-slug', expectedSlugs[i]);
@@ -54,9 +102,7 @@ test.describe('WebGL constellation hero', () => {
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
-        page.evaluate(
-          () => (window as unknown as { __hero?: { running: boolean } }).__hero?.running,
-        ),
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.running),
       )
       .toBe(false);
 
@@ -64,9 +110,7 @@ test.describe('WebGL constellation hero', () => {
     await hero.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
-        page.evaluate(
-          () => (window as unknown as { __hero?: { running: boolean } }).__hero?.running,
-        ),
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.running),
       )
       .toBe(true);
 
@@ -77,17 +121,45 @@ test.describe('WebGL constellation hero', () => {
     });
     await expect
       .poll(() =>
-        page.evaluate(
-          () => (window as unknown as { __hero?: { running: boolean } }).__hero?.running,
-        ),
+        page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.running),
       )
       .toBe(false);
   });
 
+  test('navigates on card click and recovers cleanly on browser back (R1)', async ({ page }) => {
+    await page.goto('./?tier=webgl&nofps=1');
+
+    const hero = page.locator('#hero');
+    await expect(hero).toHaveAttribute('data-webgl-ready', '');
+
+    const firstLink = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
+    const box = await firstLink.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+
+    await expect(page).toHaveURL(/\/fatma-hazem\/work\/ser-el-sanaa\/$/, { timeout: 10000 });
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/fatma-hazem\/\?tier=webgl&nofps=1$/);
+
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.running),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+
+    // Stays on home for 2s (no re-triggering of glide)
+    await page.waitForTimeout(2000);
+    await expect(page).toHaveURL(/\/fatma-hazem\/\?tier=webgl&nofps=1$/);
+  });
+
   test('supports touch scroll over hero and tap navigation on mobile viewport', async ({
     browser,
-  }) => {
+  }, testInfo) => {
     const context = await browser.newContext({
+      baseURL: testInfo.project.use.baseURL,
       viewport: { width: 390, height: 844 },
       hasTouch: true,
       isMobile: true,
@@ -95,7 +167,7 @@ test.describe('WebGL constellation hero', () => {
     const page = await context.newPage();
 
     try {
-      await page.goto('http://localhost:4321/fatma-hazem/?tier=webgl&nofps=1');
+      await page.goto('./?tier=webgl&nofps=1');
 
       const hero = page.locator('#hero');
       await expect(hero).toHaveAttribute('data-tier', 'webgl');

@@ -194,7 +194,7 @@ const sectionCards = [
     height: 100%;
     z-index: 6;
     opacity: 0;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y pinch-zoom;
     transition: opacity var(--m-slow) var(--m-ease-out);
   }
 
@@ -202,28 +202,52 @@ const sectionCards = [
     opacity: 1;
   }
 
-  .hero[data-webgl-ready] .hero-card {
+  /* R3: Keep static card images/backgrounds visible until canvas fade completes (data-webgl-settled) */
+  .hero[data-webgl-settled] .hero-card {
     background-color: transparent;
     box-shadow: none;
   }
 
-  .hero[data-webgl-ready] .hero-card-image,
-  .hero[data-webgl-ready] .hero-section-label {
+  .hero[data-webgl-settled] .hero-card-image,
+  .hero[data-webgl-settled] .hero-section-label {
     opacity: 0;
-    transition: opacity var(--m-base) var(--m-ease-out);
   }
 
+  /* V1 + V2: Persistent title chip under each project card; expands to title + summary on hover/focus */
   .hero[data-webgl-ready] .hero-card-caption {
-    opacity: 0;
     position: relative;
     z-index: 7;
     pointer-events: none;
-    transition: opacity var(--m-fast) var(--m-ease-out);
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--s-1) var(--s-3);
+    border-radius: 8px;
+    background-color: rgb(21 33 102 / 0.88);
+    will-change: transform;
+  }
+
+  .hero[data-webgl-ready] .hero-card-title {
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    color: var(--c-ink);
+  }
+
+  .hero[data-webgl-ready] .hero-card-summary {
+    display: none;
   }
 
   .hero[data-webgl-ready] .hero-card[data-hovered='true'] .hero-card-caption,
   .hero[data-webgl-ready] .hero-card:focus-visible .hero-card-caption {
-    opacity: 1;
+    z-index: 9;
+    padding: var(--s-2) var(--s-3);
+    background-color: rgb(6 12 46 / 0.94);
+    box-shadow: 0 12px 28px -6px rgb(6 12 46 / 0.8);
+  }
+
+  .hero[data-webgl-ready] .hero-card[data-hovered='true'] .hero-card-summary,
+  .hero[data-webgl-ready] .hero-card:focus-visible .hero-card-summary {
+    display: -webkit-box;
   }
 
   .hero[data-webgl-ready] .hero-card:focus-visible {

@@ -13,7 +13,7 @@ describe('WebGL hero bundle budget', () => {
     }
   });
 
-  it('keeps the WebGL scene chunk plus Three.js imports at or under 200 KB gzipped', () => {
+  it('keeps the WebGL scene chunk plus Three.js imports between 50 KB and 200 KB gzipped', () => {
     expect(fs.existsSync(DIST_ASTRO_DIR)).toBe(true);
     const jsFiles = fs
       .readdirSync(DIST_ASTRO_DIR)
@@ -28,13 +28,11 @@ describe('WebGL hero bundle budget', () => {
         };
       });
 
-    const sceneChunk = jsFiles.find(
-      (entry) =>
-        entry.file.toLowerCase().includes('scene') || entry.text.includes('data-hero-canvas'),
-    );
-    expect(sceneChunk, 'Expected a built WebGL scene chunk in dist/_astro').toBeDefined();
+    // R2: Select scene chunk by filename only (scene.*.js)
+    const sceneChunk = jsFiles.find((entry) => /^scene\..+\.js$/i.test(entry.file));
+    expect(sceneChunk, 'Expected a built scene.*.js chunk in dist/_astro').toBeDefined();
 
-    // Collect the scene chunk plus any chunks it statically imports (e.g. three.js vendor chunk)
+    // Transitively sum static and dynamic relative imports from the scene chunk
     const visited = new Set<string>();
     const queue = [sceneChunk!];
     let totalGzip = 0;
@@ -45,8 +43,10 @@ describe('WebGL hero bundle budget', () => {
       visited.add(current.file);
       totalGzip += current.gzipBytes;
 
-      const importMatches = current.text.matchAll(/from\s*["']\.\/([^"']+\.js)["']/g);
-      for (const match of importMatches) {
+      const refMatches = current.text.matchAll(
+        /(?:from\s*|import\s*\(\s*)["']\.\/([^"']+\.js)["']/g,
+      );
+      for (const match of refMatches) {
         const dep = jsFiles.find((f) => f.file === match[1]);
         if (dep && !visited.has(dep.file)) {
           queue.push(dep);
@@ -54,7 +54,7 @@ describe('WebGL hero bundle budget', () => {
       }
     }
 
-    expect(totalGzip).toBeGreaterThan(0);
+    expect(totalGzip).toBeGreaterThan(50 * 1024);
     expect(totalGzip).toBeLessThanOrEqual(200 * 1024);
   });
 });
