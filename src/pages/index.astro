@@ -1,25 +1,23 @@
 ---
+import { getCollection } from 'astro:content';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Experience from '../components/Experience.astro';
+import HeroShell from '../components/HeroShell.astro';
+import WorkList from '../components/WorkList.astro';
 import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base
-  title={`${site.name} — ${site.title}`}
-  description={site.heroLine}
->
-  <section id="work" class="placeholder-work">
-    <h1>{site.name}</h1>
-    <p>{site.heroLine}</p>
-  </section>
+<Base title={`${site.name} — ${site.title}`} description={site.heroLine}>
+  <HeroShell projects={featuredProjects} />
+  <WorkList projects={featuredProjects} />
+  <Experience />
+  <About />
+  <Contact />
 </Base>
-
-<style>
-  .placeholder-work {
-    padding: var(--s-7) var(--s-5);
-  }
-
-  .placeholder-work p {
-    margin-top: var(--s-4);
-    color: var(--c-ink-muted);
-  }
-</style>

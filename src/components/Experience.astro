@@ -1,0 +1,98 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="experience" class="experience-section">
+  <div class="section-inner">
+    <h2>Experience</h2>
+    <p class="experience-subline">
+      {site.currentRole.title} at {site.currentRole.company} · {site.currentRole.period}
+    </p>
+    <ul class="experience-list">
+      {
+        site.experience.map((item) => (
+          <li class="experience-item">
+            <div class="experience-head">
+              <h3>{item.client}</h3>
+              {item.url && (
+                <a href={item.url} target="_blank" rel="noopener">
+                  Visit live site
+                </a>
+              )}
+            </div>
+            <p class="experience-what">{item.what}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .experience-section {
+    background-color: var(--c-ground);
+    padding: var(--s-8) var(--s-5);
+  }
+
+  .section-inner {
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  .experience-subline {
+    margin: var(--s-3) 0 var(--s-6);
+    font-family: var(--f-display);
+    font-size: 1.125rem;
+    color: var(--c-glow);
+  }
+
+  .experience-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .experience-item {
+    max-width: none;
+    padding: var(--s-5) 0;
+    border-top: 1px solid var(--c-field);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: var(--s-5);
+    align-items: baseline;
+  }
+
+  .experience-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .experience-head a {
+    align-self: flex-start;
+    font-size: 0.9375rem;
+    color: var(--c-ink-muted);
+  }
+
+  .experience-head a:hover {
+    color: var(--c-spark);
+  }
+
+  .experience-what {
+    margin: 0;
+    color: var(--c-ink-muted);
+  }
+
+  @media (max-width: 760px) {
+    .experience-section {
+      padding: var(--s-7) var(--s-4);
+    }
+
+    .experience-item {
+      grid-template-columns: 1fr;
+      gap: var(--s-3);
+    }
+  }
+</style>

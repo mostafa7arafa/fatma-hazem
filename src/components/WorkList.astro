@@ -1,0 +1,175 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../lib/url';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section id="work" class="work-section">
+  <div class="section-inner">
+    <h2>Selected work</h2>
+    <ol class="work-list">
+      {
+        projects.map((project, index) => (
+          <li class={`work-row ${index % 2 === 1 ? 'work-row--reverse' : ''}`}>
+            <a class="work-media" href={withBase(`/work/${project.data.slug}/`)}>
+              <Image
+                src={project.data.cover}
+                alt={project.data.title}
+                width={project.data.cover.width}
+                height={project.data.cover.height}
+                sizes="(max-width: 860px) 100vw, 52vw"
+                loading="lazy"
+                class="work-cover"
+              />
+            </a>
+            <div class="work-details">
+              <h3>
+                <a href={withBase(`/work/${project.data.slug}/`)}>{project.data.title}</a>
+              </h3>
+              {project.data.context && <p class="work-context">{project.data.context}</p>}
+              <p class="work-role">{project.data.role}</p>
+              <p class="work-summary">{project.data.summary}</p>
+              <ul class="work-tools" aria-label="Tools used">
+                {project.data.tools.map((tool) => (
+                  <li>{tool}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="work-more">
+      <a href={withBase('/more/')}>More work</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .work-section {
+    background-color: var(--c-field);
+    padding: var(--s-8) var(--s-5);
+  }
+
+  .section-inner {
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  h2 {
+    margin-bottom: var(--s-7);
+  }
+
+  .work-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-7);
+  }
+
+  .work-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+
+  .work-row--reverse .work-media {
+    order: 2;
+  }
+
+  .work-media {
+    display: block;
+    border-radius: var(--r-card);
+    overflow: hidden;
+    background-color: var(--c-deep);
+    box-shadow: 0 24px 48px -12px rgb(6 12 46 / 0.7);
+    transition:
+      transform var(--m-base) var(--m-ease-out),
+      box-shadow var(--m-base) var(--m-ease-out);
+  }
+
+  .work-media:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 32px 60px -12px rgb(6 12 46 / 0.85);
+  }
+
+  .work-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .work-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .work-details h3 a {
+    text-decoration: none;
+  }
+
+  .work-details h3 a:hover {
+    color: var(--c-spark);
+  }
+
+  .work-context {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--c-glow);
+  }
+
+  .work-role {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+
+  .work-summary {
+    margin: 0;
+    color: var(--c-ink-muted);
+  }
+
+  .work-tools {
+    list-style: none;
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    font-size: 0.875rem;
+    color: var(--c-ink-muted);
+  }
+
+  .work-more {
+    margin: var(--s-7) 0 0;
+    font-family: var(--f-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .work-section {
+      padding: var(--s-7) var(--s-4);
+    }
+
+    .work-row {
+      grid-template-columns: 1fr;
+      gap: var(--s-5);
+    }
+
+    .work-row--reverse .work-media {
+      order: 0;
+    }
+  }
+</style>

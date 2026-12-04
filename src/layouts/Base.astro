@@ -42,7 +42,7 @@ const { title, description } = Astro.props;
     />
   </head>
   <body>
-    <a class="skip-link" href="#work">Skip to work</a>
+    <a class="skip-link" href="#main">Skip to work</a>
     <header class="site-header">
       <a class="site-monogram" href={withBase('/')} aria-label={`${site.name} — Home`}>FH</a>
       <div class="site-header-right">
@@ -60,7 +60,7 @@ const { title, description } = Astro.props;
     <main id="main">
       <slot />
     </main>
-    <footer id="contact" class="site-footer">
+    <footer class="site-footer">
       <p class="site-footer-name">{site.name}</p>
       <ContactLinks variant="footer" />
     </footer>
