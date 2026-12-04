@@ -27,7 +27,7 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 ## Capabilities and Constraints
 - English only.
 - Must stay smooth on an ordinary laptop and a mid-range phone: no jank, no long loading screen, no "glitchy and heavy" feel. WebGL needs a fallback for weak devices and for reduced-motion.
-- Contact: email `fatmahazem233@gmail.com` (already public on her CV), LinkedIn, Behance. **Never publish her phone number.**
+- Contact: email `fatmahazem233@gmail.com` (already public on her CV), LinkedIn, Behance. Her phone number is not on the site for now. It is already on her CV, and Mostafa said it may be added to the site later (2026-12-04).
 - A downloadable CV is offered, as a phone-free copy of her UI/UX CV.
 
 ## Brand Commitments
