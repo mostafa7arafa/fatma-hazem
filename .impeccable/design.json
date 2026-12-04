@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T05:11:02.497007Z",
+  "title": "Design System: Fatma Hazem Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "deep-night": {
+        "role": "neutral",
+        "displayName": "Deep Night",
+        "canonical": "#060c2e",
+        "tonalRamp": [
+          "#060c2e",
+          "#0a1446",
+          "#101c5c",
+          "#152166",
+          "#2a3a8a",
+          "#5b6fd0",
+          "#aeb8ee",
+          "#eef1ff"
+        ]
+      },
+      "ground-ultramarine": {
+        "role": "neutral",
+        "displayName": "Ground Ultramarine",
+        "canonical": "#0a1446",
+        "tonalRamp": [
+          "#060c2e",
+          "#0a1446",
+          "#0e1a58",
+          "#152166",
+          "#25348a",
+          "#4a5cc0",
+          "#8fa3ff",
+          "#d4daff"
+        ]
+      },
+      "field-indigo": {
+        "role": "neutral",
+        "displayName": "Field Indigo",
+        "canonical": "#152166",
+        "tonalRamp": [
+          "#060c2e",
+          "#0a1446",
+          "#10196a",
+          "#152166",
+          "#2a3a9a",
+          "#4e62c8",
+          "#8fa3ff",
+          "#c5cdff"
+        ]
+      },
+      "ink-white": {
+        "role": "neutral",
+        "displayName": "Ink White",
+        "canonical": "#eef1ff",
+        "tonalRamp": [
+          "#7a85c0",
+          "#98a3d8",
+          "#aeb8ee",
+          "#c5cdf6",
+          "#d6dbfa",
+          "#e3e7fd",
+          "#eef1ff",
+          "#f7f8ff"
+        ]
+      },
+      "ink-muted-periwinkle": {
+        "role": "neutral",
+        "displayName": "Ink Muted Periwinkle",
+        "canonical": "#aeb8ee",
+        "tonalRamp": [
+          "#4a5aa8",
+          "#6372c0",
+          "#8190d8",
+          "#aeb8ee",
+          "#bcc5f2",
+          "#cbd2f6",
+          "#dbe0fa",
+          "#eceffd"
+        ]
+      },
+      "glow-periwinkle": {
+        "role": "primary",
+        "displayName": "Glow Periwinkle",
+        "canonical": "#8fa3ff",
+        "tonalRamp": [
+          "#1c2a7a",
+          "#2c3e9e",
+          "#4458c4",
+          "#6c82f0",
+          "#8fa3ff",
+          "#a9b8ff",
+          "#c5cfff",
+          "#e3e8ff"
+        ]
+      },
+      "spark-apricot": {
+        "role": "secondary",
+        "displayName": "Spark Apricot",
+        "canonical": "#ffb98a",
+        "tonalRamp": [
+          "#5a2e18",
+          "#8a4a2a",
+          "#b86c44",
+          "#e0905f",
+          "#ffb98a",
+          "#ffc9a3",
+          "#ffdac2",
+          "#ffede0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display",
+        "purpose": "Her name in the hero (h1)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles (h2)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project titles (h3)."
+      },
+      "hero-title": {
+        "displayName": "Hero Title",
+        "purpose": "Role line in glow periwinkle."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Copy, max 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, summaries, contact links."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 24px 48px -12px rgb(6 12 46 / 0.7)",
+        "purpose": "Pooled blue shadow under resting cards."
+      },
+      {
+        "name": "card-lift",
+        "value": "0 32px 64px -10px rgb(6 12 46 / 0.85)",
+        "purpose": "Hover/focus lift on hero cards (work list uses 0 32px 60px -12px)."
+      },
+      {
+        "name": "chip-active",
+        "value": "0 12px 28px -6px rgb(6 12 46 / 0.85)",
+        "purpose": "Active WebGL label chip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out on every arrival; GSAP uses expo.out."
+      },
+      {
+        "name": "fast",
+        "value": "180ms",
+        "purpose": "Color and link transitions."
+      },
+      {
+        "name": "base",
+        "value": "420ms",
+        "purpose": "Card lift, shadow, filter."
+      },
+      {
+        "name": "slow",
+        "value": "900ms",
+        "purpose": "Canvas fade-in. All durations are 0ms under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "hero-relax",
+        "value": "1120px"
+      },
+      {
+        "name": "stack",
+        "value": "860px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cover Card",
+      "kind": "card",
+      "refersTo": "card-cover",
+      "description": "Lit pane with a real cover and a caption plate; lifts on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-img\"></div><span class=\"ds-card-cap\"><span class=\"ds-card-title\">Ser El Sanaa</span><span class=\"ds-card-sum\">Case study summary in one line</span></span></a>",
+      "css": ".ds-card{display:block;width:240px;border-radius:14px;overflow:hidden;background:var(--c-field,#152166);text-decoration:none;color:#eef1ff;box-shadow:0 24px 48px -12px rgb(6 12 46/.7);transition:transform 420ms cubic-bezier(.16,1,.3,1),box-shadow 420ms cubic-bezier(.16,1,.3,1),filter 420ms cubic-bezier(.16,1,.3,1)}.ds-card-img{aspect-ratio:4/3;background:linear-gradient(135deg,#152166,#8fa3ff)}.ds-card-cap{display:flex;flex-direction:column;gap:4px;padding:12px 16px;background:#060c2e}.ds-card-title{font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.9375rem}.ds-card-sum{font-size:.8125rem;color:#aeb8ee}.ds-card:hover{transform:translate3d(0,-6px,0) scale(1.04);box-shadow:0 32px 64px -10px rgb(6 12 46/.85);filter:brightness(1.05)}.ds-card:focus-visible{outline:1px solid #ffb98a;outline-offset:3px}"
+    },
+    {
+      "name": "Section Card",
+      "kind": "chip",
+      "refersTo": "card-section",
+      "description": "Pill-card that makes a page section part of the constellation.",
+      "html": "<a class=\"ds-section\" href=\"#\"><span>About</span><svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9 4l4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-section{display:inline-flex;align-items:center;gap:.55em;padding:.8em 1.4em;border-radius:14px;background:#152166;border:1px solid rgb(143 163 255/.4);color:#eef1ff;text-decoration:none;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.9375rem;letter-spacing:-.02em;box-shadow:0 24px 48px -12px rgb(6 12 46/.7);transition:transform 420ms cubic-bezier(.16,1,.3,1)}.ds-section svg{color:#ffb98a}.ds-section:hover{transform:translate3d(0,-6px,0) scale(1.04)}.ds-section:focus-visible{outline:1px solid #ffb98a;outline-offset:3px}"
+    },
+    {
+      "name": "Label Chip",
+      "kind": "chip",
+      "refersTo": "label-chip",
+      "description": "Title chip over the WebGL scene; active state reveals summary.",
+      "html": "<div class=\"ds-chip\"><span class=\"ds-chip-t\">Premium Card</span></div>",
+      "css": ".ds-chip{display:inline-flex;flex-direction:column;padding:4px 12px;border-radius:8px;background:rgb(21 33 102/.9)}.ds-chip-t{font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.95rem;color:#eef1ff}.ds-chip:hover{background:rgb(6 12 46/.95);box-shadow:0 12px 28px -6px rgb(6 12 46/.85)}"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Quiet periwinkle link that sparks apricot on hover.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-mono\" href=\"#\">FH</a><a href=\"#\">Work</a><a href=\"#\">Experience</a><a href=\"#\">About</a><a href=\"#\">Contact</a></nav>",
+      "css": ".ds-nav{display:flex;gap:16px;align-items:center;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;font-size:.9375rem}.ds-nav a{color:#aeb8ee;text-decoration:none;transition:color 180ms cubic-bezier(.16,1,.3,1)}.ds-nav a:hover{color:#ffb98a}.ds-nav a:focus-visible{outline:2px solid #ffb98a;outline-offset:3px}.ds-nav .ds-mono{color:#eef1ff;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:-.03em;margin-right:auto}"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "nav-link",
+      "description": "Inline link: underline with generous offset, spark on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">View all work</a>",
+      "css": ".ds-link{color:#eef1ff;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px;transition:color 180ms cubic-bezier(.16,1,.3,1)}.ds-link:hover{color:#ffb98a}.ds-link:focus-visible{outline:2px solid #ffb98a;outline-offset:3px}"
+    },
+    {
+      "name": "Skip Link",
+      "kind": "button",
+      "refersTo": "skip-link",
+      "description": "Apricot pane shown on keyboard focus.",
+      "html": "<a class=\"ds-skip\" href=\"#\">Skip to content</a>",
+      "css": ".ds-skip{display:inline-block;padding:8px 16px;border-radius:4px;background:#ffb98a;color:#060c2e;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;font-weight:600;text-decoration:none}.ds-skip:focus-visible{outline:2px solid #eef1ff;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Navigable Night Sky",
+    "overview": "**Creative North Star: \"The Navigable Night Sky\"**\n\nThe portfolio is a drenched ultramarine field where her real Behance covers hang as lit cards and touching one opens it. The ground is deep night blue, never near-black; the covers carry all the imagery, so the chrome stays quiet. One warm apricot spark marks attention (focus, hover, the arrow on section cards, the caret) and almost nothing else.\n\nDensity is airy and editorial: a large name and short copy block lower left, cards floating at varied depth to the right, long measure capped at 68ch. Motion is slow drift and exponential ease-out; content is visible before any motion starts, and the reduced-motion and no-WebGL tiers are complete versions that use the same flat cards.",
+    "keyCharacteristics": [
+      "Single-hue world: every neutral is a blue; there is no white or black surface.",
+      "Bricolage Grotesque display, tight (-0.03em), against Hanken Grotesk text.",
+      "Cards are lit panes with a deep-blue pooled shadow, no glass, no gradient text.",
+      "Apricot is a spark, not a brand fill.",
+      "Transform and opacity only for motion; honors `prefers-reduced-motion` by zeroing durations."
+    ],
+    "rules": [
+      {
+        "name": "The One Spark Rule",
+        "body": "Apricot appears only on focus, hover, the section-card arrow, the caret and the skip link. If it fills an area, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blue Neutral Rule",
+        "body": "No pure black, no pure white, no grey. Every neutral is a step on the ultramarine ramp.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tight Display Rule",
+        "body": "All Bricolage headings use -0.03em tracking and `text-wrap: balance`; section-card labels use -0.02em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pooled Blue Rule",
+        "body": "Shadows are tinted deep-night, offset downward and negative-spread so they pool beneath a card. No glow halos, no glass, no blur backdrops.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the ground at Ground Ultramarine (`#0a1446`) and tint every shadow with deep-night rgb(6 12 46).",
+      "**Do** use Spark Apricot only for focus, hover, arrows and the caret.",
+      "**Do** animate transform and opacity with the exponential ease-out; let content be visible before any entrance runs.",
+      "**Do** give every card a 14px clipped corner and a 4:3 real cover.",
+      "**Do** keep reduced-motion and no-WebGL tiers complete: same cards, same copy, zero durations."
+    ],
+    "donts": [
+      "**Don't** use a big-name hero over a three-column thumbnail grid.",
+      "**Don't** use near-black, pure white or grey surfaces.",
+      "**Don't** use glass, backdrop blur or gradient text.",
+      "**Don't** show 34ML designs, her phone number, or invented claims; real covers and words only.",
+      "**Don't** animate layout properties."
+    ]
+  }
+}
