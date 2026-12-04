@@ -22,7 +22,7 @@ const { screens } = Astro.props;
         const targetWidth = Math.min(1600, screen.src.width);
         const targetHeight = Math.round((targetWidth / screen.src.width) * screen.src.height);
         return (
-          <figure class="screen-figure">
+          <figure class="screen-figure" data-reveal="gallery-figure">
             <div class="screen-frame">
               <Image
                 src={screen.src}

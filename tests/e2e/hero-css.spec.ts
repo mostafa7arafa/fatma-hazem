@@ -37,8 +37,8 @@ test.describe('CSS 3D hero tier', () => {
       )
       .toBe(false);
 
-    // Scroll back up and click a card -> navigates to its case page
-    await hero.scrollIntoViewIfNeeded();
+    // Scroll back up to top and click a card -> navigates to its case page
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }));
     await expect
       .poll(() =>
         page.evaluate(
@@ -50,9 +50,7 @@ test.describe('CSS 3D hero tier', () => {
     const serCard = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
     const cardBox = await serCard.boundingBox();
     expect(cardBox).not.toBeNull();
-    await page.mouse.move(cardBox!.x + cardBox!.width / 2, cardBox!.y + cardBox!.height / 2);
-    await page.waitForTimeout(350);
-    await serCard.click();
+    await page.mouse.click(cardBox!.x + cardBox!.width / 2, cardBox!.y + cardBox!.height / 2);
     await expect(page).toHaveURL(/\/fatma-hazem\/work\/ser-el-sanaa\/$/);
     await expect(page.locator('h1')).toHaveText('Ser El Sanaa');
   });

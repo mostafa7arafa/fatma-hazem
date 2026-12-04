@@ -4,7 +4,7 @@ import { site } from '../data/site';
 
 <section id="about" class="about-section">
   <div class="section-inner">
-    <h2>About</h2>
+    <h2 data-reveal="heading">About</h2>
     <p class="about-bio">
       {site.name} is a {site.title} currently working as a {site.currentRole.title} at{' '}
       {site.currentRole.company} ({site.currentRole.period}). She holds a B.Sc. in Computer Science
@@ -13,7 +13,7 @@ import { site } from '../data/site';
     </p>
 
     <div class="about-columns">
-      <div class="about-group">
+      <div class="about-group" data-reveal="about-group">
         <h3>Education</h3>
         <ul class="about-list">
           {
@@ -29,14 +29,14 @@ import { site } from '../data/site';
         </ul>
       </div>
 
-      <div class="about-group">
+      <div class="about-group" data-reveal="about-group">
         <h3>Tools</h3>
         <ul class="about-list">
           {site.tools.map((tool) => <li>{tool}</li>)}
         </ul>
       </div>
 
-      <div class="about-group">
+      <div class="about-group" data-reveal="about-group">
         <h3>Skills</h3>
         <ul class="about-list">
           {site.skills.map((skill) => <li>{skill}</li>)}

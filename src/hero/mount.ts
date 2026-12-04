@@ -1,3 +1,4 @@
+import { navigate } from 'astro:transitions/client';
 import { probeFps, shouldDowngrade } from '../lib/fpsProbe';
 import { chooseHeroTier, type HeroTier } from '../lib/heroTier';
 import { mountCss3d } from './css3d';
@@ -20,7 +21,22 @@ interface NavigatorWithHints extends Navigator {
 }
 
 const teardowns = new WeakMap<HTMLElement, () => void>();
+let activeRoot: HTMLElement | null = null;
 let mountSeq = 0;
+
+export function teardownHero(root?: HTMLElement): void {
+  const target = root ?? activeRoot;
+  if (!target) return;
+  mountSeq++;
+  const existing = teardowns.get(target);
+  if (existing) {
+    existing();
+    teardowns.delete(target);
+  }
+  if (activeRoot === target) {
+    activeRoot = null;
+  }
+}
 
 function detectWebGL2(): boolean {
   try {
@@ -59,11 +75,19 @@ function mountCssTier(root: HTMLElement): () => void {
 export async function mountHero(root: HTMLElement): Promise<HeroTier> {
   const token = ++mountSeq;
 
+  if (activeRoot && activeRoot !== root) {
+    const prev = teardowns.get(activeRoot);
+    if (prev) {
+      prev();
+      teardowns.delete(activeRoot);
+    }
+  }
   const existing = teardowns.get(root);
   if (existing) {
     existing();
     teardowns.delete(root);
   }
+  activeRoot = root;
 
   const nav = navigator as NavigatorWithHints;
   const env = {
@@ -159,7 +183,11 @@ export async function mountHero(root: HTMLElement): Promise<HeroTier> {
       dprCap: isCoarse ? 1.5 : 2,
       container: poster,
       onOpen(href: string) {
-        window.location.href = href;
+        try {
+          void navigate(href);
+        } catch {
+          window.location.href = href;
+        }
       },
       onReady() {
         if (disposed || token !== mountSeq) return;

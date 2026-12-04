@@ -4,14 +4,14 @@ import { site } from '../data/site';
 
 <section id="experience" class="experience-section">
   <div class="section-inner">
-    <h2>Experience</h2>
+    <h2 data-reveal="heading">Experience</h2>
     <p class="experience-subline">
       {site.currentRole.title} at {site.currentRole.company} · {site.currentRole.period}
     </p>
     <ul class="experience-list">
       {
         site.experience.map((item) => (
-          <li class="experience-item">
+          <li class="experience-item" data-reveal="experience-item">
             <div class="experience-head">
               <h3>{item.client}</h3>
               {item.url && (

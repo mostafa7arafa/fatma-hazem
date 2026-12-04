@@ -5,8 +5,8 @@ import ContactLinks from './ContactLinks.astro';
 
 <section id="contact" class="contact-section">
   <div class="section-inner">
-    <h2>Let's talk</h2>
-    <p class="contact-email-wrap">
+    <h2 data-reveal="heading">Let's talk</h2>
+    <p class="contact-email-wrap" data-reveal="contact-email">
       <a class="contact-email" href={`mailto:${site.email}`}>{site.email}</a>
     </p>
     <ContactLinks variant="footer" />

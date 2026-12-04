@@ -104,27 +104,28 @@ const sectionCards = [
 </section>
 
 <script>
-  import { mountHero } from '../hero/mount';
+  import { mountHero, teardownHero } from '../hero/mount';
 
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (hero) {
-    const startAfterIdle = () => {
-      const schedule =
-        typeof window.requestIdleCallback === 'function'
-          ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 200 })
-          : (cb: () => void) => window.setTimeout(cb, 200);
+  const scheduleMount = () => {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    if (!hero) return;
 
-      schedule(() => {
+    const schedule =
+      typeof window.requestIdleCallback === 'function'
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 200 })
+        : (cb: () => void) => window.setTimeout(cb, 200);
+
+    schedule(() => {
+      if (document.contains(hero)) {
         void mountHero(hero);
-      });
-    };
+      }
+    });
+  };
 
-    if (document.readyState === 'complete') {
-      startAfterIdle();
-    } else {
-      window.addEventListener('load', startAfterIdle, { once: true });
-    }
-  }
+  document.addEventListener('astro:page-load', scheduleMount);
+  document.addEventListener('astro:before-swap', () => {
+    teardownHero();
+  });
 </script>
 
 <style>
@@ -249,9 +250,13 @@ const sectionCards = [
     padding: var(--s-1) var(--s-3);
     border-radius: 8px;
     background-color: rgb(21 33 102 / 0.9);
-    pointer-events: auto;
+    pointer-events: none;
     cursor: pointer;
     will-change: transform;
+  }
+
+  .hero[data-webgl-ready] .hero-label-chip {
+    pointer-events: auto;
   }
 
   .hero-label-title {

@@ -12,12 +12,17 @@ const { projects } = Astro.props;
 
 <section id="work" class="work-section">
   <div class="section-inner">
-    <h2>Selected work</h2>
+    <h2 data-reveal="heading">Selected work</h2>
     <ol class="work-list">
       {
         projects.map((project, index) => (
-          <li class={`work-row ${index % 2 === 1 ? 'work-row--reverse' : ''}`}>
-            <a class="work-media" href={withBase(`/work/${project.data.slug}/`)}>
+          <li class={`work-row ${index % 2 === 1 ? 'work-row--reverse' : ''}`} data-reveal="work-row">
+            <a
+              class="work-media"
+              href={withBase(`/work/${project.data.slug}/`)}
+              data-reveal-media
+              transition:name={`card-${project.data.slug}`}
+            >
               <Image
                 src={project.data.cover}
                 alt={project.data.title}
@@ -28,7 +33,7 @@ const { projects } = Astro.props;
                 class="work-cover"
               />
             </a>
-            <div class="work-details">
+            <div class="work-details" data-reveal-copy>
               <h3>
                 <a href={withBase(`/work/${project.data.slug}/`)}>{project.data.title}</a>
               </h3>
