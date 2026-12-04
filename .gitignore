@@ -3,5 +3,8 @@ _private/
 
 node_modules/
 dist/
+.astro/
+playwright-report/
+test-results/
 .DS_Store
 .impeccable/config.local.json
