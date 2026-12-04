@@ -93,6 +93,22 @@ const sectionCards = [
   </div>
 </section>
 
+<script>
+  import { mountHero } from '../hero/mount';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const schedule =
+      typeof window.requestIdleCallback === 'function'
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 200 })
+        : (cb: () => void) => window.setTimeout(cb, 200);
+
+    schedule(() => {
+      void mountHero(hero);
+    });
+  }
+</script>
+
 <style>
   .hero {
     position: relative;
