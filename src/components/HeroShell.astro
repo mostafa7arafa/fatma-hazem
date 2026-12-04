@@ -89,6 +89,16 @@ const sectionCards = [
           ))
         }
       </ul>
+      <div data-hero-labels aria-hidden="true" class="hero-labels">
+        {
+          cards.map(({ project }) => (
+            <div class="hero-label-chip" data-label-slug={project.data.slug}>
+              <span class="hero-label-title">{project.data.title}</span>
+              <span class="hero-label-summary">{project.data.summary}</span>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
@@ -209,44 +219,67 @@ const sectionCards = [
   }
 
   .hero[data-webgl-settled] .hero-card-image,
-  .hero[data-webgl-settled] .hero-section-label {
+  .hero[data-webgl-settled] .hero-section-label,
+  .hero[data-webgl-ready] .hero-card-caption {
     opacity: 0;
   }
 
-  /* V1 + V2: Persistent title chip under each project card; expands to title + summary on hover/focus */
-  .hero[data-webgl-ready] .hero-card-caption {
-    position: relative;
-    z-index: 7;
+  /* F1: Sibling overlay ABOVE canvas (z 8 > canvas z 6) for WebGL title chips & hover captions */
+  .hero-labels {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
     pointer-events: none;
-    align-self: flex-start;
-    width: fit-content;
-    max-width: 100%;
+    opacity: 0;
+    transition: opacity var(--m-base) var(--m-ease-out);
+  }
+
+  .hero[data-webgl-ready] .hero-labels {
+    opacity: 1;
+  }
+
+  .hero-label-chip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    max-width: min(17.5rem, 48%);
     padding: var(--s-1) var(--s-3);
     border-radius: 8px;
-    background-color: rgb(21 33 102 / 0.88);
+    background-color: rgb(21 33 102 / 0.9);
+    pointer-events: auto;
+    cursor: pointer;
     will-change: transform;
   }
 
-  .hero[data-webgl-ready] .hero-card-title {
+  .hero-label-title {
     font-family: var(--f-display);
     font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
     color: var(--c-ink);
   }
 
-  .hero[data-webgl-ready] .hero-card-summary {
+  .hero-label-summary {
     display: none;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--c-ink-muted);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  .hero[data-webgl-ready] .hero-card[data-hovered='true'] .hero-card-caption,
-  .hero[data-webgl-ready] .hero-card:focus-visible .hero-card-caption {
-    z-index: 9;
+  .hero-label-chip[data-active='true'] {
+    z-index: 2;
     padding: var(--s-2) var(--s-3);
-    background-color: rgb(6 12 46 / 0.94);
-    box-shadow: 0 12px 28px -6px rgb(6 12 46 / 0.8);
+    background-color: rgb(6 12 46 / 0.95);
+    box-shadow: 0 12px 28px -6px rgb(6 12 46 / 0.85);
   }
 
-  .hero[data-webgl-ready] .hero-card[data-hovered='true'] .hero-card-summary,
-  .hero[data-webgl-ready] .hero-card:focus-visible .hero-card-summary {
+  .hero-label-chip[data-active='true'] .hero-label-summary {
     display: -webkit-box;
   }
 

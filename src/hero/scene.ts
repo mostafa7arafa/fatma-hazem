@@ -53,9 +53,7 @@ interface CardMeshState {
   input: SceneCardInput;
   mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   material: ShaderMaterial;
-  captionEl: HTMLElement | null;
-  captionBaseLeft: number;
-  captionBaseTop: number;
+  chipEl: HTMLElement | null;
   basePos: Vector3;
   baseScale: Vector2;
   baseRotZ: number;
@@ -93,6 +91,7 @@ uniform vec3 uSparkColor;
 uniform vec3 uFogColor;
 uniform float uFogNear;
 uniform float uFogFar;
+uniform float uFogStrength;
 
 varying vec2 vUv;
 varying vec3 vNormalView;
@@ -121,7 +120,7 @@ void main() {
 
   float depth = length(vViewPos);
   float fogFactor = smoothstep(uFogNear, uFogFar, depth);
-  color = mix(color, uFogColor, fogFactor * 0.65);
+  color = mix(color, uFogColor, fogFactor * uFogStrength);
 
   gl_FragColor = vec4(color, alpha * tex.a);
 }
@@ -153,15 +152,15 @@ function createSectionCardTexture(
   dprCap: number,
 ): CanvasTexture {
   const scale = Math.min(2, Math.max(1.5, dprCap));
-  const width = Math.min(720, Math.max(280, Math.round((cssWidth || 180) * scale)));
-  const height = Math.min(280, Math.max(96, Math.round((cssHeight || 56) * scale)));
+  const width = Math.min(720, Math.max(300, Math.round((cssWidth || 180) * scale)));
+  const height = Math.min(280, Math.max(100, Math.round((cssHeight || 56) * scale)));
 
   const c = document.createElement('canvas');
   c.width = width;
   c.height = height;
   const ctx = c.getContext('2d');
   if (ctx) {
-    // Field blue surface
+    // Full-opacity field blue #152166
     ctx.fillStyle = '#152166';
     ctx.fillRect(0, 0, width, height);
 
@@ -175,19 +174,32 @@ function createSectionCardTexture(
     ctx.roundRect(inset, inset, width - inset * 2, height - inset * 2, r);
     ctx.stroke();
 
-    // Label in Bricolage Grotesque, ~2x larger, left-aligned with generous padding
-    const padX = Math.round(width * 0.1);
-    const fontSize = Math.round(Math.min(height * 0.38, width * 0.11));
+    // F2: Measure label and shrink font to fit with >= 8% horizontal padding + arrow
+    const padX = Math.round(width * 0.08);
+    const maxContentW = width - padX * 2;
+    let fontSize = Math.round(height * 0.42);
+    let textW = 0;
+    let arrowGap = 0;
+    let arrowLen = 0;
+
+    while (fontSize >= 14) {
+      ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
+      textW = ctx.measureText(label).width;
+      arrowGap = fontSize * 0.42;
+      arrowLen = fontSize * 0.65;
+      if (textW + arrowGap + arrowLen <= maxContentW) {
+        break;
+      }
+      fontSize -= 1;
+    }
+
     ctx.fillStyle = '#EEF1FF';
-    ctx.font = `600 ${fontSize}px "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillText(label, padX, height / 2);
 
-    // Crisp right arrow drawn as a vector path after the label
-    const metrics = ctx.measureText(label);
-    const arrowStartX = Math.min(width - padX - fontSize * 0.9, padX + metrics.width + fontSize * 0.55);
-    const arrowLen = fontSize * 0.68;
+    // Crisp right arrow drawn as a vector path right after measured text + gap
+    const arrowStartX = padX + textW + arrowGap;
     const head = fontSize * 0.24;
     const midY = height / 2;
 
@@ -381,6 +393,15 @@ export function createScene(
 
   const updateHighlight = () => {
     const active = hoveredState ?? cardStates.find((s) => s.focused) ?? null;
+    for (const s of cardStates) {
+      if (s.chipEl) {
+        if (s === active) {
+          s.chipEl.dataset.active = 'true';
+        } else {
+          delete s.chipEl.dataset.active;
+        }
+      }
+    }
     const slug = active ? active.input.slug : null;
     if (slug !== lastHighlightedSlug) {
       lastHighlightedSlug = slug;
@@ -394,9 +415,10 @@ export function createScene(
     const visualScale = elRect && elRect.width > 0 ? Math.min(1, elRect.width / maxWidth) : 0.85;
     const isSection = input.kind === 'section' || !input.cover;
 
-    // Derive depth, dim, and rotation from DOM geometry
-    const zDepth = isSection ? -0.25 : -1.0 + visualScale * 1.6;
-    const dim = isSection ? 0.96 : 0.74 + visualScale * 0.26;
+    // Derive depth, dim, and rotation from DOM geometry; section cards get no fog/dim (F2)
+    const zDepth = isSection ? -0.15 : -1.0 + visualScale * 1.6;
+    const dim = isSection ? 1.0 : 0.74 + visualScale * 0.26;
+    const fogStrength = isSection ? 0.0 : 0.65;
     const rotZ = -getElementRotationRad(input.el);
 
     const material = new ShaderMaterial({
@@ -414,6 +436,7 @@ export function createScene(
         uFogColor: { value: new Color('#0A1446') },
         uFogNear: { value: 11.0 },
         uFogFar: { value: 24.0 },
+        uFogStrength: { value: fogStrength },
       },
     });
 
@@ -422,17 +445,17 @@ export function createScene(
     mesh.rotation.z = rotZ;
     worldGroup.add(mesh);
 
-    const captionEl = !isSection
-      ? (input.el?.querySelector<HTMLElement>('.hero-card-caption') ?? null)
+    const chipEl = !isSection
+      ? container.querySelector<HTMLElement>(
+          `[data-hero-labels] [data-label-slug="${input.slug}"]`,
+        )
       : null;
 
     const state: CardMeshState = {
       input,
       mesh,
       material,
-      captionEl,
-      captionBaseLeft: 0,
-      captionBaseTop: 0,
+      chipEl,
       basePos: new Vector3(0, 0, zDepth),
       baseScale: new Vector2(2.2, 1.7),
       baseRotZ: rotZ,
@@ -485,7 +508,7 @@ export function createScene(
     if (rect.width === 0 || rect.height === 0) return;
 
     for (const state of cardStates) {
-      if (!state.captionEl) continue;
+      if (!state.chipEl) continue;
       const halfW = state.mesh.scale.x * 0.5;
       const halfH = state.mesh.scale.y * 0.5;
       projectVec.set(
@@ -495,12 +518,11 @@ export function createScene(
       );
       projectVec.project(camera);
 
-      const screenX = (projectVec.x * 0.5 + 0.5) * rect.width;
-      const screenY = (-projectVec.y * 0.5 + 0.5) * rect.height;
-
-      const dx = screenX - state.captionBaseLeft;
-      const dy = screenY - state.captionBaseTop + 6;
-      state.captionEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      const rawX = (projectVec.x * 0.5 + 0.5) * rect.width + 8;
+      const rawY = (-projectVec.y * 0.5 + 0.5) * rect.height - 34;
+      const x = Math.max(4, Math.min(rect.width - 140, rawX));
+      const y = Math.max(4, Math.min(rect.height - 44, rawY));
+      state.chipEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
   };
 
@@ -537,13 +559,6 @@ export function createScene(
         state.material.uniforms.uAspect.value = worldW / Math.max(0.01, worldH);
         state.mesh.position.copy(state.basePos);
         state.mesh.scale.set(worldW, worldH, 1);
-
-        if (state.captionEl) {
-          state.captionEl.style.transform = '';
-          const capRect = state.captionEl.getBoundingClientRect();
-          state.captionBaseLeft = capRect.left - rect.left;
-          state.captionBaseTop = capRect.top - rect.top;
-        }
       }
     }
   };
@@ -670,13 +685,29 @@ export function createScene(
     el.addEventListener('focus', onFocus);
     el.addEventListener('blur', onBlur);
     el.addEventListener('click', onLinkClick);
+
+    const chipEl = state.chipEl;
+    const onChipEnter = () => {
+      if (!isCoarsePointer && !openingState) setHovered(state);
+    };
+    const onChipClick = () => {
+      if (!openingState) triggerOpen(state);
+    };
+    if (chipEl) {
+      chipEl.addEventListener('pointerenter', onChipEnter);
+      chipEl.addEventListener('click', onChipClick);
+    }
+
     linkCleanups.push(() => {
       el.removeEventListener('focus', onFocus);
       el.removeEventListener('blur', onBlur);
       el.removeEventListener('click', onLinkClick);
       delete el.dataset.hovered;
-      if (state.captionEl) {
-        state.captionEl.style.transform = '';
+      if (chipEl) {
+        chipEl.removeEventListener('pointerenter', onChipEnter);
+        chipEl.removeEventListener('click', onChipClick);
+        delete chipEl.dataset.active;
+        chipEl.style.transform = '';
       }
     });
   }

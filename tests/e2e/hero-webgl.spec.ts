@@ -32,8 +32,9 @@ test.describe('WebGL constellation hero', () => {
       )
       .toMatchObject({ tier: 'webgl', running: true });
 
-    // V1: Hovering the first card's center highlights it and reveals its caption (title + summary)
+    // V1 + F1: Hovering the first card's center highlights it and reveals its overlay chip above canvas
     const firstLink = page.locator('[data-hero-cards] a[data-card][data-slug="ser-el-sanaa"]');
+    const firstChip = page.locator('[data-hero-labels] [data-label-slug="ser-el-sanaa"]');
     const firstBox = await firstLink.boundingBox();
     expect(firstBox).not.toBeNull();
     await page.mouse.move(firstBox!.x + firstBox!.width / 2, firstBox!.y + firstBox!.height / 2);
@@ -43,8 +44,20 @@ test.describe('WebGL constellation hero', () => {
         page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.highlighted),
       )
       .toBe('ser-el-sanaa');
-    await expect(firstLink.locator('.hero-card-caption')).toBeVisible();
-    await expect(firstLink.locator('.hero-card-summary')).toBeVisible();
+    await expect(firstChip).toHaveAttribute('data-active', 'true');
+    await expect(firstChip.locator('.hero-label-summary')).toBeVisible();
+
+    // F1: Verify via elementFromPoint that the overlay chip is genuinely above the canvas
+    const chipBox = await firstChip.boundingBox();
+    expect(chipBox).not.toBeNull();
+    const topElementIsChip = await page.evaluate(
+      ({ x, y }) => {
+        const top = document.elementFromPoint(x, y);
+        return Boolean(top && top.closest('[data-label-slug="ser-el-sanaa"]'));
+      },
+      { x: chipBox!.x + chipBox!.width / 2, y: chipBox!.y + chipBox!.height / 2 },
+    );
+    expect(topElementIsChip).toBe(true);
 
     // Move mouse off hero to clear hover before testing keyboard Tab focus
     await page.mouse.move(5, 5);
@@ -85,8 +98,8 @@ test.describe('WebGL constellation hero', () => {
         page.evaluate(() => (window as unknown as { __hero?: HeroDebugState }).__hero?.highlighted),
       )
       .toBe('ser-el-sanaa');
-    await expect(firstLink.locator('.hero-card-caption')).toBeVisible();
-    await expect(firstLink.locator('.hero-card-summary')).toBeVisible();
+    await expect(firstChip).toHaveAttribute('data-active', 'true');
+    await expect(firstChip.locator('.hero-label-summary')).toBeVisible();
 
     for (let i = 0; i < expectedSlugs.length; i++) {
       const focused = page.locator(':focus');
