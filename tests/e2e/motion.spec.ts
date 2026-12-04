@@ -38,6 +38,39 @@ test.describe('page motion and transitions', () => {
       .toBe('1');
   });
 
+  test('sets below-the-fold start state before scroll and reveals smoothly without flash', async ({
+    page,
+  }) => {
+    await page.goto('./');
+
+    const firstWorkMedia = page.locator('#work [data-reveal="work-row"] [data-reveal-media]').first();
+    await expect
+      .poll(() =>
+        firstWorkMedia.evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity)),
+      )
+      .toBeLessThan(1);
+
+    await firstWorkMedia.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => firstWorkMedia.evaluate((el) => getComputedStyle(el).opacity), {
+        timeout: 1500,
+      })
+      .toBe('1');
+  });
+
+  test('loading /#contact directly shows contact heading at opacity 1 within 1.5s', async ({
+    page,
+  }) => {
+    await page.goto('./#contact');
+
+    const contactHeading = page.locator('#contact h2');
+    await expect
+      .poll(() => contactHeading.evaluate((el) => getComputedStyle(el).opacity), {
+        timeout: 1500,
+      })
+      .toBe('1');
+  });
+
   test('reveals #contact heading to opacity 1 within 1.5s after scrolling with motion on', async ({
     page,
   }) => {
