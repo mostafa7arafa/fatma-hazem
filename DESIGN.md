@@ -1,201 +1,248 @@
 ---
 name: Fatma Hazem Portfolio
-description: A night sky you can navigate. Real project covers hang as lit cards in drenched ultramarine, with one apricot spark.
+description: A Figma-like design canvas where the page builds itself in reading order — empty frames drawn, images dragged in, text typed raw and styled up.
 colors:
-  deep-night: "#060c2e"
-  ground-ultramarine: "#0a1446"
-  field-indigo: "#152166"
-  ink-white: "#eef1ff"
-  ink-muted-periwinkle: "#aeb8ee"
-  glow-periwinkle: "#8fa3ff"
-  spark-apricot: "#ffb98a"
+  brand-ultramarine: "#3346F0"
+  accent-dark: "#8392FF"
+  canvas-light: "#ECEDF0"
+  board-light: "#FFFFFF"
+  ink-light: "#111318"
+  mute-light: "#626975"
+  faint-light: "#868C97"
+  hair-light: "#DCDFE4"
+  sk-light: "#E4E6EA"
+  canvas-dark: "#131418"
+  board-dark: "#1C1E23"
+  ink-dark: "#ECEDF1"
+  mute-dark: "#959BA6"
+  faint-dark: "#6E737D"
+  hair-dark: "#2B2E35"
+  sk-dark: "#2A2D34"
+  plate-dark: "#F1F2F4"
+  cursor-fatma: "#3346F0"
+  cursor-research: "#E25A3C"
+  cursor-wireframe: "#5F6570"
+  cursor-ui: "#0F9A77"
+  cursor-motion: "#C23E9C"
 typography:
-  display-hero:
-    fontFamily: "Bricolage Grotesque Variable, Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(2.5rem, 6vw, 6rem)"
-    fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
-  headline:
-    fontFamily: "Bricolage Grotesque Variable, Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(1.75rem, 3.5vw, 3rem)"
-    fontWeight: 600
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
-  title:
-    fontFamily: "Bricolage Grotesque Variable, Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(1.25rem, 2vw, 1.75rem)"
-    fontWeight: 600
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
-  hero-title:
-    fontFamily: "Bricolage Grotesque Variable, Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(1.125rem, 1.6vw, 1.375rem)"
+  hero-display:
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "clamp(34px, 5.1vw, 78px)"
     fontWeight: 500
-    lineHeight: 1.6
+    lineHeight: 1.02
+    letterSpacing: "-0.045em"
+  contact-display:
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "clamp(30px, 6.2vw, 98px)"
+    fontWeight: 500
+    lineHeight: 1.0
+    letterSpacing: "-0.05em"
+  section-intro:
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "clamp(24px, 2.6vw, 38px)"
+    fontWeight: 450
+    lineHeight: 1.18
+    letterSpacing: "-0.025em"
+  card-title:
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 550
+    lineHeight: 1.4
+    letterSpacing: "-0.015em"
   body:
-    fontFamily: "Hanken Grotesk Variable, system-ui, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "15px"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Hanken Grotesk Variable, system-ui, sans-serif"
-    fontSize: "0.9375rem"
+    lineHeight: 1.55
+  frame-tag:
+    fontFamily: "'Geist Variable', Geist, system-ui, sans-serif"
+    fontSize: "12px"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.4
+  raw-layer:
+    fontFamily: "'Times New Roman', Times, serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.35
+    letterSpacing: "0"
 rounded:
-  card: "14px"
-  chip: "8px"
-  skip: "4px"
-spacing:
-  s-1: "4px"
-  s-2: "8px"
-  s-3: "12px"
-  s-4: "16px"
-  s-5: "24px"
-  s-6: "40px"
-  s-7: "64px"
-  s-8: "112px"
+  dock: "12px"
+  seg: "8px"
+  button: "7px"
+  pill: "4px"
+  chip: "5px"
 components:
-  card-cover:
-    backgroundColor: "{colors.field-indigo}"
-    textColor: "{colors.ink-white}"
-    rounded: "{rounded.card}"
-  card-cover-caption:
-    backgroundColor: "{colors.deep-night}"
-    textColor: "{colors.ink-white}"
-    typography: "{typography.label}"
-    padding: "12px 16px"
-  card-section:
-    backgroundColor: "{colors.field-indigo}"
-    textColor: "{colors.ink-white}"
-    rounded: "{rounded.card}"
-    padding: "0.8em 1.4em"
-  label-chip:
-    backgroundColor: "{colors.field-indigo}"
-    textColor: "{colors.ink-white}"
-    rounded: "{rounded.chip}"
-    padding: "4px 12px"
-  label-chip-active:
-    backgroundColor: "{colors.deep-night}"
-    padding: "8px 12px"
-  skip-link:
-    backgroundColor: "{colors.spark-apricot}"
-    textColor: "{colors.deep-night}"
-    rounded: "{rounded.skip}"
-    padding: "8px 16px"
-  nav-link:
-    textColor: "{colors.ink-muted-periwinkle}"
-    typography: "{typography.label}"
-  nav-link-hover:
-    textColor: "{colors.spark-apricot}"
+  artboard:
+    backgroundColor: "{colors.board-light}"
+    textColor: "{colors.ink-light}"
+    borderColor: "{colors.accent-dark}"
+  file-bar:
+    backgroundColor: "rgba(255, 255, 255, 0.86)"
+    textColor: "{colors.ink-light}"
+    borderColor: "{colors.hair-light}"
+    height: "52px"
+  dock:
+    backgroundColor: "rgba(255, 255, 255, 0.86)"
+    textColor: "{colors.ink-light}"
+    borderColor: "{colors.hair-light}"
+    rounded: "{rounded.dock}"
+  primary-action:
+    backgroundColor: "{colors.brand-ultramarine}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.button}"
+    padding: "7px 14px"
 ---
 
 # Design System: Fatma Hazem Portfolio
 
-Direction contract: `.impeccable/surfaces/src-pages-index-astro.md` (pinned, no seed). Recorded from the built code in `src/styles/tokens.css`, `src/styles/global.css` and `src/components/*`.
+Direction contract: `.impeccable/surfaces/src-pages-index-astro.md` (canvas redesign v2). Recorded from the built code in `src/styles/tokens.css`, `src/styles/global.css`, `src/styles/canvas.css`, `src/components/canvas/*`, and `src/canvas/*`.
 
 ## Overview
 
-**Creative North Star: "The Navigable Night Sky"**
+**Creative North Star: "The Page Designs Itself"**
 
-The portfolio is a drenched ultramarine field where her real Behance covers hang as lit cards and touching one opens it. The ground is deep night blue, never near-black; the covers carry all the imagery, so the chrome stays quiet. One warm apricot spark marks attention (focus, hover, the arrow on section cards, the caret) and almost nothing else.
-
-Density is airy and editorial: a large name and short copy block lower left, cards floating at varied depth to the right, long measure capped at 68ch. Motion is slow drift and exponential ease-out; content is visible before any motion starts, and the reduced-motion and no-WebGL tiers are complete versions that use the same flat cards.
+The portfolio is a calm, Figma-like design canvas. Every section sits inside crisp artboards over a dot-grid workspace, labelled with small frame tags above their top-left corner. On a visitor's first visit to the home page, five named cursors replay Fatma's own design process in reading order — drawing empty frames, dragging real project files into place, typing raw text, and styling it into Geist — while an auto tour glides down the page. Without JavaScript or under `prefers-reduced-motion: reduce`, the complete finished page renders immediately with zero layout shift.
 
 **Key Characteristics:**
-- Single-hue world: every neutral is a blue; there is no white or black surface.
-- Bricolage Grotesque display, tight (-0.03em), against Hanken Grotesk text.
-- Cards are lit panes with a deep-blue pooled shadow, no glass, no gradient text.
-- Apricot is a spark, not a brand fill.
-- Transform and opacity only for motion; honors `prefers-reduced-motion` by zeroing durations.
+- Light-first canvas (`#ECEDF0` dot grid, `#FFFFFF` artboards) with a full dark theme (`#131418` canvas, `#1C1E23` text boards) that preserves light image plates (`#F1F2F4`) so white-background project mockups stay legible.
+- Single brand accent: ultramarine `#3346F0` (`#8392FF` in dark theme) for selections, handles, dimension pills, primary CTA, prototype arrows, and the Contact board.
+- Single typeface: self-hosted `Geist Variable` (`@fontsource-variable/geist`), with intentional `Times New Roman 16px` used only for the raw unstyled layer during live typing.
+- Zero layout shift during the build: real text remains in the DOM and accessibility tree at its final geometry while an `aria-hidden` overlay animates on top.
+- Desktop-only inspection tools: rulers, build log, and Design mode inspector (`>= 901px`).
 
-## Colors
+## Colors & Theme Tokens
 
-A one-hue ultramarine ramp from deep night to periwinkle ink, plus one warm accent.
+Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localStorage['fh-theme']` (`light` | `dark`) first, falling back to `prefers-color-scheme`, and is applied before first paint in `src/layouts/Base.astro`.
 
-### Primary
-- **Glow Periwinkle** (`#8fa3ff`): the glow light. Hero title line, selection background, scrollbar thumb, the 40% border on section cards.
+### Shared Tokens (`:root`)
+- `--brand`: `#3346F0` — primary CTA (`.share`), skip link, Contact board background.
+- `--edge`: `clamp(16px, 4vw, 64px)` — horizontal page gutter.
+- `--ease`: `cubic-bezier(0.22, 0.61, 0.36, 1)` — standard UI/layer easing.
+- `--bar-h`: `52px` — sticky file bar height.
+- `--font-sans`: `'Geist Variable', Geist, system-ui, sans-serif`.
 
-### Secondary
-- **Spark Apricot** (`#ffb98a`): the only warm color. Focus ring, link hover, section-card arrow, text caret, skip link. 
+### Light Theme (`:root`, `[data-theme='light']`)
+- `--canvas`: `#ECEDF0` — dot-grid workspace background.
+- `--dot`: `rgba(16, 18, 23, 0.09)` — 22px dot grid pattern.
+- `--board`: `#FFFFFF` — artboard face surface.
+- `--ink`: `#111318` — primary text.
+- `--mute`: `#626975` — secondary text, captions, frame tags, nav links.
+- `--faint`: `#868C97` — headline soft phrase (`.intro h1 .soft`), ruler labels, log timestamps (tuned for WCAG AA contrast at display size).
+- `--hair`: `#DCDFE4` — 1px rules, borders, underlines.
+- `--sk`: `#E4E6EA` — segmented control track, hover button fill, wireframe CTA fill.
+- `--plate`: `#FFFFFF` — media artboard face.
+- `--accent`: `#3346F0` — selections, handles, focus rings, dimension pills, prototype arrows.
+- `--bar`: `rgba(255, 255, 255, 0.86)` — translucent file bar, dock, and build log.
+- `--shadow`: `0 1px 2px rgba(16, 18, 23, 0.06)` — subtle hairline artboard elevation.
 
-### Neutral
-- **Ground Ultramarine** (`#0a1446`): page ground (html, body, hero).
-- **Field Indigo** (`#152166`): mid-field. Card base, footer rule, label chip base.
-- **Deep Night** (`#060c2e`): deepest tone. Caption plates, scrollbar track, shadow tint (rgb 6 12 46), active chip.
-- **Ink White** (`#eef1ff`): primary text, a blue-tinted white.
-- **Ink Muted Periwinkle** (`#aeb8ee`): secondary text, nav links, summaries.
+### Dark Theme (`[data-theme='dark']`)
+- `--canvas`: `#131418` — dark workspace background.
+- `--dot`: `rgba(255, 255, 255, 0.06)` — 22px dot grid pattern.
+- `--board`: `#1C1E23` — dark artboard face for text boards.
+- `--ink`: `#ECEDF1` — primary text.
+- `--mute`: `#959BA6` — secondary text, captions, frame tags, nav links.
+- `--faint`: `#6E737D` — headline soft phrase, ruler labels, log timestamps (tuned for WCAG AA contrast).
+- `--hair`: `#2B2E35` — 1px rules, borders, underlines.
+- `--sk`: `#2A2D34` — segmented control track, hover fills, wireframe CTA fill.
+- `--plate`: `#F1F2F4` — light plate retained for `.media` boards so light mockups do not clash.
+- `--accent`: `#8392FF` — dark-theme selections, handles, focus rings, dimension pills (paired with `#0b0c10` pill ink for contrast).
+- `--bar`: `rgba(28, 30, 35, 0.86)` — translucent file bar, dock, and build log.
+- `--shadow`: `0 1px 2px rgba(0, 0, 0, 0.4)` — subtle artboard shadow.
 
-### Named Rules
-**The One Spark Rule.** Apricot appears only on focus, hover, the section-card arrow, the caret and the skip link. If it fills an area, it is wrong.
-**The Blue Neutral Rule.** No pure black, no pure white, no grey. Every neutral is a step on the ultramarine ramp.
+### Cursor Palette (`src/canvas/cursors.ts`)
+Cursor colours are reserved strictly for live cursors, their name tags, style/file chips, dock indicator dots, and build-log badges:
+- **Fatma**: `#3346F0` (ink `#fff`) — writes headlines, captions, and copy.
+- **Research**: `#E25A3C` (ink `#0B0C10`) — draws the Currently frame and research artefacts.
+- **Wireframe**: `#5F6570` (ink `#fff`) — draws empty artboard frames.
+- **UI**: `#0F9A77` (ink `#0B0C10`) — populates Currently, drags and drops image files, applies colour styles.
+- **Motion**: `#C23E9C` (ink `#fff`) — links contact actions and draws Process prototype arrows.
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque Variable (fallback Hanken Grotesk Variable, sans-serif)
-**Body Font:** Hanken Grotesk Variable (fallback system-ui, sans-serif)
+**Primary Font:** `Geist Variable` (`@fontsource-variable/geist`, Latin woff2 preloaded in `Base.astro`).
+**Raw Layer Font (build-only):** `'Times New Roman', Times, serif` at `16px / 1.35`, weight `400`, tracking `0`, representing an unstyled text layer before typography styles are applied.
 
-**Character:** Bricolage brings a quirky, tightly set voice to names and headings; Hanken keeps the reading text calm and plain.
+### Type Scale
+- **Hero Display (`h1`)**: `clamp(34px, 5.1vw, 78px)`, weight `500`, line-height `1.02`, tracking `-0.045em`, max-width `11.5em`.
+- **Contact Display (`.contact .big`)**: `clamp(30px, 6.2vw, 98px)`, weight `500`, line-height `1`, tracking `-0.05em`.
+- **Case Study Title (`h1`)**: `clamp(32px, 4.8vw, 68px)`, weight `500`, line-height `1.04`, tracking `-0.04em`.
+- **Section Intro (`.cap p`)**: `clamp(24px, 2.6vw, 38px)`, weight `450`, line-height `1.18`, tracking `-0.025em`, max-width `20em`.
+- **Bio (`.about .bio`)**: `clamp(19px, 1.7vw, 24px)`, weight `400`, line-height `1.38`, tracking `-0.015em`.
+- **Work Title (`.work figcaption b`)**: `19px`, weight `550`, tracking `-0.015em`.
+- **Body (`html`)**: `15px`, weight `400`, line-height `1.55`.
+- **Section Label (`.cap h2`)**: `13.5px`, weight `550`.
+- **Frame Tag (`.board .tag`)**: `12px`, `--mute`.
+- **Readouts & Rulers**: `9.5px–11.5px` with `font-variant-numeric: tabular-nums`.
 
-### Hierarchy
-- **Display** (700, clamp 2.5rem to 6rem, 1.08): her name in the hero (h1).
-- **Headline** (600, clamp 1.75rem to 3rem, 1.08): section titles (h2).
-- **Title** (600, clamp 1.25rem to 1.75rem, 1.08): project titles (h3).
-- **Hero title** (500, clamp 1.125rem to 1.375rem): "UI/UX & Product Designer" line, in Glow Periwinkle.
-- **Body** (400, 1.0625rem, 1.6): copy, max 68ch.
-- **Label** (400/600, 0.8125rem to 0.9375rem): nav, card titles (display 600), summaries, contact links.
+## Layout & Grids
 
-### Named Rules
-**The Tight Display Rule.** All Bricolage headings use -0.03em tracking and `text-wrap: balance`; section-card labels use -0.02em.
-
-## Layout
-
-Hero is a two-column grid (`minmax(29.5rem,1.05fr) / minmax(0,1.75fr)`) inside a 96rem container: copy bottom-left, constellation poster (16:12, min 34rem) right, cards absolutely placed at varied depth and slight rotation. Spacing is a 4-based scale (4, 8, 12, 16, 24, 40, 64, 112px). Work list rows are a 1.38fr/1fr split that alternates sides, gap 40px. Breakpoints observed: 1120px (hero relaxes), 860px (work, about, case sections stack), 760px (header compacts, header contact hidden, cards drift vertically above the name block).
-
-## Elevation & Depth
-
-Depth is a single pooled shadow in the ground's own blue, not black. Cards rest at `0 24px 48px -12px rgb(6 12 46 / 0.7)` and lift on hover to `0 32px 64px -10px rgb(6 12 46 / 0.85)` (work list: `0 32px 60px -12px`). The active label chip uses `0 12px 28px -6px rgb(6 12 46 / 0.85)`. In the WebGL tier the DOM shadow is removed once the canvas settles and the scene supplies depth.
-
-### Named Rules
-**The Pooled Blue Rule.** Shadows are tinted deep-night, offset downward and negative-spread so they pool beneath a card. No glow halos, no glass, no blur backdrops.
-
-## Shapes
-
-Soft but not pill: cards, covers and gallery frames share a 14px radius with `overflow: hidden` so the cover and caption plate clip together. Label chips use 8px, the skip link 4px. Section cards are the same 14px pane with a 1px Glow Periwinkle border at 40% opacity. Covers keep a 4:3 aspect.
+- **Canvas background**: `radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0)` tiled at `22px × 22px`, `background-attachment: fixed`.
+- **Hero**: 2-column grid (`1.75fr / 1fr`), gap `clamp(24px, 3vw, 48px)`, min-height `calc(100svh - 52px)`.
+- **Selected Work**: 12-column staggered grid (`.w-a` 1–8, `.w-b` 8–13 bottom-aligned, `.w-c` 2–7, `.w-d` 7–13, `.w-e` 1–9), `4:3` media boards.
+- **Process**: 4-column grid of `3:4` TAXICO boards with even steps offset `56px` down, connected by `#noodles` SVG arrows on desktop.
+- **Systems**: 12-column asymmetric showcase (7-col and 5-col split) matching each artefact's native aspect ratio.
+- **More Work**: 6-column row of `808 / 632` cover boards linking to Behance.
+- **About**: 3-column board (Education, Tools, Skills) under a full-width bio.
+- **Case Studies**: centered `max-width: 1180px` stack of artboards (Title, Overview/Problem/Process/Learned when present, full-width Screens, Next project).
+- **Breakpoint (`<= 900px`)**: single-column hero, work, systems, clients, about, and case grids; 2-column Process and More Work grids; file bar nav, `#noodles`, rulers, Design mode toggle, dock progress bar, and build log are hidden.
 
 ## Components
 
-### Cover Card (hero and work list)
-- **Shape:** 14px, clipped; Field Indigo base.
-- **Content:** 4:3 cover image over a Deep Night caption plate (title in Bricolage 600 0.9375rem, one-line summary clamped to 1 line, muted).
-- **Hover / Focus:** lifts `translate3d(0,-6px,0) scale(1.04)`, brightness 1.05, deeper shadow; focus adds a 1px Spark Apricot outline at 3px offset. Work-list variant lifts `translateY(-4px)` only.
-- **Transition:** 420ms exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) on transform, shadow, filter.
+### Artboard (`src/components/canvas/Board.astro`)
+- Renders an `<a>` (when `href` is provided) or `<div>` with `.board` (plus `.media` for image boards).
+- **Frame tag (`.tag`)**: positioned `7px` above top-left; turns `--accent` on hover, focus-visible, or `.drawing`.
+- **Face (`.face`)**: crisp sharp-cornered surface (`--board` or `--plate`) with `var(--shadow)` and `overflow: hidden`.
+- **Selection & Handles (`.sel`)**: `1.5px solid var(--accent)` inset `-1px` with four `8×8px` square corner handles (`<i>` filled with `--board` and stroked `1.5px solid var(--accent)`). Shown on link hover/focus-visible and while `.drawing`.
+- **Dimension / Action Pill (`.dim`)**: centered `8px` below the frame in `--accent`, showing `"Open case study"` on internal links or live `W × H` while being drawn.
 
-### Section Card
-A cover-card-shaped pill carrying a label and an apricot arrow icon; it makes About, Experience and Contact part of the same constellation.
+### File Bar (`.bar` in `src/layouts/Base.astro`)
+Sticky `52px` header with translucent `--bar` fill, `blur(12px)`, and `1px` `--hair` bottom border. Displays `Fatma Hazem / Portfolio 2026` left, `Work · Process · About` center, and the `--brand` `"Get in touch"` button right (desaturated to `--sk` while `.wire` is active).
 
-### Label Chip (WebGL tier)
-An 8px chip with Field Indigo at 0.9 alpha for the title; the active chip darkens to Deep Night, grows padding and reveals a two-line summary.
+### Dock (`src/components/canvas/Dock.astro`)
+Fixed bottom-center toolbar (`border-radius: 12px`, `blur(14px)`, `role="toolbar"`). Hidden when JavaScript is disabled (`html.js .dock`).
+- **Home build controls**: 5 cursor dots (`#dots`), `"Built n / N layers"` counter (`#count`), `64px` progress bar (`#prog`), `Skip` / `Replay`, and `Tour` (`#tourbtn`, `aria-pressed`).
+- **View mode segmented control**: `Preview` | `Design` (`#m-prev`, `#m-des`, desktop only).
+- **Theme toggle**: `#theme` icon button switching moon/sun SVGs and persisting `localStorage['fh-theme']`.
 
-### Navigation
-Monogram (Bricolage 700, 1.25rem) left; links right in muted periwinkle 0.9375rem, no underline, hover to Spark Apricot in 180ms. Links in text keep an underline with 0.25em offset and 1px thickness.
+### Build Log (`.log`)
+Fixed bottom-right `300px` panel shown only while `.building` on desktop (`> 900px`). Displays the four most recent build events with elapsed tabular timestamps (`0.0s`) and cursor-coloured `.who` badges.
 
-### Skip Link
-Apricot pane, Deep Night text, 4px radius, slides in from above on focus.
+## Motion Grammar: The Build
+
+Controlled by `src/canvas/gate.ts`, `build.ts`, `layers.ts`, `images.ts`, and `cursors.ts`. Plays once per browser session on the home page (`sessionStorage['fh-built'] = '1'` marks completion; `?build=force` overrides; `?speed=<factor>` scales all timings in `[0.01, 4]`). Never runs without JS or under `prefers-reduced-motion: reduce`.
+
+Every section builds in reading order using a four-beat grammar:
+1. **Draw frame**: `Wireframe` (or `Research`) sweeps `.face` open via `clip-path` (`easeOutCubic`) while `.sel` handles and a live `W × H` pill track the corner.
+2. **Drag image**: `UI` waits for `img.decode()` (bounded to `1500ms`), drags an `88×64px` `.ghost` thumbnail + filename tag to the frame center, drops it, and expands the image via circular `clip-path` (`0% → 75%`) with a `1.05 → 1` settle.
+3. **Type raw**: `Fatma` (or `UI`) mounts an `aria-hidden="true"` `.layer.raw` overlay on top of the real text element (which remains in the DOM at its final geometry, styled `color: transparent` while `.layered`). Characters type in `Times New Roman 16px` inside a live `.tbox` bounding box with four `6×6px` handles and a blinking caret.
+4. **Style up**: font swaps to Geist (`.raw2`, `220ms`), an optional cursor-coloured `.chip` announces the style (e.g. `Geist Medium, 78`), then size, weight, tracking, and colour transition to their final values (`480ms`). The overlay and `.tbox` are removed and the real text becomes visible.
+
+After the Process boards complete, `Motion` draws the six SVG `#noodles` paths (`stroke-dashoffset` animation). State is exposed on `window.__canvas = { state, touring, built, total }`.
+
+## The Tour & Smooth Navigation
+
+- **Auto Tour (`src/canvas/tour.ts`)**: begins `450ms` after the hero finishes on a first visit (never under reduced motion). Drives `buildSection()` top to bottom, scrolling strictly downward while building (`easeInOutCubic`), keeping active elements in view via `follow()`, and gliding back to `y = 0` on completion.
+- **User Takeover**: any `wheel`, `touchstart`, `keydown`, or `pointerdown` outside `.dock` stops the tour immediately and hands remaining unbuilt sections to an `IntersectionObserver` (`rootMargin: '0px 0px -30% 0px'`).
+- **In-Page Navigation (`src/canvas/scroll.ts`)**: hash links glide smoothly via `smoothTo()` (`550–1300ms`, instant under reduced motion), land below the `52px` file bar, update `location.hash`, and stop any active tour.
+
+## Design Mode (`src/canvas/inspector.ts`, `src/canvas/rulers.ts`)
+
+Desktop-only (`>= 901px`) inspection mode toggled from the dock (`Design` button):
+- Displays fixed `20px` top and left document-coordinate rulers (`.ruler.x`, `.ruler.y`) with `10px` minor ticks and `100px` labelled major ticks.
+- Hovering any element in `<main>` shows `#insp` (`1px solid var(--accent)`) with a `W × H` pill (plus `fontSize / fontWeight` for text), highlights its projection `.band` on both rulers, and overlays hatched `.pad` regions on `.face` padding.
+- Clicking an element inside `<main>` pins/unpins the inspector (`.pin`) and suppresses link navigation.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** keep the ground at Ground Ultramarine (`#0a1446`) and tint every shadow with deep-night rgb(6 12 46).
-- **Do** use Spark Apricot only for focus, hover, arrows and the caret.
-- **Do** animate transform and opacity with the exponential ease-out; let content be visible before any entrance runs.
-- **Do** give every card a 14px clipped corner and a 4:3 real cover.
-- **Do** keep reduced-motion and no-WebGL tiers complete: same cards, same copy, zero durations.
+### Do
+- **Do** keep real text and links in the DOM and accessibility tree at final geometry so the build produces zero layout shift (CLS <= 0.05).
+- **Do** keep `.media` boards on `--plate` (`#F1F2F4`) in dark mode so light mockups remain clear.
+- **Do** meet WCAG AA text contrast in both light and dark themes (including `--faint` headlines and dark-theme accent pills).
+- **Do** render the complete finished page immediately without JavaScript and under `prefers-reduced-motion: reduce`.
+- **Do** keep total gzipped client JS at or below 30 KB with no WebGL or animation libraries.
 
-### Don't:
-- **Don't** use a big-name hero over a three-column thumbnail grid.
-- **Don't** use near-black, pure white or grey surfaces.
-- **Don't** use glass, backdrop blur or gradient text.
-- **Don't** show 34ML designs, her phone number, or invented claims; real covers and words only.
-- **Don't** animate layout properties.
+### Don't
+- **Don't** use cursor colours outside cursors, chips, dock dots, and build-log badges.
+- **Don't** remove or blank real DOM text nodes during typing.
+- **Don't** show Design mode, rulers, or the build log at `<= 900px`.
+- **Don't** show 34ML designs, Fatma's phone number, or invented claims; real covers and facts only.

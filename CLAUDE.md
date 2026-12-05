@@ -18,7 +18,7 @@ A creative, animated, artistic portfolio that still feels light and smooth in th
 ## Design workflow
 - Design decisions go through the `impeccable` skill: product truth in `PRODUCT.md`, visual system in `DESIGN.md`.
 - Planning goes through superpowers: specs in `docs/superpowers/specs/`, plans after the spec is approved.
-- Performance is a requirement, not a polish step: animate `transform`/`opacity` only, respect `prefers-reduced-motion`, lazy-load images, no heavy WebGL unless the design doc justifies it.
+- Performance is a requirement, not a polish step: zero layout shift, respect `prefers-reduced-motion`, lazy-load images below the fold, no WebGL or heavy animation libraries (total client JS ≤ 30 KB gzipped).
 
 ## Git
 - Remote: Mostafa's personal GitHub (account `mostafa7arafa`). Commit and push only when asked.

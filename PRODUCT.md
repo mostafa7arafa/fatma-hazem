@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Delegated to Claude, with the user choosing the approach: static site with Astro, GSAP for motion, and a Three.js (WebGL) hero from day one. The user asked for the "wow" from the start rather than a CSS-only first version. Hosted on GitHub Pages from Mostafa's personal GitHub (`mostafa7arafa`) for now. English only.
+Static site with Astro 7, strict TypeScript, plain CSS with custom properties, and self-hosted `@fontsource-variable/geist` — no WebGL, no Three.js, and no animation libraries (client JS budget ≤ 30 KB gzipped). Hosted on GitHub Pages from Mostafa's personal GitHub (`mostafa7arafa`) for now. English only.
 
 ## Users
 Hiring managers, design leads and recruiters looking at Fatma for a **full-time, mid-level UI/UX or Product Designer** role, either remote for any employer that accepts people based in Egypt, or on-site/hybrid in Cairo or Giza. They spend a minute or two per portfolio, often on a laptop, sometimes on a phone from a LinkedIn link. They want to judge three things fast: can she solve real product problems, how does she think, and is her visual and motion craft strong.
@@ -26,13 +26,14 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 
 ## Capabilities and Constraints
 - English only.
-- Must stay smooth on an ordinary laptop and a mid-range phone: no jank, no long loading screen, no "glitchy and heavy" feel. WebGL needs a fallback for weak devices and for reduced-motion.
+- Must stay smooth on an ordinary laptop and a mid-range phone: no jank, no long loading screen, no "glitchy and heavy" feel. Renders the complete finished page immediately without JavaScript and under `prefers-reduced-motion: reduce`.
 - Contact: email `fatmahazem233@gmail.com` (already public on her CV), LinkedIn, Behance. Her phone number is not on the site for now. It is already on her CV, and Mostafa said it may be added to the site later (2026-12-04).
 - A downloadable CV is offered, as a phone-free copy of her UI/UX CV.
 
 ## Brand Commitments
-- Chosen reference direction (user's words): "A was also top notch and easy to understand and the colors was pretty". A = the Tuba Ozkan portfolio (tubaozkan.com): deep-blue world with soft glow, an interactive 3D card grid that is also the navigation. This sets the world; the site must not copy Tuba's layout or content.
-- Rejected: Tovmach-style maximal poster colors (orange/black/cream). The user chose one coherent direction to keep the site consistent.
+- Canvas direction ("the page designs itself", approved 2026-12-05): a calm Figma-like dot-grid canvas with crisp artboards, light and dark themes (keeping light image plates in dark mode), ultramarine `#3346F0` accent, and `Geist Variable` typography. On a first visit, named cursors replay Fatma's own design process in reading order while an auto tour glides down the page.
+- Inspired by Fatma's three references for pages that build themselves: `avivashishta.com/lab/agents-at-work`, `brandon-ta.com/styles/studio`, and `califa.github.io/swarm-site`.
+- Supersedes the rejected v1 visual direction (which was cut as hard on the eyes and generic).
 
 ## Evidence on Hand
 - CVs (private, gitignored): `_private/Fatma_Hazem_UIUX_Designer_CV.pdf` and `_private/Fatma_Hazem_CV_original_Nov17.pdf` (same content).
@@ -53,9 +54,9 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 
 ## Product Principles
 1. The work leads. Every creative move must bring a hiring manager closer to a case study, not hold them back.
-2. Wow that never lags. Motion and WebGL are judged by how smooth they feel; anything that stutters is cut.
+2. Wow that never lags. Motion and the live canvas build are judged by how smooth they feel; anything that stutters or shifts layout is cut.
 3. Honest craft. Real projects, real roles, team work credited, client work described within 34ML's rules.
 4. Fast to scan, rich to explore. Two-minute visitors get the story; curious visitors find depth.
 
 ## Accessibility & Inclusion
-Respect `prefers-reduced-motion` with a calm, fully usable version. All navigation hidden in the WebGL scene must also exist as real links (keyboard and screen reader). Text contrast WCAG AA on the deep-blue ground.
+Respect `prefers-reduced-motion` and no-JavaScript environments by showing the complete finished page immediately. Real text and links stay in the DOM and accessibility tree throughout the build (typed text runs inside an `aria-hidden` overlay). Text contrast meets WCAG AA in both light and dark themes.

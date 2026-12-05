@@ -1,6 +1,6 @@
 # Fatma Hazem — Portfolio Website
 
-Personal portfolio site for **Fatma Hazem**, UI/UX & Product Designer, built with Astro and deployed to GitHub Pages at `https://mostafa7arafa.github.io/fatma-hazem/`.
+Personal portfolio site for **Fatma Hazem**, UI/UX & Product Designer, built with Astro 7 and deployed to GitHub Pages at `https://mostafa7arafa.github.io/fatma-hazem/`.
 
 ## Commands
 
@@ -10,9 +10,9 @@ Personal portfolio site for **Fatma Hazem**, UI/UX & Product Designer, built wit
 | `npm run build` | Build production static site to `dist/` |
 | `npm run preview` | Preview the built site locally |
 | `npm run check` | Run Astro and TypeScript diagnostics |
-| `npm test` | Run Vitest unit tests (URLs, content schema, CV, bundle budget, leak scan) |
+| `npm test` | Run Vitest unit tests (URLs, content schema, ease/gate logic, CV, 30 KB JS budget, leak scan) |
 | `npm run e2e` | Run Playwright end-to-end and axe-core accessibility tests (Chromium) |
-| `npm run lhci` | Run Lighthouse CI mobile performance, accessibility, and CLS assertions |
+| `npm run lhci` | Run Lighthouse CI performance, accessibility, and CLS assertions |
 
 ## Adding a Project
 
@@ -20,9 +20,10 @@ Personal portfolio site for **Fatma Hazem**, UI/UX & Product Designer, built wit
 2. Create `src/content/projects/<slug>.md` with the required frontmatter fields:
    - `title`: Project name
    - `slug`: URL slug (matches folder and filename)
-   - `featured`: `true` for a full `/work/<slug>/` case study, `false` for `/more/`
-   - `order`: Display order (1–5 for featured, 6+ for `/more/`)
+   - `featured`: `true` for a full `/work/<slug>/` case study, `false` for the home page's **More work** section
+   - `order`: Display order (1–5 for featured, 6+ for More work)
    - `summary`: One-line summary (≤ 140 characters)
+   - `kind` & `homeScreen` (required when `featured: true`): Project type label (e.g. `"E-commerce"`) and 0-based index into `screens` for the home board image
    - `year` & `context` (optional): Year and context label (e.g. `"ITI graduation project · 2024"`)
    - `tools`: Array of tool names
    - `team` & `role`: Boolean team flag and role label
@@ -30,17 +31,20 @@ Personal portfolio site for **Fatma Hazem**, UI/UX & Product Designer, built wit
    - `cover`: Relative path to `cover.webp`
    - `screens`: Array of `{ src, alt, caption? }` (minimum 3 for featured projects, `[]` for non-featured)
    - `problem`, `process`, `learned` (optional): Omit any section without a primary source
-3. Run `npm test && npm run check` to validate schema, image paths, and tests.
+3. Run `npm test` and `npm run check` to validate schema, image paths, and tests.
 
-## Hero Tiers
+## Canvas Build, Tour & Design Mode
 
-The hero adapts automatically based on device capabilities and user preferences (`src/lib/heroTier.ts`):
+The site renders as a complete static Astro page on first paint (no JavaScript required) and layers interactive canvas controls (`src/canvas/`) on top:
 
-- **`webgl`**: Interactive Three.js constellation (WebGL2, sufficient memory/cores, no reduced-motion or save-data). Includes a 30-frame FPS probe that automatically downgrades to `css` below 45 fps.
-- **`css`**: Lightweight CSS 3D perspective tilt and drift tier for lower-power devices or browsers without WebGL2.
-- **`static`**: Composed static constellation with zero animation for `prefers-reduced-motion: reduce` or JavaScript-disabled browsers.
+- **First-visit build (`src/canvas/build.ts`)**: On a visitor's first visit to the home page in a browser session (`sessionStorage['fh-built']`), five named cursors build each section in reading order — drawing frames, dragging images in, typing raw text in an `aria-hidden` overlay, and styling it into Geist — with zero layout shift.
+- **Auto tour (`src/canvas/tour.ts`)**: Starts automatically after the hero build and glides down the page as sections build. Any wheel, touch, key, or pointer input stops it immediately; `Skip` finishes the page at once, and `Replay` / `Tour` are available in the bottom dock.
+- **Reduced motion & No-JS**: Under `prefers-reduced-motion: reduce` or with JavaScript disabled, the finished page displays immediately and the dock stays hidden without JS.
+- **Design mode & Theme (`src/canvas/inspector.ts`, `src/canvas/theme.ts`)**: Desktop (`>= 901px`) includes a `Preview | Design` toggle with document rulers and a hover/click-to-pin inspector. Theme follows `prefers-color-scheme` and persists user choice in `localStorage['fh-theme']`.
 
-You can preview any tier locally with `?tier=webgl`, `?tier=css`, or `?tier=static`.
+Local preview query parameters:
+- `?build=force` — replay the first-visit build even if `sessionStorage['fh-built']` is already set.
+- `?speed=<factor>` — scale build and tour timings (clamped to `[0.01, 4]`, e.g. `?speed=0.02`).
 
 ## Pending from Fatma
 

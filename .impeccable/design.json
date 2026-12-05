@@ -1,290 +1,252 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T05:11:02.497007Z",
+  "generatedAt": "2026-12-05T06:00:00.000000Z",
   "title": "Design System: Fatma Hazem Portfolio",
   "extensions": {
     "colorMeta": {
-      "deep-night": {
-        "role": "neutral",
-        "displayName": "Deep Night",
-        "canonical": "#060c2e",
-        "tonalRamp": [
-          "#060c2e",
-          "#0a1446",
-          "#101c5c",
-          "#152166",
-          "#2a3a8a",
-          "#5b6fd0",
-          "#aeb8ee",
-          "#eef1ff"
-        ]
-      },
-      "ground-ultramarine": {
-        "role": "neutral",
-        "displayName": "Ground Ultramarine",
-        "canonical": "#0a1446",
-        "tonalRamp": [
-          "#060c2e",
-          "#0a1446",
-          "#0e1a58",
-          "#152166",
-          "#25348a",
-          "#4a5cc0",
-          "#8fa3ff",
-          "#d4daff"
-        ]
-      },
-      "field-indigo": {
-        "role": "neutral",
-        "displayName": "Field Indigo",
-        "canonical": "#152166",
-        "tonalRamp": [
-          "#060c2e",
-          "#0a1446",
-          "#10196a",
-          "#152166",
-          "#2a3a9a",
-          "#4e62c8",
-          "#8fa3ff",
-          "#c5cdff"
-        ]
-      },
-      "ink-white": {
-        "role": "neutral",
-        "displayName": "Ink White",
-        "canonical": "#eef1ff",
-        "tonalRamp": [
-          "#7a85c0",
-          "#98a3d8",
-          "#aeb8ee",
-          "#c5cdf6",
-          "#d6dbfa",
-          "#e3e7fd",
-          "#eef1ff",
-          "#f7f8ff"
-        ]
-      },
-      "ink-muted-periwinkle": {
-        "role": "neutral",
-        "displayName": "Ink Muted Periwinkle",
-        "canonical": "#aeb8ee",
-        "tonalRamp": [
-          "#4a5aa8",
-          "#6372c0",
-          "#8190d8",
-          "#aeb8ee",
-          "#bcc5f2",
-          "#cbd2f6",
-          "#dbe0fa",
-          "#eceffd"
-        ]
-      },
-      "glow-periwinkle": {
+      "brand-ultramarine": {
         "role": "primary",
-        "displayName": "Glow Periwinkle",
-        "canonical": "#8fa3ff",
+        "displayName": "Brand Ultramarine",
+        "canonical": "#3346F0",
         "tonalRamp": [
-          "#1c2a7a",
-          "#2c3e9e",
-          "#4458c4",
-          "#6c82f0",
-          "#8fa3ff",
-          "#a9b8ff",
-          "#c5cfff",
-          "#e3e8ff"
+          "#141E8A",
+          "#1F2EC2",
+          "#3346F0",
+          "#5A6BF5",
+          "#8392FF",
+          "#ACB7FF",
+          "#D4DAFF",
+          "#EEF0FF"
         ]
       },
-      "spark-apricot": {
-        "role": "secondary",
-        "displayName": "Spark Apricot",
-        "canonical": "#ffb98a",
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Canvas Light",
+        "canonical": "#ECEDF0",
         "tonalRamp": [
-          "#5a2e18",
-          "#8a4a2a",
-          "#b86c44",
-          "#e0905f",
-          "#ffb98a",
-          "#ffc9a3",
-          "#ffdac2",
-          "#ffede0"
+          "#111318",
+          "#626975",
+          "#868C97",
+          "#B5BAC4",
+          "#DCDFE4",
+          "#E4E6EA",
+          "#ECEDF0",
+          "#FFFFFF"
         ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Canvas Dark",
+        "canonical": "#131418",
+        "tonalRamp": [
+          "#0B0C10",
+          "#131418",
+          "#1C1E23",
+          "#2A2D34",
+          "#2B2E35",
+          "#6E737D",
+          "#959BA6",
+          "#ECEDF1"
+        ]
+      },
+      "plate-dark": {
+        "role": "neutral",
+        "displayName": "Dark Media Plate",
+        "canonical": "#F1F2F4",
+        "tonalRamp": [
+          "#DCDFE4",
+          "#E4E6EA",
+          "#ECEDF0",
+          "#F1F2F4",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "cursor-fatma": {
+        "role": "accent",
+        "displayName": "Cursor: Fatma",
+        "canonical": "#3346F0",
+        "tonalRamp": ["#3346F0"]
+      },
+      "cursor-research": {
+        "role": "accent",
+        "displayName": "Cursor: Research",
+        "canonical": "#E25A3C",
+        "tonalRamp": ["#E25A3C"]
+      },
+      "cursor-wireframe": {
+        "role": "accent",
+        "displayName": "Cursor: Wireframe",
+        "canonical": "#5F6570",
+        "tonalRamp": ["#5F6570"]
+      },
+      "cursor-ui": {
+        "role": "accent",
+        "displayName": "Cursor: UI",
+        "canonical": "#0F9A77",
+        "tonalRamp": ["#0F9A77"]
+      },
+      "cursor-motion": {
+        "role": "accent",
+        "displayName": "Cursor: Motion",
+        "canonical": "#C23E9C",
+        "tonalRamp": ["#C23E9C"]
       }
     },
     "typographyMeta": {
-      "display-hero": {
-        "displayName": "Display",
-        "purpose": "Her name in the hero (h1)."
+      "hero-display": {
+        "displayName": "Hero Display",
+        "purpose": "Main intro headline (h1) in Geist Variable 500."
       },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Section titles (h2)."
+      "contact-display": {
+        "displayName": "Contact Display",
+        "purpose": "Large email CTA inside the ultramarine Contact board."
       },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Project titles (h3)."
+      "section-intro": {
+        "displayName": "Section Intro",
+        "purpose": "Two-column section intro lead paragraph (.cap p)."
       },
-      "hero-title": {
-        "displayName": "Hero Title",
-        "purpose": "Role line in glow periwinkle."
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Featured project title in Selected Work captions."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Copy, max 68ch."
+        "purpose": "Default reading copy (15px / 1.55 Geist Variable)."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Nav, summaries, contact links."
+      "frame-tag": {
+        "displayName": "Frame Tag",
+        "purpose": "Small Figma-style frame label above every artboard."
+      },
+      "raw-layer": {
+        "displayName": "Raw Layer (Build Only)",
+        "purpose": "Intentional Times New Roman 16px state while text types before styling up into Geist."
       }
     },
     "shadows": [
       {
-        "name": "card-rest",
-        "value": "0 24px 48px -12px rgb(6 12 46 / 0.7)",
-        "purpose": "Pooled blue shadow under resting cards."
+        "name": "board-light",
+        "value": "0 1px 2px rgba(16, 18, 23, 0.06)",
+        "purpose": "Hairline artboard separation on the light dot-grid canvas."
       },
       {
-        "name": "card-lift",
-        "value": "0 32px 64px -10px rgb(6 12 46 / 0.85)",
-        "purpose": "Hover/focus lift on hero cards (work list uses 0 32px 60px -12px)."
+        "name": "board-dark",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.4)",
+        "purpose": "Subtle artboard separation on the dark dot-grid canvas."
       },
       {
-        "name": "chip-active",
-        "value": "0 12px 28px -6px rgb(6 12 46 / 0.85)",
-        "purpose": "Active WebGL label chip."
+        "name": "floating-chrome",
+        "value": "0 8px 28px rgba(0, 0, 0, 0.12)",
+        "purpose": "Fixed bottom dock and build log panel."
       }
     ],
     "motion": [
       {
-        "name": "ease-out",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Exponential ease-out on every arrival; GSAP uses expo.out."
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "purpose": "Layer styling, image reveals, and UI transitions."
       },
       {
-        "name": "fast",
-        "value": "180ms",
-        "purpose": "Color and link transitions."
+        "name": "draw-frame",
+        "value": "clip-path reveal + easeOutCubic",
+        "purpose": "Wireframe/Research cursor sweeps open an artboard with selection handles and live W x H pill."
       },
       {
-        "name": "base",
-        "value": "420ms",
-        "purpose": "Card lift, shadow, filter."
+        "name": "drag-image",
+        "value": "560ms cursor drag + 720ms circular clip-path settle",
+        "purpose": "UI cursor drags thumbnail ghost and filename tag into a media board."
       },
       {
-        "name": "slow",
-        "value": "900ms",
-        "purpose": "Canvas fade-in. All durations are 0ms under prefers-reduced-motion."
+        "name": "type-and-style",
+        "value": "Times 16px typing -> 220ms Geist swap -> 480ms style transition",
+        "purpose": "aria-hidden overlay types raw text inside a tracked .tbox, then transitions to final Geist styles with zero CLS."
+      },
+      {
+        "name": "smooth-scroll-and-tour",
+        "value": "easeInOutCubic (550-1300ms nav, 500-1500ms tour)",
+        "purpose": "Auto tour drives reading-order build; user input cancels immediately. Disabled under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "hero-relax",
-        "value": "1120px"
+        "name": "desktop-tools-min",
+        "value": "901px"
       },
       {
-        "name": "stack",
-        "value": "860px"
-      },
-      {
-        "name": "mobile",
-        "value": "760px"
+        "name": "mobile-stack",
+        "value": "900px"
       }
     ]
   },
   "components": [
     {
-      "name": "Cover Card",
+      "name": "Artboard",
       "kind": "card",
-      "refersTo": "card-cover",
-      "description": "Lit pane with a real cover and a caption plate; lifts on hover.",
-      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-img\"></div><span class=\"ds-card-cap\"><span class=\"ds-card-title\">Ser El Sanaa</span><span class=\"ds-card-sum\">Case study summary in one line</span></span></a>",
-      "css": ".ds-card{display:block;width:240px;border-radius:14px;overflow:hidden;background:var(--c-field,#152166);text-decoration:none;color:#eef1ff;box-shadow:0 24px 48px -12px rgb(6 12 46/.7);transition:transform 420ms cubic-bezier(.16,1,.3,1),box-shadow 420ms cubic-bezier(.16,1,.3,1),filter 420ms cubic-bezier(.16,1,.3,1)}.ds-card-img{aspect-ratio:4/3;background:linear-gradient(135deg,#152166,#8fa3ff)}.ds-card-cap{display:flex;flex-direction:column;gap:4px;padding:12px 16px;background:#060c2e}.ds-card-title{font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.9375rem}.ds-card-sum{font-size:.8125rem;color:#aeb8ee}.ds-card:hover{transform:translate3d(0,-6px,0) scale(1.04);box-shadow:0 32px 64px -10px rgb(6 12 46/.85);filter:brightness(1.05)}.ds-card:focus-visible{outline:1px solid #ffb98a;outline-offset:3px}"
+      "refersTo": "artboard",
+      "description": "Sharp-cornered canvas frame with top-left tag, 1.5px accent selection border, four 8x8px corner handles, and bottom action/dimension pill.",
+      "html": "<a class=\"board media\" href=\"#\"><span class=\"tag\">Work / Ser El Sanaa</span><div class=\"face\"><div style=\"aspect-ratio:4/3;background:#F1F2F4\"></div></div><span class=\"sel\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span><span class=\"dim\" aria-hidden=\"true\">Open case study</span></a>",
+      "css": ".board{position:relative;display:block;font-family:'Geist Variable',Geist,system-ui,sans-serif}.board .tag{position:absolute;left:0;bottom:calc(100% + 7px);font-size:12px;color:#626975}.board .face{background:#FFFFFF;overflow:hidden;box-shadow:0 1px 2px rgba(16,18,23,.06)}.board .sel{position:absolute;inset:-1px;border:1.5px solid #3346F0;opacity:0;pointer-events:none;transition:opacity .15s}.board .sel i{position:absolute;width:8px;height:8px;background:#FFFFFF;border:1.5px solid #3346F0}.board .dim{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;background:#3346F0;color:#fff;font-size:11.5px;font-weight:500;padding:2px 7px;border-radius:4px;opacity:0;transition:opacity .15s}.board:hover .sel,.board:hover .dim{opacity:1}.board:hover .tag{color:#3346F0}"
     },
     {
-      "name": "Section Card",
-      "kind": "chip",
-      "refersTo": "card-section",
-      "description": "Pill-card that makes a page section part of the constellation.",
-      "html": "<a class=\"ds-section\" href=\"#\"><span>About</span><svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9 4l4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
-      "css": ".ds-section{display:inline-flex;align-items:center;gap:.55em;padding:.8em 1.4em;border-radius:14px;background:#152166;border:1px solid rgb(143 163 255/.4);color:#eef1ff;text-decoration:none;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.9375rem;letter-spacing:-.02em;box-shadow:0 24px 48px -12px rgb(6 12 46/.7);transition:transform 420ms cubic-bezier(.16,1,.3,1)}.ds-section svg{color:#ffb98a}.ds-section:hover{transform:translate3d(0,-6px,0) scale(1.04)}.ds-section:focus-visible{outline:1px solid #ffb98a;outline-offset:3px}"
-    },
-    {
-      "name": "Label Chip",
-      "kind": "chip",
-      "refersTo": "label-chip",
-      "description": "Title chip over the WebGL scene; active state reveals summary.",
-      "html": "<div class=\"ds-chip\"><span class=\"ds-chip-t\">Premium Card</span></div>",
-      "css": ".ds-chip{display:inline-flex;flex-direction:column;padding:4px 12px;border-radius:8px;background:rgb(21 33 102/.9)}.ds-chip-t{font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;font-size:.95rem;color:#eef1ff}.ds-chip:hover{background:rgb(6 12 46/.95);box-shadow:0 12px 28px -6px rgb(6 12 46/.85)}"
-    },
-    {
-      "name": "Nav Link",
+      "name": "File Bar",
       "kind": "nav",
-      "refersTo": "nav-link",
-      "description": "Quiet periwinkle link that sparks apricot on hover.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-mono\" href=\"#\">FH</a><a href=\"#\">Work</a><a href=\"#\">Experience</a><a href=\"#\">About</a><a href=\"#\">Contact</a></nav>",
-      "css": ".ds-nav{display:flex;gap:16px;align-items:center;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;font-size:.9375rem}.ds-nav a{color:#aeb8ee;text-decoration:none;transition:color 180ms cubic-bezier(.16,1,.3,1)}.ds-nav a:hover{color:#ffb98a}.ds-nav a:focus-visible{outline:2px solid #ffb98a;outline-offset:3px}.ds-nav .ds-mono{color:#eef1ff;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:-.03em;margin-right:auto}"
+      "refersTo": "file-bar",
+      "description": "Sticky 52px Figma-style file header with translucent blur, section links, and ultramarine primary CTA.",
+      "html": "<header class=\"bar\"><a class=\"file\" href=\"#\"><b>Fatma Hazem</b><span class=\"mute\">/ Portfolio 2026</span></a><nav><a href=\"#work\">Work</a><a href=\"#process\">Process</a><a href=\"#about\">About</a></nav><a class=\"share\" href=\"#contact\">Get in touch</a></header>",
+      "css": ".bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid #DCDFE4;font-family:'Geist Variable',Geist,system-ui,sans-serif;font-size:13.5px;color:#111318}.bar nav{display:flex;gap:22px}.bar nav a,.bar .mute{color:#626975;text-decoration:none}.bar .share{background:#3346F0;color:#fff;font-weight:550;padding:7px 14px;border-radius:7px;text-decoration:none}"
     },
     {
-      "name": "Text Link",
-      "kind": "custom",
-      "refersTo": "nav-link",
-      "description": "Inline link: underline with generous offset, spark on hover.",
-      "html": "<a class=\"ds-link\" href=\"#\">View all work</a>",
-      "css": ".ds-link{color:#eef1ff;font-family:'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;font-weight:600;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px;transition:color 180ms cubic-bezier(.16,1,.3,1)}.ds-link:hover{color:#ffb98a}.ds-link:focus-visible{outline:2px solid #ffb98a;outline-offset:3px}"
-    },
-    {
-      "name": "Skip Link",
-      "kind": "button",
-      "refersTo": "skip-link",
-      "description": "Apricot pane shown on keyboard focus.",
-      "html": "<a class=\"ds-skip\" href=\"#\">Skip to content</a>",
-      "css": ".ds-skip{display:inline-block;padding:8px 16px;border-radius:4px;background:#ffb98a;color:#060c2e;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;font-weight:600;text-decoration:none}.ds-skip:focus-visible{outline:2px solid #eef1ff;outline-offset:3px}"
+      "name": "Dock",
+      "kind": "toolbar",
+      "refersTo": "dock",
+      "description": "Floating bottom toolbar with cursor dots, layer counter, progress bar, Skip/Replay, Tour, Preview|Design segmented control, and theme toggle.",
+      "html": "<div class=\"dock\" role=\"toolbar\" aria-label=\"Page controls\"><button class=\"btn\">Skip</button><button class=\"btn\">Tour</button><div class=\"seg\"><button aria-pressed=\"true\">Preview</button><button aria-pressed=\"false\">Design</button></div></div>",
+      "css": ".dock{display:inline-flex;align-items:center;gap:6px;padding:6px;border-radius:12px;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border:1px solid #DCDFE4;box-shadow:0 8px 28px rgba(0,0,0,.12);font-family:'Geist Variable',Geist,system-ui,sans-serif;font-size:13px}.dock .btn{padding:6px 11px;border-radius:7px;background:none;border:0}.dock .seg{display:flex;background:#E4E6EA;border-radius:8px;padding:2px}.dock .seg button{padding:5px 10px;border-radius:6px;border:0;background:none;color:#545b67}.dock .seg button[aria-pressed='true']{background:#FFFFFF;color:#111318;box-shadow:0 1px 2px rgba(16,18,23,.06)}"
     }
   ],
   "narrative": {
-    "northStar": "The Navigable Night Sky",
-    "overview": "**Creative North Star: \"The Navigable Night Sky\"**\n\nThe portfolio is a drenched ultramarine field where her real Behance covers hang as lit cards and touching one opens it. The ground is deep night blue, never near-black; the covers carry all the imagery, so the chrome stays quiet. One warm apricot spark marks attention (focus, hover, the arrow on section cards, the caret) and almost nothing else.\n\nDensity is airy and editorial: a large name and short copy block lower left, cards floating at varied depth to the right, long measure capped at 68ch. Motion is slow drift and exponential ease-out; content is visible before any motion starts, and the reduced-motion and no-WebGL tiers are complete versions that use the same flat cards.",
+    "northStar": "The Page Designs Itself",
+    "overview": "**Creative North Star: \"The Page Designs Itself\"**\n\nThe portfolio is a calm, Figma-like design canvas where every section sits inside crisp artboards over a dot-grid workspace. On a first visit, five named cursors replay Fatma's own design process in reading order — drawing empty frames, dragging real project files into place, typing raw text, and styling it up into Geist — while an auto tour glides down the page. Without JavaScript or under `prefers-reduced-motion: reduce`, the complete finished page renders immediately with zero layout shift.",
     "keyCharacteristics": [
-      "Single-hue world: every neutral is a blue; there is no white or black surface.",
-      "Bricolage Grotesque display, tight (-0.03em), against Hanken Grotesk text.",
-      "Cards are lit panes with a deep-blue pooled shadow, no glass, no gradient text.",
-      "Apricot is a spark, not a brand fill.",
-      "Transform and opacity only for motion; honors `prefers-reduced-motion` by zeroing durations."
+      "Light-first dot-grid canvas (#ECEDF0, #FFFFFF boards) with a dark theme (#131418, #1C1E23 boards) that keeps light plates (#F1F2F4) under project imagery.",
+      "Single accent (#3346F0 light, #8392FF dark) plus five named cursor colours reserved for cursors, chips, dots, and build-log badges.",
+      "Single typeface: self-hosted Geist Variable, with Times New Roman 16px used only for the raw unstyled layer during live typing.",
+      "Zero layout shift: real text stays in the DOM and accessibility tree while an aria-hidden overlay animates on top.",
+      "Desktop-only Design mode with rulers, hover inspector, hatched padding guides, and click-to-pin."
     ],
     "rules": [
       {
-        "name": "The One Spark Rule",
-        "body": "Apricot appears only on focus, hover, the section-card arrow, the caret and the skip link. If it fills an area, it is wrong.",
+        "name": "Zero-CLS Build Rule",
+        "body": "Every element occupies its final geometry from first paint. Frames reveal via clip-path and typed text runs inside an aria-hidden overlay so real text is never removed from the DOM or accessibility tree.",
+        "section": "motion"
+      },
+      {
+        "name": "Light Media Plate Rule",
+        "body": "In dark theme, text artboards switch to #1C1E23 while .media boards keep #F1F2F4 (--plate) so light-background project mockups remain crisp.",
         "section": "colors"
       },
       {
-        "name": "The Blue Neutral Rule",
-        "body": "No pure black, no pure white, no grey. Every neutral is a step on the ultramarine ramp.",
+        "name": "Cursor Palette Containment",
+        "body": "Cursor colours (Fatma #3346F0, Research #E25A3C, Wireframe #5F6570, UI #0F9A77, Motion #C23E9C) appear only on cursors, chips, dock dots, and build-log badges.",
         "section": "colors"
       },
       {
-        "name": "The Tight Display Rule",
-        "body": "All Bricolage headings use -0.03em tracking and `text-wrap: balance`; section-card labels use -0.02em.",
-        "section": "typography"
-      },
-      {
-        "name": "The Pooled Blue Rule",
-        "body": "Shadows are tinted deep-night, offset downward and negative-spread so they pool beneath a card. No glow halos, no glass, no blur backdrops.",
-        "section": "elevation"
+        "name": "Desktop-Only Inspection Rule",
+        "body": "Rulers, Design mode inspector, prototype arrows, and the build log are desktop-only and hidden at <= 900px.",
+        "section": "layout"
       }
     ],
     "dos": [
-      "**Do** keep the ground at Ground Ultramarine (`#0a1446`) and tint every shadow with deep-night rgb(6 12 46).",
-      "**Do** use Spark Apricot only for focus, hover, arrows and the caret.",
-      "**Do** animate transform and opacity with the exponential ease-out; let content be visible before any entrance runs.",
-      "**Do** give every card a 14px clipped corner and a 4:3 real cover.",
-      "**Do** keep reduced-motion and no-WebGL tiers complete: same cards, same copy, zero durations."
+      "**Do** keep real text and links in the DOM and accessibility tree at final geometry during the build.",
+      "**Do** keep .media boards on --plate (#F1F2F4) in dark mode.",
+      "**Do** render the complete finished page immediately without JS and under prefers-reduced-motion: reduce.",
+      "**Do** keep total gzipped client JS <= 30 KB with no WebGL or animation libraries."
     ],
     "donts": [
-      "**Don't** use a big-name hero over a three-column thumbnail grid.",
-      "**Don't** use near-black, pure white or grey surfaces.",
-      "**Don't** use glass, backdrop blur or gradient text.",
-      "**Don't** show 34ML designs, her phone number, or invented claims; real covers and words only.",
-      "**Don't** animate layout properties."
+      "**Don't** remove or blank real DOM text nodes during typing.",
+      "**Don't** use cursor colours for general UI chrome.",
+      "**Don't** show Design mode, rulers, or the build log at <= 900px.",
+      "**Don't** show 34ML designs, her phone number, or invented claims; real covers and words only."
     ]
   }
 }
