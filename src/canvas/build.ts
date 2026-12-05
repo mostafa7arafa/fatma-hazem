@@ -283,6 +283,29 @@ function startIdle(): void {
   hop();
 }
 
+const tagTyping = new Map<HTMLElement, Promise<void>>();
+
+/**
+ * The frame label above a board is typed as the frame is drawn (fast path, no
+ * dims pill), so it never pops in. It runs alongside the drawing; sections
+ * wait for their labels with settleTags() before they count as filled.
+ */
+function typeTag(board: HTMLElement): void {
+  const tag = board.querySelector<HTMLElement>(':scope > .tag');
+  const len = tag?.textContent?.trim().length ?? 0;
+  if (!tag || !len) return;
+  const p = typeLayer(tag, clamp(len * 7, 180, 460) * currentSpeed, { dims: false })
+    .then(() => styleLayers([tag]))
+    .finally(() => {
+      if (tagTyping.get(board) === p) tagTyping.delete(board);
+    });
+  tagTyping.set(board, p);
+}
+
+function settleTags(scope: ParentNode): Promise<unknown> {
+  return Promise.all(getBoards(scope).map((b) => tagTyping.get(b)));
+}
+
 async function drawBoard(
   board: HTMLElement,
   cursor: Cursor | null,
@@ -307,6 +330,7 @@ async function drawBoard(
 
   board.classList.remove('unbuilt');
   board.classList.add('drawing');
+  typeTag(board);
 
   const pill = document.createElement('span');
   pill.className = 'dim live';
@@ -507,6 +531,9 @@ async function buildHero(id: number): Promise<void> {
   await wait(200 * currentSpeed);
   if (!alive(id)) return;
 
+  await settleTags(hero);
+  if (!alive(id)) return;
+
   document.documentElement.classList.remove('wire');
   fill(hero);
   log(me, 'applied the colour styles');
@@ -612,6 +639,9 @@ export async function buildSection(sec: HTMLElement): Promise<void> {
       }
     }
 
+    await settleTags(sec);
+    if (!alive(id)) return;
+
     fill(sec);
     tick();
     emit('section-done');
@@ -675,6 +705,7 @@ function observeRemainingSections(id: number): void {
 
 function prepare(speed: number): void {
   stopIdle();
+  tagTyping.clear();
   disconnectObserver();
   finishLayers();
   cancelImages();
@@ -749,6 +780,7 @@ export function startBuild(opts: { speed: number }): void {
 
 export function finishBuild(): void {
   run++;
+  tagTyping.clear();
   disconnectObserver();
   finishLayers();
   cancelImages();

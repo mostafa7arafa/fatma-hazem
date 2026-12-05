@@ -334,3 +334,73 @@ test('typed text starts exactly where the real text lands', async ({ page }) => 
   }
   expect(result.samples.some((s) => s.align === 'right')).toBe(true);
 });
+
+test('every text in main is typed before it becomes visible', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => {
+    const typed = new WeakSet<Element>();
+    new MutationObserver((records) => {
+      for (const rec of records) {
+        rec.addedNodes.forEach((n) => {
+          if (n instanceof HTMLElement && n.classList.contains('layer') && n.parentElement) {
+            typed.add(n.parentElement);
+          }
+        });
+      }
+    }).observe(document, { childList: true, subtree: true });
+
+    // Chrome that is never typed: rulers, dock + build log, cursors and their
+    // labels, size pills, style chips, text boxes and dragged image file tags.
+    const EXEMPT = '.layer,.ruler,.dock,.log,#cursors,.cur,.tbox,.chip,.dim,.ghost';
+    const popped = new Map<Element, string>();
+    const w = window as Window & { __popped?: Map<Element, string>; __stopPoll?: boolean };
+    w.__popped = popped;
+
+    const isTyped = (el: Element, main: Element): boolean => {
+      for (let e: Element | null = el; e && e !== main; e = e.parentElement) {
+        if (typed.has(e)) return true;
+      }
+      return false;
+    };
+
+    // Before the build script runs, html.prebuild clips every frame; start once
+    // the build owns the page, and keep polling after it ends (text left untyped
+    // would show the moment it finishes).
+    let started = false;
+    const poll = (): void => {
+      const main = document.querySelector('main');
+      const root = document.documentElement.classList;
+      if (!started) started = root.contains('building') && !root.contains('prebuild');
+      if (!main || !started || w.__stopPoll) return;
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const t = walker.currentNode as Text;
+        if (!t.data.trim()) continue;
+        const el = t.parentElement;
+        if (!el || popped.has(el) || el.closest(EXEMPT) || isTyped(el, main)) continue;
+        // Inside a frame that has not been drawn yet (clipped away).
+        if (el.closest('.unbuilt')) continue;
+        const rgba = getComputedStyle(el).color.match(/[\d.]+/g);
+        if (rgba && rgba.length > 3 && Number(rgba[3]) === 0) continue;
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        popped.set(el, `${el.tagName.toLowerCase()}.${el.className}: ${t.data.trim().slice(0, 40)}`);
+      }
+    };
+    window.setInterval(poll, 40);
+  });
+
+  await page.goto('./?speed=1&build=force');
+  await page.waitForFunction(() => (window as CanvasWindow).__canvas?.state === 'done', undefined, {
+    timeout: 160_000,
+    polling: 250,
+  });
+  await page.waitForTimeout(600);
+  const popped = await page.evaluate(() => {
+    const w = window as Window & { __popped?: Map<Element, string>; __stopPoll?: boolean };
+    w.__stopPoll = true;
+    return Array.from(w.__popped?.values() ?? []);
+  });
+  expect(popped, 'text that appeared without being typed').toEqual([]);
+});
