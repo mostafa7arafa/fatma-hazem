@@ -8,6 +8,11 @@ interface Props {
   class?: string;
   /** Hover pill text. Internal links default to "Open case study"; external links show none unless set. */
   pill?: string;
+  /**
+   * false: the link stays clickable but leaves the tab order, for boards whose
+   * caption carries the same link (one tab stop per destination).
+   */
+  focusable?: boolean;
 }
 
 const {
@@ -18,6 +23,7 @@ const {
   stop = false,
   class: className,
   pill,
+  focusable = true,
 } = Astro.props;
 const classes = ['board', media && 'media', className].filter(Boolean).join(' ');
 const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
@@ -30,6 +36,7 @@ const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
+      tabindex={focusable ? undefined : -1}
       data-stop={stop ? '' : undefined}
     >
       <span class="tag">{tag}</span>

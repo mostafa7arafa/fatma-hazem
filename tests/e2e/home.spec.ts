@@ -39,7 +39,8 @@ test('home renders complete without JavaScript', async ({ browser }) => {
     await expect(fig.locator('figcaption b')).toHaveText(item.client);
     await expect(fig.locator('figcaption .short')).toHaveText(item.short);
     await expect(fig.locator('figcaption p')).toHaveText(item.what);
-    await expect(fig.locator('figcaption .logo img')).toHaveAttribute('alt', `${item.client} logo`);
+    // The logo sits beside the client name, so it is decorative.
+    await expect(fig.locator('figcaption .logo img')).toHaveAttribute('alt', '');
     const covers = fig.locator('.board.media .face img');
     expect(await covers.count()).toBeGreaterThan(0);
     for (const alt of await covers.evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? ''))) {
@@ -54,6 +55,9 @@ test('home renders complete without JavaScript', async ({ browser }) => {
       expect(await boards.count()).toBeGreaterThan(0);
       for (let j = 0; j < (await boards.count()); j++) {
         await expect(boards.nth(j)).toHaveAttribute('href', boardHref);
+        // The caption carries the same link: the board leaves the tab order.
+        await expect(boards.nth(j)).toHaveAttribute('tabindex', '-1');
+        await expect(fig.locator(`figcaption a[href="${boardHref}"]`)).toHaveCount(1);
         await expect(boards.nth(j).locator('.dim')).toHaveText(
           item.url ? 'Open site' : 'Open in App Store',
         );

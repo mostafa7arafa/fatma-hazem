@@ -812,8 +812,7 @@ html.building .cl .face img {
   box-shadow: inset 0 0 0 1px var(--hair);
 }
 
-.cl .logo.dark {
-  background: #191718;
+.cl .logo.tinted {
   box-shadow: none;
 }
 

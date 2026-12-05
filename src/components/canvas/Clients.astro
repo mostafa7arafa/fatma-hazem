@@ -27,8 +27,8 @@ interface Logo {
   src: ImageMetadata;
   /** Rendered height in px; wide wordmarks sit a little lower than marks. */
   h: number;
-  /** The logo is light-on-dark on its own site, so it keeps a dark chip. */
-  dark?: boolean;
+  /** Chip colour when the logo is light-on-colour on its own site (default white). */
+  bg?: string;
 }
 
 interface ClientVisuals {
@@ -82,7 +82,7 @@ const VISUALS: Record<string, ClientVisuals> = {
         sizes: '(max-width: 900px) 100vw, 40vw',
       },
     ],
-    logo: { src: lugmetyLogo, h: 22, dark: true },
+    logo: { src: lugmetyLogo, h: 22, bg: '#191718' },
   },
   Argaam: {
     grid: 'c-d',
@@ -91,11 +91,11 @@ const VISUALS: Record<string, ClientVisuals> = {
       {
         tag: 'Argaam',
         src: argaamApp,
-        alt: 'Argaam ON app on two phones: a stock chart for Saudi Aramco and an Arabic financial results screen',
+        alt: 'Argaam ON app on two phones: a stock chart with an Add to Watchlist button, and an Arabic market results screen',
         sizes: '(max-width: 900px) 100vw, 40vw',
       },
     ],
-    logo: { src: argaamLogo, h: 18 },
+    logo: { src: argaamLogo, h: 17, bg: '#F38020' },
   },
   '34ML Careers': {
     grid: 'c-e',
@@ -107,7 +107,7 @@ const VISUALS: Record<string, ClientVisuals> = {
         sizes: '(max-width: 900px) 100vw, 48vw',
       },
     ],
-    logo: { src: ml34Logo, h: 22, dark: true },
+    logo: { src: ml34Logo, h: 26, bg: '#191718' },
   },
 };
 
@@ -139,6 +139,7 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
                 href={href}
                 external={Boolean(href)}
                 pill={pill}
+                focusable={!(href && (href === item.url || href === item.appStore))}
                 media
                 stop={i % 2 === 0 && j === 0}
               >
@@ -153,10 +154,13 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
             ))}
           </div>
           <figcaption>
-            <span class:list={['logo', { dark: logo.dark }]}>
+            <span
+              class:list={['logo', { tinted: logo.bg }]}
+              style={logo.bg ? `background:${logo.bg}` : undefined}
+            >
               <Image
                 src={logo.src}
-                alt={`${item.client} logo`}
+                alt=""
                 height={logo.h}
                 width={Math.round((logo.src.width / logo.src.height) * logo.h)}
                 densities={[1, 2]}

@@ -81,6 +81,15 @@ test('skip mid-build leaves a clean final page', async ({ page }) => {
     expect(opacity).toBe('1');
   }
 
+  // Client logos fade in with their caption; after Skip they must all show.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('.cl .logo')).map((el) => getComputedStyle(el).opacity),
+      ),
+    )
+    .toEqual(['1', '1', '1', '1', '1']);
+
   const timesCount = await page.evaluate(() => {
     let count = 0;
     for (const el of document.querySelectorAll('body *')) {
