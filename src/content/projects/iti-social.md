@@ -2,6 +2,8 @@
 title: "Social Media Posts"
 slug: "iti-social"
 featured: false
+accent: "#1F7FAE"
+accentDark: "#5EB7E2"
 order: 11
 summary: "Social media post designs created in Photoshop."
 year: 2024

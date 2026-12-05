@@ -2,6 +2,8 @@
 title: "Resrvo"
 slug: "resrvo"
 featured: true
+accent: "#18797E"
+accentDark: "#5CC2C3"
 order: 4
 kind: "Booking app"
 homeScreen: 0

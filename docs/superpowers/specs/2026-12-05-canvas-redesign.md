@@ -12,7 +12,7 @@ Fatma loves sites where the page builds itself (avivashishta.com/lab/agents-at-w
 ## The world
 
 - **Canvas:** light grey with a faint dot grid; every section is a white artboard with a small grey frame label above it (Figma frame names). Dark theme: dark canvas, dark text boards, but image boards keep a light plate so her work (white-background mockups) still looks right.
-- **One accent:** ultramarine `#3346F0` (dark-theme accent `#8392FF`), used for selections, the primary action, and the full Contact board. Cursor colours are a separate small set, only for cursors, their labels and chips.
+- **Fatma's accent plus one colour per project:** ultramarine `#3346F0` (dark-theme `#8392FF`) is Fatma's own colour, for the primary action, the full Contact board and her cursor. Each project and 34ML client adds one colour sampled from its own imagery (frontmatter `accent`/`accentDark`), shown only on its own board's selection, handles, pill, frame-label dot and type label, and as a faint tint of its case page's canvas; contrast is enforced in code (`src/lib/accent.ts`, AA in both themes). Cursor colours are a separate small set, only for cursors, their labels and chips. (Updated 2026-12-05, Fatma's request.)
 - **Type:** Geist Variable only (self-hosted via `@fontsource-variable/geist`). The raw "unstyled layer" state uses Times New Roman 16px on purpose.
 - **Tokens:** exactly the prototype's `[data-theme=light]` / `[data-theme=dark]` custom properties, with two contrast fixes: the headline's soft grey part and any `--faint` text must reach 3:1 at its size (light ≥ `#868C97`, dark ≥ `#6E737D`).
 

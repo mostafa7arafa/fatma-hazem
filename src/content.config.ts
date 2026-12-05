@@ -10,6 +10,10 @@ const projects = defineCollection({
         title: z.string(),
         slug: z.string(),
         featured: z.boolean(),
+        /** Accent sampled from the project's own imagery (light theme). */
+        accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+        /** Optional dark-theme accent; falls back to `accent`. */
+        accentDark: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
         order: z.number().int().positive(),
         summary: z.string().max(140),
         year: z.number().int().optional(),

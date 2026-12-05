@@ -2,6 +2,8 @@
 title: "Ramadan Habit Tracker"
 slug: "ramadan"
 featured: false
+accent: "#8F8420"
+accentDark: "#E2D43A"
 order: 7
 summary: "Ramadan habit tracker UI design created in Figma."
 year: 2024

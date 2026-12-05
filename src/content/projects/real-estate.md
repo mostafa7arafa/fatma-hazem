@@ -2,6 +2,8 @@
 title: "Real Estate Landing Page"
 slug: "real-estate"
 featured: false
+accent: "#A15B4F"
+accentDark: "#D48A7D"
 order: 8
 summary: "Real estate landing page UI design created in Figma."
 year: 2024

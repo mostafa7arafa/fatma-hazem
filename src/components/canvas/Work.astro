@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { accentStyle } from '../../lib/accent';
 import { withBase } from '../../lib/url';
 import Board from './Board.astro';
 
@@ -32,7 +33,10 @@ const SIZES = [
         const gridClass = GRID_CLASSES[i] ?? 'w-e';
         const sizes = SIZES[i] ?? '(max-width: 900px) 100vw, 58vw';
         return (
-          <figure class={gridClass}>
+          <figure
+            class={`${gridClass} has-p`}
+            style={accentStyle(project.data.accent, project.data.accentDark)}
+          >
             <Board
               tag={project.data.title}
               href={withBase(`/work/${project.data.slug}/`)}

@@ -13,6 +13,8 @@ interface Props {
    * caption carries the same link (one tab stop per destination).
    */
   focusable?: boolean;
+  /** Inline custom properties, e.g. a project's accent (see src/lib/accent.ts). */
+  style?: string;
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   class: className,
   pill,
   focusable = true,
+  style,
 } = Astro.props;
 const classes = ['board', media && 'media', className].filter(Boolean).join(' ');
 const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
@@ -38,6 +41,7 @@ const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
       rel={external ? 'noopener noreferrer' : undefined}
       tabindex={focusable ? undefined : -1}
       data-stop={stop ? '' : undefined}
+      style={style}
     >
       <span class="tag">{tag}</span>
       <div class="face">
@@ -56,7 +60,7 @@ const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
       )}
     </a>
   ) : (
-    <div class={classes} data-stop={stop ? '' : undefined}>
+    <div class={classes} data-stop={stop ? '' : undefined} style={style}>
       <span class="tag">{tag}</span>
       <div class="face">
         <slot />

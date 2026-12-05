@@ -2,6 +2,8 @@
 title: "Educational Dashboard"
 slug: "educational-dashboard"
 featured: true
+accent: "#3A3557"
+accentDark: "#C9DD7F"
 order: 3
 kind: "Web"
 homeScreen: 1

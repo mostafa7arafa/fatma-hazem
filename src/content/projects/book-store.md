@@ -2,6 +2,8 @@
 title: "Book Store"
 slug: "book-store"
 featured: true
+accent: "#7B55C7"
+accentDark: "#B49BDD"
 order: 5
 kind: "E-commerce app"
 homeScreen: 1
