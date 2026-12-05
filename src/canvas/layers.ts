@@ -158,6 +158,16 @@ function positionBox(entry: TrackedBox): void {
   }
 }
 
+/**
+ * Re-measure one element's box right now. Called in the same task as a text
+ * change so the outline is correct before the next paint (the per-frame loop
+ * may already have run this frame, which would leave it one character behind).
+ */
+function syncBox(el: HTMLElement): void {
+  const entry = boxes.get(el);
+  if (entry && entry.target.isConnected) positionBox(entry);
+}
+
 function loopBoxes(): void {
   if (boxRaf) return;
   const step = (): void => {
@@ -299,18 +309,24 @@ export async function typeLayer(
       const p = Math.min(1, (performance.now() - start) / duration);
       const k = Math.round(p * totalLen);
       let left = k;
+      let changed = false;
       for (let i = 0; i < nodes.length; i++) {
         const chunk = full[i];
         const next = chunk.slice(0, Math.max(0, left));
-        if (nodes[i].data !== next) nodes[i].data = next;
+        if (nodes[i].data !== next) {
+          nodes[i].data = next;
+          changed = true;
+        }
         left -= chunk.length;
       }
       if (k < totalLen && p < 1) {
+        if (changed) syncBox(el);
         requestAnimationFrame(frame);
       } else {
         for (let i = 0; i < nodes.length; i++) {
           if (nodes[i].data !== full[i]) nodes[i].data = full[i];
         }
+        syncBox(el);
         resolve();
       }
     }
@@ -319,6 +335,7 @@ export async function typeLayer(
 
   if (gen === layerGen && activeLayers.has(el)) {
     layer.classList.remove('typing');
+    syncBox(el);
   }
 }
 
@@ -336,7 +353,10 @@ export async function styleLayers(
   if (!entries.length) return;
 
   // Step 1: font swap (Times -> Geist)
-  entries.forEach(({ rec }) => rec.layer.classList.add('raw2'));
+  entries.forEach(({ el, rec }) => {
+    rec.layer.classList.add('raw2');
+    syncBox(el);
+  });
   await wait(220 * spd);
   if (gen !== layerGen) return;
 
@@ -349,7 +369,10 @@ export async function styleLayers(
   }
 
   // Step 3: animate size, weight, tracking, colour to final style
-  entries.forEach(({ rec }) => rec.layer.classList.remove('raw', 'raw2'));
+  entries.forEach(({ el, rec }) => {
+    rec.layer.classList.remove('raw', 'raw2');
+    syncBox(el);
+  });
   await wait(480 * spd);
   if (gen !== layerGen) return;
 
