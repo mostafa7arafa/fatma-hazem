@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { site, type ExperienceItem } from '../../data/site';
+import { clientId, site, type ExperienceItem } from '../../data/site';
 import { accentStyle } from '../../lib/accent';
 import Board from './Board.astro';
 
@@ -132,7 +132,11 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
   <div class="cl">
     {
       clients.map(({ item, href, pill, app, grid, covers, logo }, i) => (
-        <figure class={`${grid} has-p`} style={accentStyle(item.accent, item.accentDark)}>
+        <figure
+          id={clientId(item.client)}
+          class={`${grid} has-p`}
+          style={accentStyle(item.accent, item.accentDark)}
+        >
           <div class={covers.length > 1 ? 'pair' : 'one'}>
             {covers.map((cover, j) => (
               <Board

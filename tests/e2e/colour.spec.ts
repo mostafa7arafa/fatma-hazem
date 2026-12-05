@@ -88,3 +88,38 @@ test('reduced motion: the hero aura shows at full and nothing animates', async (
   expect(running).toBe(0);
   await context.close();
 });
+
+test('each Currently row carries its client colour and glides to that client', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => sessionStorage.setItem('fh-built', '1'));
+  await page.goto('./');
+
+  const rows = page.locator('.now li a');
+  await expect(rows).toHaveCount(5);
+  const hrefs = await rows.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs).toEqual([
+    '#client-premium-card',
+    '#client-knfrm',
+    '#client-lugmety',
+    '#client-argaam',
+    '#client-34ml-careers',
+  ]);
+  for (const href of hrefs) await expect(page.locator(href!)).toHaveCount(1);
+
+  // The dot is the client's own UI colour, the same one its figure uses.
+  const [dot, figure] = await page.evaluate(() => [
+    getComputedStyle(document.querySelector('.now li:nth-child(4) .sw')!).backgroundColor,
+    getComputedStyle(document.querySelector('#client-argaam')!).getPropertyValue('--p').trim(),
+  ]);
+  const hex = (rgb: string): string =>
+    '#' + (rgb.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+  expect(hex(dot)).toBe(figure.toUpperCase());
+
+  await rows.nth(3).click();
+  await expect(page).toHaveURL(/#client-argaam$/);
+  // It glides (scroll.ts) and lands with the frame label clear of the file bar.
+  const top = (): Promise<number> =>
+    page.locator('#client-argaam .board').first().evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  await expect.poll(top, { timeout: 5_000 }).toBeLessThan(200);
+  expect(await top()).toBeGreaterThanOrEqual(52 + 20);
+});

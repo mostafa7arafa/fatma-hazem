@@ -674,15 +674,45 @@ html.wire .intro .face::before {
 }
 
 .now li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
   border-bottom: 1px solid var(--hair);
   font-size: 14px;
 }
 
+/* Each client row is a small colour index: a dot in the client's colour,
+   and the row glides to that client's work below. */
+.now li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.now li .sw {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: -3px;
+  border-radius: 50%;
+  background: var(--p);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.26s var(--spring);
+}
+
+html.wire .now li .sw {
+  opacity: 0;
+}
+
+.now li a:is(:hover, :focus-visible) .sw {
+  transform: scale(1.6);
+}
+
+.now li a:is(:hover, :focus-visible) span:first-of-type {
+  color: var(--p-ink);
+}
+
 .now li span:last-child {
+  margin-left: auto;
   color: var(--mute);
   text-align: right;
 }
