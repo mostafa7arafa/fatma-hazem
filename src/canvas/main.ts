@@ -4,6 +4,7 @@ import { drawNoodles } from './noodles';
 import { buildRulers, syncRulerScroll } from './rulers';
 import { initNavigation } from './scroll';
 import { initTheme } from './theme';
+import { initTour } from './tour';
 
 let initialized = false;
 
@@ -14,6 +15,7 @@ export function initCanvas(): void {
   initTheme();
   initDesignMode();
   initNavigation();
+  initTour();
   initHomeBuild();
 
   const updateLayoutDecor = (): void => {

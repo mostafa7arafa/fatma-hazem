@@ -29,6 +29,12 @@ declare global {
   }
 }
 
+export interface TourHooks {
+  follow: (el: HTMLElement) => Promise<void>;
+  stopTour: () => void;
+  isTouring: () => boolean;
+}
+
 const TXT_SELECTOR = 'h1,h2,h3,p,li,b,dt,dd,a,span';
 
 let run = 0;
@@ -42,6 +48,23 @@ let controlsBound = false;
 
 let cursors: Record<CursorName, Cursor> | null = null;
 let io: IntersectionObserver | null = null;
+let tourHooks: TourHooks | null = null;
+
+export function registerTour(hooks: TourHooks): void {
+  tourHooks = hooks;
+}
+
+function followEl(el: HTMLElement): Promise<void> {
+  return tourHooks ? tourHooks.follow(el) : Promise.resolve();
+}
+
+function stopActiveTour(): void {
+  tourHooks?.stopTour();
+}
+
+function isTourActive(): boolean {
+  return tourHooks ? tourHooks.isTouring() : Boolean(window.__canvas?.touring);
+}
 
 const listeners = new Set<(e: BuildEvent) => void>();
 const timers = new Set<number>();
@@ -235,7 +258,11 @@ function startIdle(): void {
   const me = c.Fatma;
 
   const hop = (): void => {
-    if (!me.busy && !document.documentElement.classList.contains('building')) {
+    if (
+      !me.busy &&
+      !document.documentElement.classList.contains('building') &&
+      !isTourActive()
+    ) {
       const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
         .map((el) => docRect(el))
         .filter(
@@ -264,6 +291,11 @@ async function drawBoard(
 ): Promise<void> {
   const face = board.querySelector<HTMLElement>('.face');
   if (!face || !alive(id)) return;
+
+  if (cursor) {
+    await followEl(face);
+    if (!alive(id)) return;
+  }
 
   const r = docRect(face);
   const d = Math.max(1, baseDuration * currentSpeed);
@@ -332,6 +364,10 @@ async function writeText(
   opts: { heads?: string; fast?: number } = {},
 ): Promise<void> {
   const { heads = '.cap p,.big,.bio,h1', fast = 1 } = opts;
+  if (cursor) {
+    await followEl(scope);
+    if (!alive(id)) return;
+  }
   const sk = Array.from(scope.querySelectorAll<HTMLElement>('.sk')).filter(
     (e) => !e.classList.contains('on') && !e.closest('.on'),
   );
@@ -527,6 +563,11 @@ export async function buildSection(sec: HTMLElement): Promise<void> {
       if (!alive(id)) return;
 
       if (b.classList.contains('media')) {
+        const face = b.querySelector<HTMLElement>('.face');
+        if (face) {
+          await followEl(face);
+          if (!alive(id)) return;
+        }
         await placeImage(b, U, {
           speed: currentSpeed,
           isAlive: () => alive(id),
@@ -580,7 +621,7 @@ export async function buildSection(sec: HTMLElement): Promise<void> {
       crew.concat(M).forEach((cur) => {
         cur.busy = false;
       });
-      if (!window.__canvas?.touring && alive(id)) {
+      if (!isTourActive() && alive(id)) {
         [W, U, M].forEach((cur) => park(cur, 600));
       }
     }
@@ -598,6 +639,10 @@ function disconnectObserver(): void {
   }
 }
 
+export function observeSections(): void {
+  observeRemainingSections(run);
+}
+
 function observeRemainingSections(id: number): void {
   disconnectObserver();
   const sections = getSections();
@@ -612,7 +657,7 @@ function observeRemainingSections(id: number): void {
         if (
           entry.isIntersecting &&
           alive(id) &&
-          !window.__canvas?.touring &&
+          !isTourActive() &&
           document.documentElement.classList.contains('building')
         ) {
           const target = entry.target as HTMLElement;
@@ -695,6 +740,7 @@ export function startBuild(opts: { speed: number }): void {
 
   void buildHero(id).then(async () => {
     if (!alive(id)) return;
+    if (tourHooks) return;
     await wait(450 * currentSpeed);
     if (!alive(id)) return;
     observeRemainingSections(id);
@@ -773,11 +819,13 @@ function bindControls(): void {
 
   const skipBtn = document.getElementById('skip');
   skipBtn?.addEventListener('click', () => {
+    stopActiveTour();
     finishBuild();
   });
 
   const replayBtn = document.getElementById('replay');
   replayBtn?.addEventListener('click', () => {
+    stopActiveTour();
     try {
       sessionStorage.removeItem('fh-built');
     } catch {

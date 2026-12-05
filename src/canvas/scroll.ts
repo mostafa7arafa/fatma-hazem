@@ -87,7 +87,7 @@ export function initNavigation(): void {
     if (
       url.origin !== window.location.origin ||
       url.pathname !== window.location.pathname ||
-      url.search !== window.location.search ||
+      (url.search !== '' && url.search !== window.location.search) ||
       url.hash.length <= 1 ||
       url.hash === '#main'
     ) {
