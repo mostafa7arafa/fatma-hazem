@@ -29,7 +29,70 @@ test('home renders complete without JavaScript', async ({ browser }) => {
 
   await expect(page.locator('#process .pstep')).toHaveCount(4);
   await expect(page.locator('#systems .board')).toHaveCount(4);
-  await expect(page.locator('.xp li')).toHaveCount(5);
+
+  // At 34ML: one figure per client, every cover with alt text, real links only.
+  const clients = page.locator('#clients .cl > figure');
+  await expect(clients).toHaveCount(site.experience.length);
+  for (let i = 0; i < site.experience.length; i++) {
+    const item = site.experience[i];
+    const fig = clients.nth(i);
+    await expect(fig.locator('figcaption b')).toHaveText(item.client);
+    await expect(fig.locator('figcaption .short')).toHaveText(item.short);
+    await expect(fig.locator('figcaption p')).toHaveText(item.what);
+    // The logo sits beside the client name, so it is decorative.
+    await expect(fig.locator('figcaption .logo img')).toHaveAttribute('alt', '');
+    const covers = fig.locator('.board.media .face img');
+    expect(await covers.count()).toBeGreaterThan(0);
+    for (const alt of await covers.evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? ''))) {
+      expect(alt.trim().length).toBeGreaterThan(10);
+    }
+    const boardHref = item.url ?? item.appStore;
+    if (item.url) {
+      await expect(fig.locator(`figcaption a[href="${item.url}"]`)).toHaveCount(1);
+    }
+    const boards = fig.locator('a.board');
+    if (boardHref) {
+      expect(await boards.count()).toBeGreaterThan(0);
+      for (let j = 0; j < (await boards.count()); j++) {
+        await expect(boards.nth(j)).toHaveAttribute('href', boardHref);
+        // The caption carries the same link: the board leaves the tab order.
+        await expect(boards.nth(j)).toHaveAttribute('tabindex', '-1');
+        await expect(fig.locator(`figcaption a[href="${boardHref}"]`)).toHaveCount(1);
+        await expect(boards.nth(j).locator('.dim')).toHaveText(
+          item.url ? 'Open site' : 'Open in App Store',
+        );
+      }
+    } else {
+      await expect(boards).toHaveCount(0);
+    }
+  }
+  await expect(page.locator('#clients .board.media')).toHaveCount(6);
+
+  const premium = clients.filter({ hasText: 'Premium Card' }).first();
+  await expect(premium.locator('a', { hasText: 'App Store' })).toHaveAttribute(
+    'href',
+    'https://apps.apple.com/eg/app/premium-card/id551094202',
+  );
+  const argaam = clients.filter({ hasText: 'Argaam' }).first();
+  await expect(argaam.locator('figcaption a', { hasText: 'App Store' })).toHaveAttribute(
+    'href',
+    'https://apps.apple.com/app/id6705133734',
+  );
+  await expect(argaam.locator('figcaption a', { hasText: 'App Store' })).toHaveAccessibleName(
+    'Argaam ON on the App Store',
+  );
+  const lugmety = clients.filter({ hasText: 'Lugmety' }).first();
+  await expect(lugmety.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')).toHaveCount(0);
+  await expect(lugmety.locator('figcaption a[href="https://lugmety.com/"]')).toHaveCount(1);
+  await expect(page.locator('#clients a', { hasText: 'Google Play' })).toHaveCount(0);
+  await expect(page.locator('#clients figcaption a', { hasText: 'App Store' })).toHaveCount(2);
+
+  const external = page.locator('#clients a[href^="http"]');
+  expect(await external.count()).toBeGreaterThan(0);
+  for (const a of await external.all()) {
+    await expect(a).toHaveAttribute('target', '_blank');
+    await expect(a).toHaveAttribute('rel', /noopener/);
+  }
 
   const moreLinks = page.locator('.more a.board');
   await expect(moreLinks).toHaveCount(6);

@@ -33,7 +33,7 @@ const [first, second, third, fourth] = items;
   </div>
   <div class="sys">
     <figure class="s-a">
-      <Board tag={first.tag} href={withBase(`/work/${first.project}/`)} media stop>
+      <Board tag={first.tag} href={withBase(`/work/${first.project}/`)} media class={first.screenData.plate ? 'plate' : undefined} stop>
         <Image
           src={first.screenData.src}
           alt={first.screenData.alt}
@@ -50,7 +50,7 @@ const [first, second, third, fourth] = items;
 
     <div class="col">
       <figure class="s-b">
-        <Board tag={second.tag} href={withBase(`/work/${second.project}/`)} media>
+        <Board tag={second.tag} href={withBase(`/work/${second.project}/`)} media class={second.screenData.plate ? 'plate' : undefined}>
           <Image
             src={second.screenData.src}
             alt={second.screenData.alt}
@@ -66,7 +66,7 @@ const [first, second, third, fourth] = items;
       </figure>
 
       <figure class="s-c">
-        <Board tag={third.tag} href={withBase(`/work/${third.project}/`)} media>
+        <Board tag={third.tag} href={withBase(`/work/${third.project}/`)} media class={third.screenData.plate ? 'plate' : undefined}>
           <Image
             src={third.screenData.src}
             alt={third.screenData.alt}
@@ -83,7 +83,7 @@ const [first, second, third, fourth] = items;
     </div>
 
     <figure class="s-d">
-      <Board tag={fourth.tag} href={withBase(`/work/${fourth.project}/`)} media>
+      <Board tag={fourth.tag} href={withBase(`/work/${fourth.project}/`)} media class={fourth.screenData.plate ? 'plate' : undefined}>
         <Image
           src={fourth.screenData.src}
           alt={fourth.screenData.alt}

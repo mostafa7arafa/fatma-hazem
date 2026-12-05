@@ -37,6 +37,7 @@ const SIZES = [
               tag={project.data.title}
               href={withBase(`/work/${project.data.slug}/`)}
               media
+              class={screen.plate ? 'plate' : undefined}
               stop={i % 2 === 0}
             >
               <Image

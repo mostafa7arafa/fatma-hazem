@@ -22,7 +22,7 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 
 ## Operating Context
 - Visitors arrive from LinkedIn, Behance, job applications and her CV.
-- Her client work at 34ML may be **described in words and linked to the public live sites, but no designs, screens or mockups may be shown** (company rule, confirmed by Mostafa).
+- Her client work at 34ML may be **shown with covers, site headers and logos supplied by Fatma or taken from the public live sites**, described in words and linked to the live sites (decision by Mostafa, 2026-12-05; this replaces the earlier words-and-links-only rule).
 
 ## Capabilities and Constraints
 - English only.
@@ -46,7 +46,7 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
   - E-learning Website, Ramadan habit tracker, Real estate landing page, Header UI design (solo)
   - ITI Illustrator tasks (logo, flat character), ITI social media posts (solo)
   - Team projects must be credited as team work. Per Fatma: on Ser El Sanaa, TAXICO and Resrvo she did all the design and research.
-- 34ML client work (words + links only): Premium Card (https://premiumcard.net/; marketing site designed and built in Framer, plus app flows: auth, billing, vouchers, Waffarha offers), Knfrm (https://knfrm.com/; e-signature web pages), Lugmety (https://lugmety.com/; F&B delivery site built in Framer, plus app-revamp research: market research, journeys, personas), Argaam app (competition and leaderboard feature, Google/Apple sign-in; no public link), 34ML careers (https://34ml.com/careers/; Open Positions section).
+- 34ML client work (covers, site headers and logos supplied by Fatma or taken from the public live sites, plus words and links; decision 2026-12-05): Premium Card (https://premiumcard.net/; marketing site designed and built in Framer, plus app flows: auth, billing, vouchers, Waffarha offers), Knfrm (https://knfrm.com/; e-signature web pages), Lugmety (https://lugmety.com/; F&B delivery site built in Framer, plus app-revamp research: market research, journeys, personas; the app work was research only, no shipped app and no store links), Argaam ON (competition and leaderboard feature, Google/Apple sign-in; App Store link https://apps.apple.com/app/id6705133734, confirmed by Fatma; no Google Play listing), 34ML careers (https://34ml.com/careers/; Open Positions section).
 - Education: B.Sc. Computer Science & AI, Helwan University (2019–2023); ITI UI/UX Design Track (May–Sep 2024).
 - Tools: Figma, Framer, Photoshop, Illustrator, Jitter; HTML/CSS; AI tools.
 - Profile photo exists on Behance (use only if Fatma/Mostafa approve).
@@ -55,7 +55,7 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 ## Product Principles
 1. The work leads. Every creative move must bring a hiring manager closer to a case study, not hold them back.
 2. Wow that never lags. Motion and the live canvas build are judged by how smooth they feel; anything that stutters or shifts layout is cut.
-3. Honest craft. Real projects, real roles, team work credited, client work described within 34ML's rules.
+3. Honest craft. Real projects, real roles, team work credited, client work shown only with covers, site headers and logos that Fatma supplied or that are on the public live sites.
 4. Fast to scan, rich to explore. Two-minute visitors get the story; curious visitors find depth.
 
 ## Accessibility & Inclusion

@@ -26,6 +26,8 @@ const projects = defineCollection({
             src: image(),
             alt: z.string().min(1),
             caption: z.string().optional(),
+            /** The image has real transparency: keep a plate under it in dark mode. */
+            plate: z.boolean().optional(),
           }),
         ),
         problem: z.string().optional(),

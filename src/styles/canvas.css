@@ -119,7 +119,22 @@
 }
 
 .media .face {
-  background: var(--plate);
+  height: auto;
+  background: var(--board);
+}
+
+/* Images with real transparency (content flag `plate`) keep a plate under
+   them; softer than --plate in dark mode. */
+.media.plate .face {
+  background: var(--media-plate);
+}
+
+/* Media frames take their image's own aspect ratio (from its width/height
+   attributes), so the image fills the frame and no CLS. */
+.media .face img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .board .sel {
@@ -306,12 +321,17 @@ html.building .lofi .board.texted :is(ul, li) {
   border-color: var(--hair) !important;
 }
 
-:is(.now ul, .now li, .xp li, .about li) {
+:is(.now ul, .now li, .about li) {
   transition: border-color 0.5s;
 }
 
 html.building .lofi .media:not(.placed) img {
   opacity: 0;
+}
+
+/* A drawn frame waiting for its image is an empty board, not a light plate. */
+html.building .media:not(.placed) .face {
+  background: var(--board);
 }
 
 html.building .media img {
@@ -511,22 +531,13 @@ html.building .media img {
 /* ---------- selected work ---------- */
 .work {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: clamp(20px, 2.4vw, 36px);
   row-gap: clamp(90px, 12vh, 140px);
 }
 
-.work .face {
-  aspect-ratio: 4 / 3;
-}
-
 .work img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 5%;
   transition: transform 0.8s var(--ease);
 }
 
@@ -546,7 +557,6 @@ html.building .work img {
 
 .w-b {
   grid-column: 8 / 13;
-  align-self: end;
 }
 
 .w-c {
@@ -595,27 +605,8 @@ html.building .work img {
   align-items: start;
 }
 
-.flow .face {
-  aspect-ratio: 3 / 4;
-}
-
 .flow .pstep:nth-of-type(even) {
   margin-top: 56px;
-}
-
-.flow img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
-}
-
-.flow .pstep:nth-of-type(2) img,
-.flow .pstep:nth-of-type(4) img {
-  object-fit: contain;
-  padding: 6%;
 }
 
 .flow .step {
@@ -661,50 +652,25 @@ html.building .work img {
   align-items: start;
 }
 
-.sys .board .face {
-  background: var(--plate);
-}
-
-.sys img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 4%;
-}
-
 .s-a {
   grid-column: 1 / 8;
 }
 
-.s-a .face {
-  aspect-ratio: 2000 / 1750;
-}
 
 .s-b {
   grid-column: 8 / 13;
 }
 
-.s-b .face {
-  aspect-ratio: 800 / 450;
-}
 
 .s-c {
   grid-column: 8 / 13;
 }
 
-.s-c .face {
-  aspect-ratio: 1150 / 730;
-}
 
 .s-d {
   grid-column: 1 / 8;
 }
 
-.s-d .face {
-  aspect-ratio: 1000 / 340;
-}
 
 .sys .col {
   grid-column: 8 / 13;
@@ -729,39 +695,128 @@ html.building .work img {
 }
 
 /* ---------- clients (34ML) ---------- */
-.xp .face {
-  padding: clamp(20px, 3vw, 40px);
-}
-
-.xp ul {
-  list-style: none;
-}
-
-.xp li {
+.cl {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 170px;
-  gap: 24px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--hair);
-  align-items: baseline;
+  align-items: start;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.4vw, 36px);
+  row-gap: clamp(90px, 12vh, 140px);
 }
 
-.xp li:last-child {
-  border-bottom: 0;
+.cl .face img {
+  transition: transform 0.8s var(--ease);
 }
 
-.xp b {
+html.building .cl .face img {
+  transition:
+    opacity calc(0.5s * var(--spd, 1)) var(--ease),
+    transform 0.8s var(--ease);
+}
+
+.cl a.board:hover .face img {
+  transform: scale(1.02);
+}
+
+.c-a {
+  grid-column: 1 / -1;
+}
+
+.c-a .pair {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.4vw, 36px);
+  align-items: start;
+}
+
+.c-a .pair > :first-child {
+  grid-column: 1 / 8;
+}
+
+.c-a .pair > :last-child {
+  grid-column: 8 / 13;
+}
+
+.c-a figcaption {
+  max-width: calc(58.33% - 12px);
+}
+
+.c-b {
+  grid-column: 1 / 8;
+}
+
+.c-c {
+  grid-column: 8 / 13;
+}
+
+.c-d {
+  grid-column: 2 / 7;
+}
+
+.c-e {
+  grid-column: 7 / 13;
+}
+
+.cl figcaption {
+  margin-top: 46px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.cl .logo {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.cl .logo.tinted {
+  box-shadow: none;
+}
+
+.cl .logo img {
+  display: block;
+}
+
+html.prebuild .cl .logo,
+html.building .lofi .cl figcaption:not(:has(.sk.on)) .logo {
+  opacity: 0;
+}
+
+html.building .cl .logo {
+  transition: opacity calc(0.45s * var(--spd, 1)) var(--ease);
+}
+
+.cl figcaption b {
+  font-size: 19px;
   font-weight: 550;
+  letter-spacing: -0.015em;
 }
 
-.xp p {
+.cl figcaption .short {
   color: var(--mute);
+  font-size: 13.5px;
+  text-align: right;
 }
 
-.xp a {
+.cl figcaption p {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  color: var(--mute);
+  max-width: 34em;
+}
+
+.cl .links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 6px;
   font-size: 13.5px;
-  white-space: nowrap;
-  justify-self: end;
 }
 
 /* ---------- more work ---------- */
@@ -771,14 +826,8 @@ html.building .work img {
   gap: clamp(16px, 2vw, 28px);
 }
 
-.more .face {
-  aspect-ratio: 808 / 632;
-}
-
-.more img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.more {
+  align-items: start;
 }
 
 /* ---------- about ---------- */
@@ -1394,15 +1443,6 @@ html.js .dock {
   gap: clamp(44px, 6vh, 68px);
 }
 
-.case-screen .face {
-  padding: clamp(12px, 2vw, 28px);
-}
-
-.case-screen img {
-  width: 100%;
-  height: auto;
-}
-
 .case-screen figcaption {
   margin-top: 12px;
   font-size: 14px;
@@ -1444,19 +1484,16 @@ html.js .dock {
 }
 
 .case-next-thumb {
-  background: var(--plate);
+  align-self: start;
+  background: var(--board);
   border: 1px solid var(--hair);
-  aspect-ratio: 4 / 3;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  padding: 5%;
 }
 
 .case-next-thumb img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
 }
 
 /* ---------- 404 page ---------- */
@@ -1536,13 +1573,22 @@ html.js .dock {
     grid-template-columns: 1fr;
   }
 
-  .xp li {
-    grid-template-columns: 1fr;
-    gap: 6px;
+  .cl > figure {
+    grid-column: 1 / -1 !important;
+    align-self: auto;
   }
 
-  .xp a {
-    justify-self: start;
+  .c-a .pair {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 64px;
+  }
+
+  .c-a .pair > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  .c-a figcaption {
+    max-width: none;
   }
 
   .dock .seg,

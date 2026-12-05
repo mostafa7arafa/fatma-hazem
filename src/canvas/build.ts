@@ -619,10 +619,15 @@ export async function buildSection(sec: HTMLElement): Promise<void> {
         b.classList.add('texted');
       }
 
-      const capt =
-        b.closest('figure')?.querySelector<HTMLElement>('figcaption') ??
-        b.closest('.pstep')?.querySelector<HTMLElement>('.step') ??
-        null;
+      // A figure may hold several frames (Premium Card: app + website); its
+      // caption is typed once, after the last of them.
+      const fig = b.closest('figure');
+      const lastInFig = !fig || getBoards(fig).at(-1) === b;
+      const capt = lastInFig
+        ? (fig?.querySelector<HTMLElement>(':scope > figcaption') ??
+          b.closest('.pstep')?.querySelector<HTMLElement>('.step') ??
+          null)
+        : null;
       if (capt) {
         await writeText(capt, T, id);
         if (!alive(id)) return;
