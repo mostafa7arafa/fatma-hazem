@@ -123,3 +123,35 @@ test('each Currently row carries its client colour and glides to that client', a
   await expect.poll(top, { timeout: 5_000 }).toBeLessThan(200);
   expect(await top()).toBeGreaterThanOrEqual(52 + 20);
 });
+
+test('project washes follow the scroll on Clients, Work, Process and Systems, never during the build', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const washes = (): Promise<string[]> =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => (a as CSSAnimation).animationName === 'wash')
+        .map((a) => {
+          const t = (a.effect as KeyframeEffect).target as Element;
+          return (t.closest('section') as HTMLElement).id;
+        }),
+    );
+
+  await page.goto('./?speed=1&build=force');
+  await page.waitForTimeout(300);
+  expect(await washes()).toEqual([]);
+  await page.locator('#skip').click();
+
+  await expect.poll(async () => (await washes()).length).toBe(15);
+  const done = await washes();
+  expect(new Set(done)).toEqual(new Set(['clients', 'work', 'process', 'systems']));
+  // 5 clients + 5 case studies + 1 process flow + 4 system artefacts.
+  expect(done).toHaveLength(15);
+
+  // Scrolled to the middle of a client, its wash is at full strength.
+  await page.locator('#client-knfrm').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    window.scrollTo({ top: r.top + window.scrollY + r.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+  });
+  await expect.poll(() => pseudoOpacity(page, '#client-knfrm')).toBe('1');
+});

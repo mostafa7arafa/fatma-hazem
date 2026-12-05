@@ -294,11 +294,11 @@ html.building .has-p .board.drawing .tag > .layer:not(.raw) {
 
 /* The frame label's marker: a small dot in the project's colour. The label's
    padding is inherited by its typed overlay, so the build stays aligned. */
-:is(figure.has-p, .board.has-p, .has-p .case-title) .tag {
+:is(figure.has-p, .flow.has-p, .board.has-p, .has-p .case-title) .tag {
   padding-left: 11px;
 }
 
-:is(figure.has-p, .board.has-p, .has-p .case-title) .tag::before {
+:is(figure.has-p, .flow.has-p, .board.has-p, .has-p .case-title) .tag::before {
   content: '';
   position: absolute;
   left: 0;
@@ -593,12 +593,14 @@ html.building .media img {
 .hero::before {
   content: '';
   position: absolute;
-  inset: 0 calc(var(--edge) * -1) -80px;
+  inset: 0 calc(var(--edge) * -1) -96px;
   z-index: -1;
   pointer-events: none;
+  /* The lobes sit where the canvas shows: around the Intro's top-left corner
+     and down the right gutter beside Currently. */
   background:
-    radial-gradient(46% 58% at 24% 34%, color-mix(in srgb, var(--accent) var(--aura), transparent), transparent 72%),
-    radial-gradient(34% 50% at 84% 46%, color-mix(in srgb, #E25A3C var(--aura-warm), transparent), transparent 70%);
+    radial-gradient(52% 62% at 8% 16%, color-mix(in srgb, var(--accent) var(--aura), transparent) 18%, transparent),
+    radial-gradient(36% 58% at 100% 62%, color-mix(in srgb, #E25A3C var(--aura-warm), transparent) 12%, transparent);
   transition: opacity 0.6s var(--ease);
 }
 
@@ -766,27 +768,6 @@ html.building .work img {
   grid-column: 1 / 9;
 }
 
-/* While a Selected work item is hovered or being built, a faint wash of its
-   colour settles behind the whole item (opacity only). */
-.work figure.has-p {
-  position: relative;
-  isolation: isolate;
-}
-
-.work figure.has-p::before {
-  content: '';
-  position: absolute;
-  inset: -28px -24px -24px;
-  background: color-mix(in srgb, var(--p) 7%, transparent);
-  opacity: 0;
-  transition: opacity 0.35s var(--ease);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.work figure.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before {
-  opacity: 1;
-}
 
 .work figcaption {
   margin-top: 46px;
@@ -1034,6 +1015,69 @@ html.building .cl .logo {
   gap: 6px 20px;
   margin-top: 6px;
   font-size: 13.5px;
+}
+
+/* ---------- project washes ----------
+   Behind each client, case study, Systems artefact and the TAXICO process, a
+   faint radial field of the project's colour sits on the canvas. It breathes
+   in as the item scrolls through the viewport (scroll-driven, compositor
+   only) and shows while an item is hovered, focused or being drawn. The
+   gradient is static; only its opacity moves. Peak strength is --wash
+   (7% light, 11% dark), checked for AA in tests/unit/accent.test.ts. */
+:is(.cl, .work, .sys) figure.has-p,
+.flow.has-p {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.cl, .work, .sys) figure.has-p::before,
+.flow.has-p::before {
+  content: '';
+  position: absolute;
+  inset: -80px -56px -72px;
+  /* Full strength across the item itself, fading out over the canvas
+     around it, so the colour reads at the frame edges and caption. */
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--p) var(--wash), transparent) 55%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+
+:is(.cl, .work, .sys) figure.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before,
+.flow.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before {
+  opacity: 1;
+}
+
+@keyframes wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  32%,
+  68% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not(.building):not(.prebuild) :is(.cl, .work, .sys) figure.has-p::before,
+    html:not(.building):not(.prebuild) .flow.has-p::before {
+      /* Longhands: the minifier would fold a shorthand + timeline into one
+         `animation` that browsers reject. */
+      animation-name: wash;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+  }
 }
 
 /* ---------- more work ---------- */
