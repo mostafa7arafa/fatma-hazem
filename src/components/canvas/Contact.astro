@@ -2,12 +2,14 @@
 import { site } from '../../data/site';
 import { withBase } from '../../lib/url';
 import Board from './Board.astro';
+const [emailUser, emailDomain] = site.email.split('@');
 ---
 
 <section class="contact" id="contact" data-name="Contact">
   <Board tag="Contact" stop>
     <h2>Let's talk</h2>
-    <a class="big ul" href={`mailto:${site.email}`}>{site.email}</a>
+    {/* On phones the address breaks before the @, never mid-word. */}
+    <a class="big ul" href={`mailto:${site.email}`}>{emailUser}<wbr />@{emailDomain}</a>
     <div class="row">
       <div>
         <a class="ul" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>

@@ -94,6 +94,11 @@
 }
 
 /* ---------- artboards ---------- */
+:root {
+  /* Vertical room a frame label needs above its board. */
+  --tag-room: 36px;
+}
+
 .board {
   position: relative;
   display: block;
@@ -103,9 +108,14 @@
   position: absolute;
   left: 0;
   bottom: calc(100% + 7px);
+  max-width: 100%;
   font-size: 12px;
   color: var(--mute);
   white-space: nowrap;
+  /* A label never runs past its board into the neighbour's: it ends in an
+     ellipsis (the full text stays in the DOM for screen readers). */
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.15s, opacity 0.3s;
 }
 
@@ -917,7 +927,12 @@ html.building .lofi.contact .face {
 
 .contact .row div {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+
+.contact .row a {
+  white-space: nowrap;
 }
 
 .contact .ul {
@@ -1559,6 +1574,14 @@ html.js .dock {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Wrapped grids: each row gap must clear the frame label that sits above
+     the board below it (7px offset + ~15px label + ~12px breathing room). */
+  .hero,
+  .flow,
+  .more {
+    row-gap: var(--tag-room);
+  }
+
   .sys > *,
   .sys .col {
     grid-column: 1 / -1 !important;
@@ -1599,5 +1622,81 @@ html.js .dock {
 
   .dock .prog {
     display: none;
+  }
+
+  /* Phones and tablets: the page flows; no desktop-height boards or gaps. */
+  .sec {
+    padding-top: clamp(64px, 12vw, 104px);
+  }
+
+  .cap {
+    margin-bottom: 40px;
+  }
+
+  .hero {
+    min-height: 0;
+    padding-top: 48px;
+    padding-bottom: 0;
+  }
+
+  .intro .face {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+
+  .contact {
+    padding-top: clamp(72px, 14vw, 120px);
+  }
+
+  /* The dock fits with margins and keeps 40px touch targets. */
+  .dock {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .dock .build {
+    gap: 8px;
+  }
+
+  .dock .count {
+    min-width: 0;
+  }
+
+  .dock .btn,
+  .dock .icon {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Small phones: the client's one-liner drops under its name, so a wide
+   logo never pushes the name into it. */
+@media (max-width: 480px) {
+  .cl figcaption {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .cl figcaption .short {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .dock .dots,
+  .dock .count .w {
+    display: none;
+  }
+
+  .dock .build {
+    padding: 0 6px;
+  }
+
+  #skip,
+  #replay {
+    min-width: 58px;
   }
 }
