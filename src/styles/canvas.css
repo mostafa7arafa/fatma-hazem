@@ -124,7 +124,8 @@
   position: relative;
   overflow: hidden;
   height: 100%;
-  box-shadow: var(--shadow);
+  /* A hairline ring keeps white boards crisp on the brighter canvas. */
+  box-shadow: 0 0 0 1px var(--board-ring), var(--shadow);
   transition: background-color 0.35s;
 }
 
@@ -1460,7 +1461,7 @@ html:root.has-p {
 }
 
 .has-p .case-title .face {
-  box-shadow: inset 0 3px 0 var(--p), var(--shadow);
+  box-shadow: inset 0 3px 0 var(--p), 0 0 0 1px var(--board-ring), var(--shadow);
 }
 
 .case-page {

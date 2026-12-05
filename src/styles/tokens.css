@@ -4,15 +4,18 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --bar-h: 52px;
   --font-sans: 'Geist Variable', Geist, system-ui, sans-serif;
+  /* A damped spring (~4% overshoot, settles fast) for selection handles and pills. */
+  --spring: linear(0, 0.36 10%, 0.78 24%, 1.03 44%, 1.01 66%, 1);
 }
 
 :root,
 [data-theme='light'] {
-  --canvas: #ECEDF0;
+  --canvas: #F2F3F6;
   --dot: rgba(16, 18, 23, 0.09);
   --board: #FFFFFF;
+  --board-ring: rgba(17, 19, 24, 0.06);
   --ink: #111318;
-  --mute: #626975;
+  --mute: #5B626E;
   --faint: #868C97;
   --hair: #DCDFE4;
   --sk: #E4E6EA;
@@ -22,6 +25,12 @@
   --link: #3346F0;
   --bar: rgba(255, 255, 255, 0.86);
   --shadow: 0 1px 2px rgba(16, 18, 23, 0.06);
+  /* Colour washes on the canvas: peak strength of the hero aura (ultramarine
+     and a whisper of Research coral) and of a project's wash. Mirrored in
+     src/lib/accent.ts (HERO_AURA, HOME_WASH) so the AA check matches. */
+  --aura: 9%;
+  --aura-warm: 4.5%;
+  --wash: 7%;
   color-scheme: light;
 }
 
@@ -29,6 +38,7 @@
   --canvas: #131418;
   --dot: rgba(255, 255, 255, 0.06);
   --board: #1C1E23;
+  --board-ring: rgba(255, 255, 255, 0.06);
   --ink: #ECEDF1;
   --mute: #959BA6;
   --faint: #6E737D;
@@ -40,6 +50,9 @@
   --link: #8392FF;
   --bar: rgba(28, 30, 35, 0.86);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --aura: 14%;
+  --aura-warm: 7%;
+  --wash: 11%;
   color-scheme: dark;
 }
 
@@ -48,6 +61,7 @@
     --canvas: #131418;
     --dot: rgba(255, 255, 255, 0.06);
     --board: #1C1E23;
+    --board-ring: rgba(255, 255, 255, 0.06);
     --ink: #ECEDF1;
     --mute: #959BA6;
     --faint: #6E737D;
@@ -55,11 +69,13 @@
     --sk: #2A2D34;
     --plate: #F1F2F4;
     --media-plate: #E6E7EA;
-  --media-plate: #E6E7EA;
     --accent: #8392FF;
-  --link: #8392FF;
+    --link: #8392FF;
     --bar: rgba(28, 30, 35, 0.86);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --aura: 14%;
+    --aura-warm: 7%;
+    --wash: 11%;
     color-scheme: dark;
   }
 }
