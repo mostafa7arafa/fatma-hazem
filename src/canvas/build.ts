@@ -150,7 +150,8 @@ function markSkeletons(): void {
       return;
     }
     if (!el.textContent?.trim()) return;
-    if (el.matches('h1,h2,h3,p,dt,dd') || !el.querySelector(TXT_SELECTOR)) {
+    // A text link is one layer even when it holds an arrow span.
+    if (el.matches('h1,h2,h3,p,dt,dd,a.ul') || !el.querySelector(TXT_SELECTOR)) {
       el.classList.add('sk');
     }
   });

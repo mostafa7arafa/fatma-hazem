@@ -6,6 +6,7 @@ import { site } from '../../src/data/site';
 import {
   CASE_BASE,
   CASE_TINT,
+  SURFACES,
   TEXT_MIN,
   UI_MIN,
   accentFor,
@@ -71,4 +72,48 @@ describe('project accents', () => {
     expect(css).toContain(`--p-base: ${CASE_BASE.light}`);
     expect(css).toContain(`--p-base: ${CASE_BASE.dark}`);
   });
+});
+
+describe('text link colours', () => {
+  const tokens = fs.readFileSync(path.resolve('src/styles/tokens.css'), 'utf-8');
+  const canvasCss = fs.readFileSync(path.resolve('src/styles/canvas.css'), 'utf-8');
+  const links = Array.from(tokens.matchAll(/--link:\s*(#[0-9A-Fa-f]{6})/g)).map((m) => m[1]);
+  const brand = /--brand:\s*(#[0-9A-Fa-f]{6})/.exec(tokens)?.[1] ?? '';
+
+  it('tokens.css declares Fatma\'s link colour for light and both dark blocks', () => {
+    expect(links).toEqual(['#3346F0', '#8392FF', '#8392FF']);
+  });
+
+  for (const [theme, link] of [
+    ['light', '#3346F0'],
+    ['dark', '#8392FF'],
+  ] as const) {
+    it(`Fatma's link colour (${theme}) meets 4.5:1 on the hero, About and canvas`, () => {
+      const s = SURFACES[theme];
+      for (const bg of [s.board, s.canvas]) {
+        expect(contrast(link, bg), `${link} on ${bg}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      }
+    });
+  }
+
+  it('Contact board links (white on ultramarine) meet 4.5:1', () => {
+    expect(brand).toBe('#3346F0');
+    expect(contrast('#FFFFFF', brand)).toBeGreaterThanOrEqual(TEXT_MIN);
+  });
+
+  it('project and client links use the contrast-checked text colour', () => {
+    expect(canvasCss).toMatch(/\.has-p\s*\{\s*--link:\s*var\(--p-ink\);/);
+    expect(canvasCss).toMatch(/\.contact \.ul\s*\{\s*color:\s*inherit;/);
+  });
+
+  for (const p of all) {
+    for (const theme of ['light', 'dark'] as const) {
+      it(`${p.name} links (${theme}) meet 4.5:1 on board, canvas and case canvas`, () => {
+        const a = accentFor(p.accent, p.accentDark)[theme];
+        for (const bg of surfacesFor(theme, a.ui)) {
+          expect(contrast(a.ink, bg), `${p.name} link ${a.ink} on ${bg}`).toBeGreaterThanOrEqual(TEXT_MIN);
+        }
+      });
+    }
+  }
 });

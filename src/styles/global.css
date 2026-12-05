@@ -43,16 +43,66 @@ button {
   color: var(--mute);
 }
 
+/* Text links: accent text over a soft tint of the accent (::before, always
+   there, so links read as links on touch). Hover and keyboard focus sweep a
+   full-accent line in from the left (::after, scaleX) and it leaves to the
+   right. Both lines draw in currentColor, so they follow the link colour:
+   Fatma's --link, a project's --p-ink inside .has-p, white on the Contact
+   board. One line only (nowrap): a link that must wrap opts out. */
 .ul {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--hair);
-  transition: text-decoration-color 0.2s;
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--link);
 }
 
-.ul:hover {
-  text-decoration-color: currentColor;
+.ul::before,
+.ul::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.ul::before {
+  opacity: 0.38;
+  transition: opacity 0.2s var(--ease);
+}
+
+.ul::after {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.26s var(--ease);
+}
+
+.ul:hover::after,
+.ul:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* The arrow leans the way the link goes: ↗ up-right, → right, ← left. */
+.ul .arr {
+  display: inline-block;
+  transition: transform 0.26s var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ul:is(:hover, :focus-visible) .arr {
+    transform: translate(2px, -2px);
+  }
+
+  .ul:is(:hover, :focus-visible) .arr.e {
+    transform: translateX(3px);
+  }
+
+  .ul:is(:hover, :focus-visible) .arr.w {
+    transform: translateX(-3px);
+  }
 }
 
 .vh {

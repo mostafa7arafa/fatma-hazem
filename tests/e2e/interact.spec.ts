@@ -124,3 +124,38 @@ test('process arrows render 6 paths in #noodles on desktop', async ({ page }) =>
   await page.goto('./', { waitUntil: 'networkidle' });
   await expect(page.locator('#noodles path')).toHaveCount(6);
 });
+
+test('text links show a tinted underline at rest and sweep a full one in on hover', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+
+  const lines = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => {
+      const before = getComputedStyle(el, '::before');
+      const after = getComputedStyle(el, '::after');
+      return {
+        color: getComputedStyle(el).color,
+        rest: { content: before.content, opacity: Number(before.opacity), height: parseFloat(before.height), bg: before.backgroundColor },
+        sweep: after.transform,
+      };
+    });
+
+  for (const sel of ['.intro .foot a.ul', '#clients figcaption a.ul', '#contact .row a.ul']) {
+    await page.locator(sel).first().scrollIntoViewIfNeeded();
+    const rest = await lines(sel);
+    expect(rest.rest.content, `${sel} rest underline`).not.toBe('none');
+    expect(rest.rest.opacity, `${sel} rest underline opacity`).toBeGreaterThan(0.2);
+    expect(rest.rest.height, `${sel} rest underline height`).toBeGreaterThanOrEqual(1);
+    expect(rest.rest.bg, `${sel} rest underline colour`).toBe(rest.color);
+    expect(rest.sweep, `${sel} sweep at rest`).toBe('matrix(0, 0, 0, 1, 0, 0)');
+
+    await page.locator(sel).first().hover();
+    await expect
+      .poll(async () => (await lines(sel)).sweep, { message: `${sel} sweep on hover` })
+      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await page.mouse.move(0, 0);
+  }
+
+  // Hero links carry Fatma's ultramarine, not the body ink.
+  const hero = await lines('.intro .foot a.ul');
+  expect(hero.color).toMatch(/rgb\((51, 70, 240|131, 146, 255)\)/);
+});
