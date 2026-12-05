@@ -452,6 +452,67 @@ async function writeText(
   await Promise.all([headsP, restP]);
 }
 
+/** Runs fn after ms unless the build is reset first (prepare/finishBuild clear timers). */
+function later(ms: number, fn: () => void): void {
+  const tid = window.setTimeout(() => {
+    timers.delete(tid);
+    fn();
+  }, Math.max(0, ms));
+  timers.add(tid);
+}
+
+/**
+ * Wireframe to hi-fi: UI clicks the Intro's top edge, a fill-style chip
+ * names Fatma's ultramarine, and html.wire comes off so the hero aura, the
+ * Intro's top edge, the client dots and the CTA bloom in (opacity only).
+ */
+async function bloomColour(c: Cursor, intro: HTMLElement, id: number): Promise<void> {
+  const root = document.documentElement;
+  const face = intro.querySelector<HTMLElement>('.face');
+  const layer = document.getElementById('cursors');
+  if (!face || !layer) {
+    root.classList.remove('wire');
+    return;
+  }
+  const r = docRect(face);
+  const x = r.x + r.w - Math.min(72, r.w * 0.2);
+  const y = r.y + 14;
+  c.busy = true;
+  await moveTo(c, x, y, 520 * currentSpeed);
+  if (!alive(id)) return;
+
+  const arrow = c.el.querySelector('svg');
+  if (arrow && typeof arrow.animate === 'function') {
+    arrow.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.86)' }, { transform: 'scale(1)' }], {
+      duration: Math.max(1, 160 * currentSpeed),
+      easing: 'ease-out',
+    });
+  }
+
+  const chip = document.createElement('div');
+  chip.className = 'chip fill';
+  chip.style.background = c.color;
+  chip.style.color = cursorInk(c.name);
+  const sw = document.createElement('i');
+  sw.style.background = '#3346F0';
+  chip.append(sw, 'Fill · #3346F0 Ultramarine');
+  // To the left of the cursor, so it stays over the board.
+  chip.style.transform = `translate(${x - 10}px,${y + 8}px) translateX(-100%)`;
+  layer.appendChild(chip);
+
+  log(c, 'applied the colour styles');
+  root.classList.remove('wire');
+
+  later(1100 * currentSpeed, () => {
+    chip.style.opacity = '0';
+    later(380 * currentSpeed, () => chip.remove());
+  });
+  await wait(260 * currentSpeed);
+  if (!alive(id)) return;
+  c.busy = false;
+  park(c, 700);
+}
+
 async function buildHero(id: number): Promise<void> {
   const hero = document.querySelector<HTMLElement>('.hero');
   const intro = document.querySelector<HTMLElement>('.intro');
@@ -545,9 +606,9 @@ async function buildHero(id: number): Promise<void> {
   await settleTags(hero);
   if (!alive(id)) return;
 
-  document.documentElement.classList.remove('wire');
+  await bloomColour(ui, intro, id);
+  if (!alive(id)) return;
   fill(hero);
-  log(me, 'applied the colour styles');
   tick();
 
   await moveTo(me, hr.x + hr.w * 0.92, hr.y + hr.h * 0.4, 700 * currentSpeed);

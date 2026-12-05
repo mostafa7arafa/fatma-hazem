@@ -11,6 +11,9 @@ const DECODE_TIMEOUT_MS = 1500;
 
 let imageGen = 0;
 const activeGhosts = new Set<HTMLDivElement>();
+const activeChips = new Set<HTMLDivElement>();
+/** Project colour hosts already sampled in this run (one chip per project). */
+let sampled = new WeakSet<Element>();
 const activeAnims = new Set<Animation>();
 const timers = new Set<number>();
 
@@ -190,6 +193,7 @@ export async function placeImage(
     }
 
     opts.onLog?.(`placed ${name}`);
+    showSwatch(board, cx, cy, spd);
   }
 
   const ox = r.w > 0 ? (((cx - r.x) / r.w) * 100).toFixed(1) : '50.0';
@@ -214,8 +218,50 @@ export async function placeImage(
   await wait((cursor ? 380 : 120) * spd);
 }
 
+/**
+ * The eyedropper: as an image lands in a project's frame, a small chip next
+ * to the drop shows the colour sampled from it (the board's real --p).
+ */
+function showSwatch(board: HTMLElement, x: number, y: number, spd: number): void {
+  const host = board.closest<HTMLElement>('.has-p');
+  const layer = document.getElementById('cursors');
+  if (!host || !layer || sampled.has(host)) return;
+  const hex = getComputedStyle(host).getPropertyValue('--p').trim().toUpperCase();
+  if (!/^#[0-9A-F]{6}$/.test(hex)) return;
+  sampled.add(host);
+
+  const chip = document.createElement('div');
+  chip.className = 'chip swatch';
+  const sw = document.createElement('i');
+  sw.style.background = hex;
+  chip.append(sw, hex);
+  const at = `translate(${x + 18}px,${y - 34}px)`;
+  chip.style.transform = at;
+  layer.appendChild(chip);
+  activeChips.add(chip);
+  if (typeof chip.animate === 'function') {
+    chip.animate([{ transform: `${at} scale(0.92)` }, { transform: at }], {
+      duration: Math.max(1, 240 * spd),
+      easing: 'linear(0, 0.36 10%, 0.78 24%, 1.03 44%, 1.01 66%, 1)',
+    });
+  }
+
+  const fadeId = window.setTimeout(() => {
+    timers.delete(fadeId);
+    chip.style.opacity = '0';
+    const removeId = window.setTimeout(() => {
+      timers.delete(removeId);
+      activeChips.delete(chip);
+      chip.remove();
+    }, Math.max(0, 320 * spd));
+    timers.add(removeId);
+  }, Math.max(0, 950 * spd));
+  timers.add(fadeId);
+}
+
 export function cancelImages(): void {
   imageGen++;
+  sampled = new WeakSet();
 
   timers.forEach((id) => window.clearTimeout(id));
   timers.clear();
@@ -225,6 +271,9 @@ export function cancelImages(): void {
 
   activeGhosts.forEach((g) => g.remove());
   activeGhosts.clear();
+
+  activeChips.forEach((c) => c.remove());
+  activeChips.clear();
 
   document.querySelectorAll('.ghost').forEach((g) => g.remove());
 }

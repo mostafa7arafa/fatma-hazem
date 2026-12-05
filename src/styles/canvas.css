@@ -475,6 +475,35 @@ html.building .media img {
   animation: pop 0.25s;
 }
 
+/* Colour chips: a fill style (the hero bloom) or a sampled swatch (the
+   eyedropper on an image drop). A small square shows the colour itself. */
+.chip.fill,
+.chip.swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.fill i,
+.chip.swatch i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.chip.swatch {
+  padding-left: 6px;
+  background: var(--board);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--hair), 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.chip.swatch i {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -551,6 +580,42 @@ html.building .media img {
   padding-top: clamp(64px, 9vh, 104px);
   min-height: calc(100svh - var(--bar-h));
   padding-bottom: 56px;
+}
+
+/* Hero aura: Fatma's ultramarine behind the Intro and a whisper of Research
+   coral behind Currently. Static radial gradients on the canvas; only their
+   opacity changes, when the build applies the colour styles. */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--edge) * -1) -80px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 24% 34%, color-mix(in srgb, var(--accent) var(--aura), transparent), transparent 72%),
+    radial-gradient(34% 50% at 84% 46%, color-mix(in srgb, #E25A3C var(--aura-warm), transparent), transparent 70%);
+  transition: opacity 0.6s var(--ease);
+}
+
+/* The Intro carries Fatma's colour on its top edge (a layer, so it fades). */
+.intro .face::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+
+html.wire .hero::before,
+html.wire .intro .face::before {
+  opacity: 0;
 }
 
 .intro .face {
