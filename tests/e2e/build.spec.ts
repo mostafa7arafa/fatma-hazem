@@ -165,3 +165,71 @@ test('real text stays accessible while building', async ({ page }) => {
   await expect(emailLink).toHaveCount(1);
   await expect(emailLink).toHaveAccessibleName('Email');
 });
+
+test('text boxes keep a complete outline around the typed text', async ({ page }) => {
+  await page.goto('./?speed=1&build=force');
+  await page.waitForSelector('.tbox', { timeout: 15_000 });
+
+  let checked = 0;
+  let contained = 0;
+  for (let frame = 0; frame < 16; frame++) {
+    const sample = await page.evaluate(() => {
+      const rectOf = (r: DOMRect) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      const boxes = Array.from(document.querySelectorAll<HTMLElement>('.tbox'))
+        .filter((b) => b.style.opacity !== '0')
+        .map((b) => {
+          const handles = Array.from(b.querySelectorAll('i')).map((i) => {
+            const q = i.getBoundingClientRect();
+            return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+          });
+          return { ...rectOf(b.getBoundingClientRect()), handles };
+        });
+      const texts = Array.from(document.querySelectorAll<HTMLElement>('.layer'))
+        .map((layer) => {
+          const range = document.createRange();
+          range.selectNodeContents(layer);
+          return rectOf(range.getBoundingClientRect());
+        })
+        .filter((r) => r.right - r.left > 0 && r.bottom - r.top > 0);
+      return { boxes, texts };
+    });
+
+    for (const box of sample.boxes) {
+      expect(box.right - box.left).toBeGreaterThan(0);
+      expect(box.bottom - box.top).toBeGreaterThan(0);
+      expect(box.handles).toHaveLength(4);
+      const corners = [
+        { x: box.left, y: box.top },
+        { x: box.right, y: box.top },
+        { x: box.left, y: box.bottom },
+        { x: box.right, y: box.bottom },
+      ];
+      corners.forEach((corner, idx) => {
+        expect(Math.abs(box.handles[idx].x - corner.x)).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(box.handles[idx].y - corner.y)).toBeLessThanOrEqual(1.5);
+      });
+      checked++;
+    }
+
+    // Every overlay's text must sit inside the outline of the box that tracks it
+    // (the box overlapping it most), with at most 1px of slack.
+    for (const text of sample.texts) {
+      const overlap = (b: (typeof sample.boxes)[number]): number =>
+        Math.max(0, Math.min(b.right, text.right) - Math.max(b.left, text.left)) *
+        Math.max(0, Math.min(b.bottom, text.bottom) - Math.max(b.top, text.top));
+      const owner = sample.boxes.reduce<(typeof sample.boxes)[number] | null>(
+        (best, b) => (overlap(b) > (best ? overlap(best) : 0) ? b : best),
+        null,
+      );
+      if (!owner) continue;
+      expect(text.left).toBeGreaterThanOrEqual(owner.left - 1);
+      expect(text.top).toBeGreaterThanOrEqual(owner.top - 1);
+      expect(text.right).toBeLessThanOrEqual(owner.right + 1);
+      expect(text.bottom).toBeLessThanOrEqual(owner.bottom + 1);
+      contained++;
+    }
+    await page.waitForTimeout(90);
+  }
+  expect(checked).toBeGreaterThan(0);
+  expect(contained).toBeGreaterThan(0);
+});

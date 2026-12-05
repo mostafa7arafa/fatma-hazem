@@ -10,8 +10,6 @@ interface ActiveLayer {
 interface TrackedBox {
   box: HTMLDivElement;
   target: HTMLElement;
-  edges: [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
-  handles: [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   pill: HTMLSpanElement;
   caret: HTMLElement;
 }
@@ -116,49 +114,77 @@ function measureTarget(target: HTMLElement): {
   return { r, caretX, caretY, caretH };
 }
 
+/** Snap a CSS pixel value to the device pixel grid so the 1px outline stays crisp. */
+function snap(v: number): number {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.round(v * dpr) / dpr;
+}
+
+/**
+ * One source of truth per frame: the box itself is moved and sized from the
+ * measured text rect, its border is the outline, and the handles/pill are
+ * placed from the same w/h (CSS --w/--h) in the same frame, so they can never
+ * drift apart. The box lives in the out-of-flow #cursors overlay and only its
+ * size changes by layout; every moving piece moves by transform (no CLS).
+ */
+type BoxMeasure = ReturnType<typeof measureTarget>;
+
 function positionBox(entry: TrackedBox): void {
-  const { box, target, edges, handles, pill, caret } = entry;
-  const { r, caretX, caretY, caretH } = measureTarget(target);
+  writeBox(entry, measureTarget(entry.target));
+}
 
-  const bx = r.left + window.scrollX - 3;
-  const by = r.top + window.scrollY - 2;
-  const w = r.width + 6;
-  const h = r.height + 4;
+/** Write-only: applies a measurement to the box without reading layout. */
+function writeBox(entry: TrackedBox, m: BoxMeasure): void {
+  const { box, target, pill, caret } = entry;
+  const { r, caretX, caretY, caretH } = m;
 
-  box.style.transform = `translate(${bx}px,${by}px)`;
+  const left = snap(r.left + window.scrollX - 3);
+  const top = snap(r.top + window.scrollY - 2);
+  const w = Math.max(snap(r.right + window.scrollX + 3) - left, 2);
+  const h = Math.max(snap(r.bottom + window.scrollY + 2) - top, 2);
 
-  edges[0].style.transform = `scaleX(${w})`;
-  edges[1].style.transform = `translateY(${h}px) scaleX(${w})`;
-  edges[2].style.transform = `scaleY(${h})`;
-  edges[3].style.transform = `translateX(${w}px) scaleY(${h})`;
-
-  handles[0].style.transform = 'translate(0px,0px)';
-  handles[1].style.transform = `translate(${w}px,0px)`;
-  handles[2].style.transform = `translate(0px,${h}px)`;
-  handles[3].style.transform = `translate(${w}px,${h}px)`;
+  box.style.transform = `translate(${left}px,${top}px)`;
+  box.style.width = `${w}px`;
+  box.style.height = `${h}px`;
+  box.style.setProperty('--w', `${w}px`);
+  box.style.setProperty('--h', `${h}px`);
 
   if (box.classList.contains('dims')) {
     pill.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
-    pill.style.transform = `translate(${w / 2}px,${h + 5}px) translateX(-50%)`;
   }
 
   if (target.classList.contains('typing')) {
-    const cx = caretX + window.scrollX - bx;
-    const cy = caretY + window.scrollY - by;
+    // Children are laid out from the padding box, 1px inside the border.
+    const cx = snap(caretX + window.scrollX) - left - 1;
+    const cy = snap(caretY + window.scrollY) - top - 1;
     caret.style.opacity = '1';
-    caret.style.transform = `translate(${cx}px,${cy}px) scaleY(${Math.max(0.5, caretH / 16)})`;
+    caret.style.height = `${snap(Math.max(8, caretH))}px`;
+    caret.style.transform = `translate(${cx}px,${cy}px)`;
   } else {
     caret.style.opacity = '0';
   }
 }
 
+/**
+ * Re-measure one element's box right now. Called in the same task as a text
+ * change so the outline is correct before the next paint (the per-frame loop
+ * may already have run this frame, which would leave it one character behind).
+ */
+function syncBox(el: HTMLElement): void {
+  const entry = boxes.get(el);
+  if (entry && entry.target.isConnected) positionBox(entry);
+}
+
 function loopBoxes(): void {
   if (boxRaf) return;
   const step = (): void => {
+    // Read every box first, then write every box: one forced layout per frame
+    // instead of a read/write pair per box.
+    const measured: [TrackedBox, BoxMeasure][] = [];
     boxes.forEach((entry) => {
-      if (!entry.target.isConnected) return;
-      positionBox(entry);
+      if (entry.target.isConnected) measured.push([entry, measureTarget(entry.target)]);
     });
+    for (const [entry, m] of measured) writeBox(entry, m);
     boxRaf = boxes.size ? requestAnimationFrame(step) : 0;
   };
   boxRaf = requestAnimationFrame(step);
@@ -173,25 +199,12 @@ function boxOn(el: HTMLElement, target: HTMLElement, dims: boolean): void {
   const box = document.createElement('div');
   box.className = dims ? 'tbox dims' : 'tbox';
   box.innerHTML =
-    '<u class="e"></u><u class="e"></u><u class="e"></u><u class="e"></u>' +
     '<i></i><i></i><i></i><i></i><span></span><b class="caret"></b>';
 
-  const edges = Array.from(box.querySelectorAll<HTMLElement>('u.e')) as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
-  const handles = Array.from(box.querySelectorAll<HTMLElement>('i')) as [
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ];
   const pill = box.querySelector<HTMLSpanElement>('span')!;
   const caret = box.querySelector<HTMLElement>('b.caret')!;
 
-  const entry: TrackedBox = { box, target, edges, handles, pill, caret };
+  const entry: TrackedBox = { box, target, pill, caret };
   positionBox(entry);
   cursorsLayer.appendChild(box);
   boxes.set(el, entry);
@@ -306,18 +319,24 @@ export async function typeLayer(
       const p = Math.min(1, (performance.now() - start) / duration);
       const k = Math.round(p * totalLen);
       let left = k;
+      let changed = false;
       for (let i = 0; i < nodes.length; i++) {
         const chunk = full[i];
         const next = chunk.slice(0, Math.max(0, left));
-        if (nodes[i].data !== next) nodes[i].data = next;
+        if (nodes[i].data !== next) {
+          nodes[i].data = next;
+          changed = true;
+        }
         left -= chunk.length;
       }
       if (k < totalLen && p < 1) {
+        if (changed) syncBox(el);
         requestAnimationFrame(frame);
       } else {
         for (let i = 0; i < nodes.length; i++) {
           if (nodes[i].data !== full[i]) nodes[i].data = full[i];
         }
+        syncBox(el);
         resolve();
       }
     }
@@ -326,6 +345,7 @@ export async function typeLayer(
 
   if (gen === layerGen && activeLayers.has(el)) {
     layer.classList.remove('typing');
+    syncBox(el);
   }
 }
 
@@ -342,8 +362,12 @@ export async function styleLayers(
 
   if (!entries.length) return;
 
-  // Step 1: font swap (Times -> Geist)
-  entries.forEach(({ rec }) => rec.layer.classList.add('raw2'));
+  // Step 1: font swap (Times -> Geist). font-family cannot transition, so the text
+  // width jumps now: re-measure in this task or the box paints one frame late.
+  entries.forEach(({ el, rec }) => {
+    rec.layer.classList.add('raw2');
+    syncBox(el);
+  });
   await wait(220 * spd);
   if (gen !== layerGen) return;
 
@@ -355,7 +379,7 @@ export async function styleLayers(
     showChip(lead, cursor, label);
   }
 
-  // Step 3: animate size, weight, tracking, colour to final style
+  // Step 3: animate size, weight, tracking, colour to final style (the rAF box loop tracks the transition)
   entries.forEach(({ rec }) => rec.layer.classList.remove('raw', 'raw2'));
   await wait(480 * spd);
   if (gen !== layerGen) return;

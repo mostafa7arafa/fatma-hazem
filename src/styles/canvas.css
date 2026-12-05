@@ -867,36 +867,45 @@ html.building .lofi.contact .face {
   top: 0;
   width: 0;
   height: 0;
+  border: 1px solid var(--accent);
   pointer-events: none;
   transition: opacity 0.3s;
   z-index: 29;
 }
 
-.tbox u.e {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  background: var(--accent);
-  transform-origin: 0 0;
-  text-decoration: none;
-}
-
+/*
+ * Handles: 6px squares centred on the outline's corners. They are laid out from
+ * the padding box (1px inside the border) and moved with transforms driven by
+ * the box's own --w/--h, so they track the outline exactly and never count as
+ * layout shift.
+ */
 .tbox i {
   position: absolute;
-  left: -3px;
-  top: -3px;
+  left: -3.5px;
+  top: -3.5px;
   width: 6px;
   height: 6px;
   background: var(--board);
   border: 1px solid var(--accent);
 }
 
+.tbox i:nth-child(2) {
+  transform: translateX(calc(var(--w, 2px) - 1px));
+}
+
+.tbox i:nth-child(3) {
+  transform: translateY(calc(var(--h, 2px) - 1px));
+}
+
+.tbox i:nth-child(4) {
+  transform: translate(calc(var(--w, 2px) - 1px), calc(var(--h, 2px) - 1px));
+}
+
 .tbox span {
   position: absolute;
   left: 0;
   top: 0;
+  transform: translate(calc(var(--w, 2px) / 2 - 1px), calc(var(--h, 2px) + 4px)) translateX(-50%);
   background: var(--accent);
   color: #fff;
   font: 500 10.5px / 1.6 var(--font-sans);
@@ -913,7 +922,6 @@ html.building .lofi.contact .face {
   width: 2px;
   height: 16px;
   background: var(--accent);
-  transform-origin: 0 0;
   animation: blink 0.9s steps(1) infinite;
 }
 
