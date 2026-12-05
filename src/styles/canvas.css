@@ -250,6 +250,19 @@ html.building .sk.layered :not(.layer):not(.layer *) {
   position: relative;
 }
 
+/* Frame labels are typed as their frame is drawn (the tag is already positioned). */
+html.building .tag.layered {
+  color: transparent !important;
+}
+
+html.building .tag > .layer:not(.raw) {
+  color: var(--mute) !important;
+}
+
+html.building .board.drawing .tag > .layer:not(.raw) {
+  color: var(--accent) !important;
+}
+
 .layer {
   position: absolute;
   inset: 0;
@@ -277,6 +290,12 @@ html.building .sk.layered :not(.layer):not(.layer *) {
 
 .layer.nowrap {
   white-space: nowrap;
+}
+
+.layer.nowrap.end {
+  left: auto;
+  width: max-content;
+  min-width: 100%;
 }
 
 html.building .lofi :is(ul, li) {

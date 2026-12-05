@@ -212,11 +212,18 @@ function renderLog(): void {
   ol.replaceChildren(...rows);
 }
 
+/** Elapsed build time as mm:ss.s (e.g. 03:31.8). */
+export function logTime(ms: number): string {
+  const tenths = Math.max(0, Math.round(ms / 100));
+  const min = Math.floor(tenths / 600);
+  const sec = (tenths % 600) / 10;
+  return `${String(min).padStart(2, '0')}:${sec.toFixed(1).padStart(4, '0')}`;
+}
+
 function log(c: Cursor | null, msg: string): void {
   if (!c) return;
-  const s = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0');
   logEntries.push({
-    time: `00:${s}`,
+    time: logTime(performance.now() - t0),
     color: c.color,
     ink: cursorInk(c.name),
     name: c.name,
@@ -283,6 +290,32 @@ function startIdle(): void {
   hop();
 }
 
+const tagTyping = new Map<HTMLElement, Promise<void>>();
+
+/**
+ * The frame label above a board is typed as the frame is drawn (fast path, no
+ * dims pill), so it never pops in. It runs alongside the drawing; sections
+ * wait for their labels with settleTags() before they count as filled.
+ */
+function typeTag(board: HTMLElement): void {
+  const tag = board.querySelector<HTMLElement>(':scope > .tag');
+  const len = tag?.textContent?.trim().length ?? 0;
+  if (!tag || !len) return;
+  const id = run;
+  // Only the run that typed the label may style it: after Replay, an old run's
+  // promise must not style or remove the new run's overlay.
+  const p = typeLayer(tag, clamp(len * 7, 180, 460) * currentSpeed, { dims: false })
+    .then(() => (alive(id) ? styleLayers([tag]) : undefined))
+    .finally(() => {
+      if (tagTyping.get(board) === p) tagTyping.delete(board);
+    });
+  tagTyping.set(board, p);
+}
+
+function settleTags(scope: ParentNode): Promise<unknown> {
+  return Promise.all(getBoards(scope).map((b) => tagTyping.get(b)));
+}
+
 async function drawBoard(
   board: HTMLElement,
   cursor: Cursor | null,
@@ -307,6 +340,7 @@ async function drawBoard(
 
   board.classList.remove('unbuilt');
   board.classList.add('drawing');
+  typeTag(board);
 
   const pill = document.createElement('span');
   pill.className = 'dim live';
@@ -507,6 +541,9 @@ async function buildHero(id: number): Promise<void> {
   await wait(200 * currentSpeed);
   if (!alive(id)) return;
 
+  await settleTags(hero);
+  if (!alive(id)) return;
+
   document.documentElement.classList.remove('wire');
   fill(hero);
   log(me, 'applied the colour styles');
@@ -612,6 +649,9 @@ export async function buildSection(sec: HTMLElement): Promise<void> {
       }
     }
 
+    await settleTags(sec);
+    if (!alive(id)) return;
+
     fill(sec);
     tick();
     emit('section-done');
@@ -675,6 +715,7 @@ function observeRemainingSections(id: number): void {
 
 function prepare(speed: number): void {
   stopIdle();
+  tagTyping.clear();
   disconnectObserver();
   finishLayers();
   cancelImages();
@@ -749,6 +790,7 @@ export function startBuild(opts: { speed: number }): void {
 
 export function finishBuild(): void {
   run++;
+  tagTyping.clear();
   disconnectObserver();
   finishLayers();
   cancelImages();
