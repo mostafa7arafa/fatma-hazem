@@ -4,10 +4,10 @@ description: A Figma-like design canvas where the page builds itself in reading 
 colors:
   brand-ultramarine: "#3346F0"
   accent-dark: "#8392FF"
-  canvas-light: "#ECEDF0"
+  canvas-light: "#F2F3F6"
   board-light: "#FFFFFF"
   ink-light: "#111318"
-  mute-light: "#626975"
+  mute-light: "#5B626E"
   faint-light: "#868C97"
   hair-light: "#DCDFE4"
   sk-light: "#E4E6EA"
@@ -104,7 +104,7 @@ Direction contract: `.impeccable/surfaces/src-pages-index-astro.md` (canvas rede
 The portfolio is a calm, Figma-like design canvas. Every section sits inside crisp artboards over a dot-grid workspace, labelled with small frame tags above their top-left corner. On a visitor's first visit to the home page, five named cursors replay Fatma's own design process in reading order — drawing empty frames, dragging real project files into place, typing raw text, and styling it into Geist — while an auto tour glides down the page. Without JavaScript or under `prefers-reduced-motion: reduce`, the complete finished page renders immediately with zero layout shift.
 
 **Key Characteristics:**
-- Light-first canvas (`#ECEDF0` dot grid, `#FFFFFF` artboards) with a full dark theme (`#131418` canvas, `#1C1E23` text boards) that preserves light image plates (`#F1F2F4`) so white-background project mockups stay legible.
+- Light-first canvas (`#F2F3F6` dot grid, `#FFFFFF` artboards) with a full dark theme (`#131418` canvas, `#1C1E23` text boards) that preserves light image plates (`#F1F2F4`) so white-background project mockups stay legible.
 - Fatma's own colour is ultramarine `#3346F0` (`#8392FF` in dark theme): primary CTA, the Contact board, her cursor, prototype arrows, and any selection that belongs to the canvas rather than to a project. Each project and 34ML client carries one more colour of its own, sampled from its own imagery (see Project Colour).
 - Single typeface: self-hosted `Geist Variable` (`@fontsource-variable/geist`), with intentional `Times New Roman 16px` used only for the raw unstyled layer during live typing.
 - Zero layout shift during the build: real text remains in the DOM and accessibility tree at its final geometry while an `aria-hidden` overlay animates on top.
@@ -120,13 +120,16 @@ Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localSt
 - `--ease`: `cubic-bezier(0.22, 0.61, 0.36, 1)` — standard UI/layer easing.
 - `--bar-h`: `52px` — sticky file bar height.
 - `--font-sans`: `'Geist Variable', Geist, system-ui, sans-serif`.
+- `--spring`: `linear(0, 0.36 10%, 0.78 24%, 1.03 44%, 1.01 66%, 1)` — damped spring (~4% overshoot) for selection handles, action pills and chips.
 
 ### Light Theme (`:root`, `[data-theme='light']`)
-- `--canvas`: `#ECEDF0` — dot-grid workspace background.
+- `--canvas`: `#F2F3F6` — dot-grid workspace background (lifted from `#ECEDF0` so colour washes keep AA headroom).
 - `--dot`: `rgba(16, 18, 23, 0.09)` — 22px dot grid pattern.
 - `--board`: `#FFFFFF` — artboard face surface.
 - `--ink`: `#111318` — primary text.
-- `--mute`: `#626975` — secondary text, captions, frame tags, nav links.
+- `--mute`: `#5B626E` — secondary text, captions, frame tags, nav links (≥ 4.5:1 on every wash peak).
+- `--board-ring`: `rgba(17, 19, 24, 0.06)` (dark `rgba(255, 255, 255, 0.06)`) — 1px ring that keeps artboards crisp on the canvas.
+- `--aura` / `--aura-warm` / `--wash`: `9%` / `4.5%` / `7%` (dark `14%` / `7%` / `11%`) — peak strength of the hero aura lobes and project washes; mirrored in `src/lib/accent.ts` (`HERO_AURA`, `HOME_WASH`) and unit-tested.
 - `--faint`: `#868C97` — headline soft phrase (`.intro h1 .soft`), ruler labels, log timestamps (tuned for WCAG AA contrast at display size).
 - `--hair`: `#DCDFE4` — 1px rules, borders, underlines.
 - `--sk`: `#E4E6EA` — segmented control track, hover button fill, wireframe CTA fill.
@@ -154,7 +157,7 @@ Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localSt
 ### Project Colour (`src/lib/accent.ts`)
 Every project carries one accent taken from its **own** imagery: `accent` (light theme) and an optional `accentDark` in project frontmatter (`src/content.config.ts`) and on each `site.experience` item (`src/data/site.ts`). Values were sampled with `sharp` from the covers and screens (saturated-pixel histograms) and, for 34ML clients, from the client's own logo or cover. Light values are deepened only as far as the 3:1 UI floor needs; the hue stays the image's.
 
-`accentStyle()` turns the pair into inline custom properties and **enforces contrast at build time**: `--p` (UI: outlines, handles, pill fill, marker dot; ≥ 3:1 on canvas, board and tinted case canvas), `--p-ink` (text: type labels, links, step numbers; ≥ 4.5:1 on all of those), `--p-on` (pill label, ≥ 4.5:1 on `--p`). `.has-p` picks the light or dark trio by theme. `tests/unit/accent.test.ts` re-checks every project and client in both themes, plus `--ink` and `--mute` on each tinted case canvas.
+`accentStyle()` turns the pair into inline custom properties and **enforces contrast at build time**: `--p` (UI: outlines, handles, pill fill, marker dot; ≥ 3:1 on canvas, board, tinted case canvas and the project's home wash peak), `--p-ink` (text: type labels, links, step numbers; ≥ 4.5:1 on all of those), `--p-on` (pill label, ≥ 4.5:1 on `--p`). `.has-p` picks the light or dark trio by theme. `tests/unit/accent.test.ts` re-checks every project and client in both themes, plus `--ink` and `--mute` on each tinted case canvas.
 
 | Project | accent (light) | accentDark | Sampled from |
 |---|---|---|---|
@@ -170,18 +173,20 @@ Every project carries one accent taken from its **own** imagery: `accent` (light
 | Logo & Flat Character | `#94712A` | `#C9A24F` | gold monogram on black |
 | Social Media Posts | `#1F7FAE` | `#5EB7E2` | sky-blue post backgrounds |
 | Premium Card | `#957D2E` | `#D2BD72` | gold card on the website and app covers |
-| Knfrm | `#55BF14` (UI `#459B10` in light) | — | logo green (`knfrm.svg`) |
-| Lugmety | `#D0AD6B` (UI `#A08552` in light) | — | gold wordmark on dark |
-| Argaam | `#F38020` (UI `#D16E1C` in light) | — | logo orange chip |
+| Knfrm | `#55BF14` (UI `#449910` in light) | — | logo green (`knfrm.svg`) |
+| Lugmety | `#D0AD6B` (UI `#9E8451` in light) | — | gold wordmark on dark |
+| Argaam | `#F38020` (UI `#CF6D1B` in light) | — | logo orange chip |
 | 34ML Careers | `#3B3C47` | `#C0C0BF` | the cover's charcoal-and-grey (34ML's own monochrome) |
 
 **Where project colour appears**
-- Home: a board's hover/focus selection outline, corner handles and "Open case study"/"Open site" pill; the 6px marker dot before every frame label; the item's type label (`.work figcaption span`, `.cl .short`). Selected work items also get a 7% wash of their colour behind the whole item while hovered, focused or being drawn (opacity cross-fade only).
+- Home: a board's hover/focus selection outline, corner handles and "Open case study"/"Open site" pill; the 6px marker dot before every frame label; the item's type label (`.work figcaption span`, `.cl .short`).
+- Home washes: Client work, Selected work, Systems (each artefact in its source project's colour) and the Process flow (TAXICO; its prototype arrows stay ultramarine) carry a static radial field of `--p` at `--wash` (7% light, 11% dark) on `::before`. It breathes in as the item scrolls through the viewport (`animation-timeline: view()`, opacity only, after the build, off under reduced motion) and shows on hover, focus or while drawing.
+- Hero: Currently lists each 34ML client with a 6px dot in its colour; the row links to `#client-<slug>` and glides there.
 - Case pages (`html.has-p`): the canvas is `color-mix(in srgb, --p 8%, #F9F9FB)` in light and `color-mix(--p 10%, #131418)` in dark; the title artboard has a 3px inset top band in `--p`; the frame-label dot; links, focus rings and process step numbers use the project colour. The "Next project" board previews the next project's colour.
 
 **Rules**
 - One project, one colour. Never mix two project colours on one board; never use a project colour for body text (only labels, links, numbers).
-- Fatma's ultramarine is never replaced: file bar "Get in touch", skip link, Contact board, cursors, Process arrows, Design-mode inspector.
+- Fatma's ultramarine is never replaced: file bar "Get in touch", skip link, Contact board, cursors, Process arrows, Design-mode inspector, the Intro's 3px top edge and the hero aura (static radial lobes at `--aura`, plus Research coral at `--aura-warm` beside Currently: the one place a cursor colour leaves the chrome).
 - Colour changes are instant or cross-fade through opacity layers; nothing animates `color` or `background-color` for this system.
 - A new project needs an `accent` sampled from its own imagery; the unit test fails if one is missing or misses AA.
 - No extra brand colour for Fatma (e.g. a paper tint on About): with eleven project colours on the page, ultramarine on neutral grey is what keeps her own boards recognisably hers.
@@ -262,6 +267,16 @@ Every section builds in reading order using a four-beat grammar:
 
 After the Process boards complete, `Motion` draws the six SVG `#noodles` paths (`stroke-dashoffset` animation). State is exposed on `window.__canvas = { state, touring, built, total }`.
 
+**Colour beats.** While wireframed (`html.wire`) the hero aura, the Intro's top edge, the Currently client dots and the CTA are held back. At "applied the colour styles" `UI` clicks the Intro's top edge (160ms press on its arrow), a `.chip.fill` reads `Fill · #3346F0 Ultramarine`, and `wire` comes off so they fade in (opacity, 600ms). When `UI` drops the first image into a project's frame, an eyedropper `.chip.swatch` beside the drop shows that frame's real `--p` hex (240ms spring in, ~1s hold). All chips live in the `aria-hidden` `#cursors` layer and are removed by Skip, Replay and the end of the build.
+
+## Motion After the Build
+- **Selection**: corner handles spring out (`scale(.55 → 1)`, `--spring`, 240ms, 15ms stagger); the action pill rises on the same spring (`translateY(6px) scale(.94) → none`); a pressed frame gives `scale(.993)`.
+- **Hover parallax** (`src/canvas/parallax.ts`): fine pointers only, Client work and Selected work frames. The image scales to `1.035` and drifts up to 6px against the pointer (never past the room the scale makes), one rAF per move; paused while building or in Design mode; never under reduced motion.
+- **Idle cursor**: Fatma's cursor idles at 78% opacity, holds still while the visitor's own pointer moved in the last 5s, and sleeps while the tab is hidden, in Design mode and during a tour.
+- **Page transitions**: cross-document view transitions (`@view-transition { navigation: auto }`, CSS only). The file bar holds (`bar`), the root cross-fades (260ms), and each Selected work frame morphs into its case study's title board (`proj-<slug>`, 420ms) and back. Names are unique per page, set only on the five Selected work frames and the case title, and dropped while the home page builds and under reduced motion.
+- **Cut on purpose**: scroll-reveal "settle" on boards, magnetic buttons, idle hex tooltips, animated gradients and blur glows.
+- **Rollback point**: `main` at `0a9b4d4` (before this colour and motion pass).
+
 ## The Tour & Smooth Navigation
 
 - **Auto Tour (`src/canvas/tour.ts`)**: begins `450ms` after the hero finishes on a first visit (never under reduced motion). Drives `buildSection()` top to bottom, scrolling strictly downward while building (`easeInOutCubic`), keeping active elements in view via `follow()`, and gliding back to `y = 0` on completion.
@@ -285,7 +300,7 @@ Desktop-only (`>= 901px`) inspection mode toggled from the dock (`Design` button
 - **Do** keep total gzipped client JS at or below 30 KB with no WebGL or animation libraries.
 
 ### Don't
-- **Don't** use cursor colours outside cursors, chips, dock dots, and build-log badges.
+- **Don't** use cursor colours outside cursors, chips, dock dots, and build-log badges (the hero aura's faint coral lobe is the one exception).
 - **Don't** remove or blank real DOM text nodes during typing.
 - **Don't** show Design mode, rulers, or the build log at `<= 900px`.
 - **Don't** show 34ML designs, Fatma's phone number, or invented claims; real covers and facts only.
