@@ -232,6 +232,40 @@ main {
   }
 }
 
+/* ---------- page transitions ----------
+   Cross-document view transitions (no JS): the file bar holds still, the
+   page cross-fades, and a Selected work frame morphs into its case study's
+   title board and back (shared --vt name, see Board.astro). Off under
+   reduced motion, and never while the home page is building. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .bar {
+    view-transition-name: bar;
+  }
+
+  .board > .face {
+    view-transition-name: var(--vt, none);
+  }
+
+  html:is(.building, .prebuild) .board > .face {
+    view-transition-name: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.26s;
+    animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

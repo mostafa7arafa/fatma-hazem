@@ -15,6 +15,12 @@ interface Props {
   focusable?: boolean;
   /** Inline custom properties, e.g. a project's accent (see src/lib/accent.ts). */
   style?: string;
+  /**
+   * View-transition name for the frame's face, shared by a project's home
+   * board and its case-page title so navigation morphs one into the other.
+   * Must be unique on the page.
+   */
+  vt?: string;
 }
 
 const {
@@ -27,7 +33,9 @@ const {
   pill,
   focusable = true,
   style,
+  vt,
 } = Astro.props;
+const faceStyle = vt ? `--vt:${vt}` : undefined;
 const classes = ['board', media && 'media', className].filter(Boolean).join(' ');
 const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
 ---
@@ -44,7 +52,7 @@ const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
       style={style}
     >
       <span class="tag">{tag}</span>
-      <div class="face">
+      <div class="face" style={faceStyle}>
         <slot />
       </div>
       <span class="sel" aria-hidden="true">
@@ -62,7 +70,7 @@ const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
   ) : (
     <div class={classes} data-stop={stop ? '' : undefined} style={style}>
       <span class="tag">{tag}</span>
-      <div class="face">
+      <div class="face" style={faceStyle}>
         <slot />
       </div>
       <span class="sel" aria-hidden="true">

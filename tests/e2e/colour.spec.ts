@@ -206,3 +206,43 @@ test('the idle cursor is soft and holds still while the visitor moves their poin
   }
   expect(await at()).toBe(before);
 });
+
+const transitionNames = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll('*'))
+      .map((el) => getComputedStyle(el).viewTransitionName)
+      // html is always `root` (UA style); count the names the site adds.
+      .filter((n) => n && n !== 'none' && n !== 'root'),
+  );
+
+test('view transitions: unique names, a work frame pairs with its case title', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => sessionStorage.setItem('fh-built', '1'));
+  await page.goto('./');
+
+  const home = await transitionNames(page);
+  expect(new Set(home).size, `duplicates in ${home.join(', ')}`).toBe(home.length);
+  const projects = home.filter((n) => n.startsWith('proj-'));
+  expect(projects).toHaveLength(5);
+  expect(home).toContain('bar');
+  expect(projects).toContain('proj-taxico');
+
+  await page.goto('./work/taxico/');
+  const kase = await transitionNames(page);
+  expect(new Set(kase).size, `duplicates in ${kase.join(', ')}`).toBe(kase.length);
+  expect(kase.sort()).toEqual(['bar', 'proj-taxico']);
+});
+
+test('view transitions stay off while the home page builds and under reduced motion', async ({ browser }) => {
+  const building = await browser.newPage();
+  await building.goto('./?speed=1&build=force');
+  await building.waitForTimeout(200);
+  expect((await transitionNames(building)).filter((n) => n.startsWith('proj-'))).toEqual([]);
+  await building.close();
+
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('./');
+  expect(await transitionNames(page)).toEqual([]);
+  await context.close();
+});

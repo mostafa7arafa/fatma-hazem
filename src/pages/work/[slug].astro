@@ -45,7 +45,7 @@ const nextScreen = nextProject.data.screens[nextProject.data.homeScreen ?? 0];
 >
   <article class="case-page">
     <header>
-      <Board tag={`Case study / ${data.title}`} class="case-title">
+      <Board tag={`Case study / ${data.title}`} class="case-title" vt={`proj-${data.slug}`}>
         <h1>{data.title}</h1>
         <p class="case-summary">{data.summary}</p>
         <dl class="case-meta">
