@@ -165,3 +165,43 @@ test('real text stays accessible while building', async ({ page }) => {
   await expect(emailLink).toHaveCount(1);
   await expect(emailLink).toHaveAccessibleName('Email');
 });
+
+test('text boxes keep a complete outline with handles on its corners', async ({ page }) => {
+  await page.goto('./?speed=1&build=force');
+  await page.waitForSelector('.tbox', { timeout: 15_000 });
+
+  let checked = 0;
+  for (let frame = 0; frame < 12; frame++) {
+    const boxes = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.tbox'))
+        .filter((b) => getComputedStyle(b).opacity !== '0')
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          const handles = Array.from(b.querySelectorAll('i')).map((i) => {
+            const q = i.getBoundingClientRect();
+            return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+          });
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, handles };
+        }),
+    );
+
+    for (const box of boxes) {
+      expect(box.right - box.left).toBeGreaterThan(0);
+      expect(box.bottom - box.top).toBeGreaterThan(0);
+      expect(box.handles).toHaveLength(4);
+      const corners = [
+        { x: box.left, y: box.top },
+        { x: box.right, y: box.top },
+        { x: box.left, y: box.bottom },
+        { x: box.right, y: box.bottom },
+      ];
+      corners.forEach((corner, idx) => {
+        expect(Math.abs(box.handles[idx].x - corner.x)).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(box.handles[idx].y - corner.y)).toBeLessThanOrEqual(1.5);
+      });
+      checked++;
+    }
+    await page.waitForTimeout(120);
+  }
+  expect(checked).toBeGreaterThan(0);
+});
