@@ -137,6 +137,7 @@ const nextScreen = nextProject.data.screens[nextProject.data.homeScreen ?? 0];
                 <Board
                   tag={index === 0 ? 'Screens' : `Screens / ${String(index + 1).padStart(2, '0')}`}
                   media
+                  class={screen.plate ? 'plate' : undefined}
                 >
                   <Image
                     src={screen.src}

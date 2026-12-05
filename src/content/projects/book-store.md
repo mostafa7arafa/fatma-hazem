@@ -18,6 +18,7 @@ cover: "../../assets/projects/book-store/cover.webp"
 screens:
   - src: "../../assets/projects/book-store/screen-01.webp"
     alt: "Book Store hero: logo, Figma and Photoshop badges, and two phones showing book detail and Popular Books home"
+    plate: true
   - src: "../../assets/projects/book-store/screen-02.webp"
     alt: "Monochromatic purple version: splash, home with Popular Books and Newest, and book detail with Buy Now"
   - src: "../../assets/projects/book-store/screen-03.webp"

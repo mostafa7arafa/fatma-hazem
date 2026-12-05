@@ -120,7 +120,12 @@
 
 .media .face {
   height: auto;
-  /* Only shows under images with transparency; softer than --plate in dark. */
+  background: var(--board);
+}
+
+/* Images with real transparency (content flag `plate`) keep a plate under
+   them; softer than --plate in dark mode. */
+.media.plate .face {
   background: var(--media-plate);
 }
 
@@ -1480,7 +1485,7 @@ html.js .dock {
 
 .case-next-thumb {
   align-self: start;
-  background: var(--media-plate);
+  background: var(--board);
   border: 1px solid var(--hair);
   overflow: hidden;
 }

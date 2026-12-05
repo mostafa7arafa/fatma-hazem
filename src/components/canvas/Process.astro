@@ -30,6 +30,7 @@ const { taxico } = Astro.props;
               tag={step.label}
               href={withBase(`/work/${taxico.data.slug}/`)}
               media
+              class={screen.plate ? 'plate' : undefined}
               stop={i % 2 === 0}
             >
               <Image

@@ -31,6 +31,7 @@ screens:
     alt: "Resrvo notifications list, an Offers screen with hotel deals, and a Travel Articles screen with large photos"
   - src: "../../assets/projects/resrvo/screen-06.webp"
     alt: "Resrvo low-fidelity wireframes: password creation, home search, sign-in, booking overview, results, and hotel detail"
+    plate: true
   - src: "../../assets/projects/resrvo/screen-07.webp"
     alt: "Resrvo information architecture map from Home to Explore, Wishlist, Booking, Profile, and Offers branches"
   - src: "../../assets/projects/resrvo/screen-08.webp"
