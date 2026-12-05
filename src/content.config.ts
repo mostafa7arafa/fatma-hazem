@@ -19,6 +19,8 @@ const projects = defineCollection({
         role: z.string(),
         behanceUrl: z.url().startsWith('https://www.behance.net/gallery/'),
         cover: image(),
+        kind: z.string().optional(),
+        homeScreen: z.number().int().nonnegative().optional(),
         screens: z.array(
           z.object({
             src: image(),
@@ -33,7 +35,25 @@ const projects = defineCollection({
       .refine((data) => !data.featured || data.screens.length >= 3, {
         message: 'Featured projects must include at least 3 screens',
         path: ['screens'],
-      }),
+      })
+      .refine(
+        (data) => !data.featured || (typeof data.kind === 'string' && data.kind.trim().length > 0),
+        {
+          message: 'Featured projects must include a non-empty kind',
+          path: ['kind'],
+        },
+      )
+      .refine(
+        (data) =>
+          !data.featured ||
+          (typeof data.homeScreen === 'number' &&
+            data.homeScreen >= 0 &&
+            data.homeScreen < data.screens.length),
+        {
+          message: 'Featured projects must include a valid homeScreen index',
+          path: ['homeScreen'],
+        },
+      ),
 });
 
 export const collections = { projects };

@@ -17,6 +17,8 @@ interface ProjectFrontmatter {
   role: string;
   behanceUrl: string;
   cover: string;
+  kind?: string;
+  homeScreen?: number;
   screens: { src: string; alt: string; caption?: string }[];
   problem?: string;
   process?: string[];
@@ -103,6 +105,19 @@ describe('projects content collection', () => {
     }
   });
 
+  it('gives every featured project a kind and a valid homeScreen index', () => {
+    const featured = projects.filter((p) => p.data.featured);
+    for (const { data } of featured) {
+      expect(typeof data.kind, `missing kind for ${data.slug}`).toBe('string');
+      expect(data.kind!.trim().length, `empty kind for ${data.slug}`).toBeGreaterThan(0);
+      expect(Number.isInteger(data.homeScreen), `missing/invalid homeScreen for ${data.slug}`).toBe(
+        true,
+      );
+      expect(data.homeScreen!).toBeGreaterThanOrEqual(0);
+      expect(data.homeScreen!).toBeLessThan(data.screens.length);
+    }
+  });
+
   it('validates summary length (<= 140 chars) and Behance gallery URLs', () => {
     for (const { data } of projects) {
       expect(data.summary.trim().length).toBeGreaterThan(0);
@@ -140,5 +155,39 @@ describe('site data', () => {
     expect(site.linkedin).toBe('https://www.linkedin.com/in/fatma-hazem-38221b240');
     expect(site.behance).toBe('https://www.behance.net/fatmahazem1');
     expect(site.cvPath).toBe('/cv/Fatma_Hazem_CV.pdf');
+  });
+
+  it('gives every experience entry a non-empty short label', () => {
+    for (const entry of site.experience) {
+      expect(typeof entry.short, `missing short for ${entry.client}`).toBe('string');
+      expect(entry.short.trim().length, `empty short for ${entry.client}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('defines 4 processSteps with TAXICO screen indices [2, 5, 7, 0]', () => {
+    expect(site.processSteps).toHaveLength(4);
+    expect(site.processSteps.map((s) => s.screen)).toEqual([2, 5, 7, 0]);
+    for (const step of site.processSteps) {
+      expect(step.label.trim().length).toBeGreaterThan(0);
+      expect(step.title.trim().length).toBeGreaterThan(0);
+      expect(step.text.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('defines 4 systems entries referencing existing projects and valid screen indices', () => {
+    const projects = loadProjects();
+    const bySlug = new Map(projects.map((p) => [p.data.slug, p.data]));
+
+    expect(site.systems).toHaveLength(4);
+    for (const item of site.systems) {
+      const project = bySlug.get(item.project);
+      expect(project, `unknown project slug in site.systems: ${item.project}`).toBeDefined();
+      expect(Number.isInteger(item.screen)).toBe(true);
+      expect(item.screen).toBeGreaterThanOrEqual(0);
+      expect(item.screen).toBeLessThan(project!.screens.length);
+      expect(item.tag.trim().length).toBeGreaterThan(0);
+      expect(item.title.trim().length).toBeGreaterThan(0);
+      expect(item.text.trim().length).toBeGreaterThan(0);
+    }
   });
 });

@@ -3,6 +3,8 @@ title: "Book Store"
 slug: "book-store"
 featured: true
 order: 5
+kind: "E-commerce app"
+homeScreen: 1
 summary: "Mobile e-commerce app for book lovers, explored across monochromatic, complementary, and analogous color schemes."
 year: 2024
 context: "ITI UI/UX track exercise · 2024"

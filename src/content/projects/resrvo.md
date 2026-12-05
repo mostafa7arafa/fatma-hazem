@@ -3,6 +3,8 @@ title: "Resrvo"
 slug: "resrvo"
 featured: true
 order: 4
+kind: "Booking app"
+homeScreen: 0
 summary: "Hotel booking mobile app for travelers across Arab countries, designed end to end in a six-week UX case study."
 year: 2024
 context: "UX case study · 2024"

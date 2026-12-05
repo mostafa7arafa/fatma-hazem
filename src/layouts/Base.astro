@@ -1,81 +1,64 @@
 ---
-import '@fontsource-variable/bricolage-grotesque/wght.css';
-import '@fontsource-variable/hanken-grotesk/wght.css';
-import bricolageLatinWoff2 from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
-import hankenLatinWoff2 from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import '@fontsource-variable/geist/wght.css';
+import geistLatinWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
-import { ClientRouter } from 'astro:transitions';
-import ContactLinks from '../components/ContactLinks.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
+  canvasHome?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, canvasHome = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-canvas-home={canvasHome ? 'true' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0A1446" />
     <title>{title}</title>
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        r.classList.add('js');
+        var t = null;
+        try {
+          t = localStorage.getItem('fh-theme');
+        } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        r.dataset.theme = t;
+      })();
+    </script>
     <link
       rel="preload"
       as="font"
       type="font/woff2"
-      href={bricolageLatinWoff2}
+      href={geistLatinWoff2}
       crossorigin
     />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href={hankenLatinWoff2}
-      crossorigin
-    />
-    <ClientRouter />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to work</a>
-    <header class="site-header">
-      <a class="site-monogram" href={withBase('/')} aria-label={`FH — ${site.name} Home`}>FH</a>
-      <div class="site-header-right">
-        <nav aria-label="Primary">
-          <ul class="site-nav-list">
-            <li><a href={withBase('/#work')}>Work</a></li>
-            <li><a href={withBase('/#experience')}>Experience</a></li>
-            <li><a href={withBase('/#about')}>About</a></li>
-            <li><a href={withBase('/#contact')}>Contact</a></li>
-          </ul>
-        </nav>
-        <ContactLinks variant="header" />
-      </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="file" href={withBase('/')}>
+        <b>{site.name}</b><span class="mute">/ Portfolio 2026</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href={withBase('/#work')}>Work</a>
+        <a href={withBase('/#process')}>Process</a>
+        <a href={withBase('/#about')}>About</a>
+      </nav>
+      <a class="share" href={withBase('/#contact')}>Get in touch</a>
     </header>
+    <div id="cursors" aria-hidden="true"></div>
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <p class="site-footer-name">{site.name}</p>
-      <a class="site-footer-top" href="#main">Back to top</a>
-    </footer>
-    <script>
-      import { initPageMotion, teardownPageMotion } from '../motion/page';
-
-      document.addEventListener('astro:page-load', () => {
-        initPageMotion();
-      });
-
-      document.addEventListener('astro:before-swap', () => {
-        teardownPageMotion();
-      });
-    </script>
   </body>
 </html>

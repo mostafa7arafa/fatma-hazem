@@ -1,9 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
-import CaseHeader from '../../components/case/CaseHeader.astro';
-import CaseSection from '../../components/case/CaseSection.astro';
-import NextProject from '../../components/case/NextProject.astro';
-import ScreenGallery from '../../components/case/ScreenGallery.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
@@ -21,62 +18,10 @@ export async function getStaticPaths() {
   }));
 }
 
-const { project, nextProject } = Astro.props;
+const { project } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
-const hasOverview = Boolean(project.body && project.body.trim().length > 0);
 ---
 
-<Base title={`${data.title} — Fatma Hazem`} description={data.summary}>
-  <article class="case-study">
-    <CaseHeader
-      title={data.title}
-      context={data.context}
-      role={data.role}
-      year={data.year}
-      tools={data.tools}
-      behanceUrl={data.behanceUrl}
-      cover={data.cover}
-      transitionName={`card-${data.slug}`}
-    />
-
-    {
-      hasOverview && (
-        <CaseSection heading="Overview">
-          <Content />
-        </CaseSection>
-      )
-    }
-
-    {
-      data.problem && (
-        <CaseSection heading="The problem">
-          <p>{data.problem}</p>
-        </CaseSection>
-      )
-    }
-
-    {
-      data.process && data.process.length > 0 && (
-        <CaseSection heading="Process">
-          <ol>
-            {data.process.map((step) => (
-              <li>{step}</li>
-            ))}
-          </ol>
-        </CaseSection>
-      )
-    }
-
-    {
-      data.learned && (
-        <CaseSection heading="Lessons">
-          <p>{data.learned}</p>
-        </CaseSection>
-      )
-    }
-
-    <ScreenGallery screens={data.screens} />
-    <NextProject nextProject={nextProject} />
-  </article>
+<Base title={`${data.title} — ${site.name}`} description={data.summary}>
+  <h1>{data.title}</h1>
 </Base>

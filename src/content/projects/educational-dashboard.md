@@ -3,6 +3,8 @@ title: "Educational Dashboard"
 slug: "educational-dashboard"
 featured: true
 order: 3
+kind: "Web"
+homeScreen: 1
 summary: "Eduplex, a student e-learning dashboard in light and dark modes built around core visual design principles."
 year: 2024
 tools:

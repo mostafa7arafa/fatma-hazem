@@ -3,6 +3,8 @@ title: "Ser El Sanaa"
 slug: "ser-el-sanaa"
 featured: true
 order: 1
+kind: "E-commerce"
+homeScreen: 3
 summary: "Arabic-first e-commerce apps for Egyptian handmade crafts, workshops, a landing page, and an admin dashboard."
 year: 2024
 context: "ITI graduation project · 2024"

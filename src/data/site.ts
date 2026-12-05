@@ -1,5 +1,6 @@
 export interface ExperienceItem {
   client: string;
+  short: string;
   what: string;
   url?: string;
 }
@@ -10,11 +11,27 @@ export interface EducationItem {
   period: string;
 }
 
+export interface ProcessStep {
+  label: string;
+  title: string;
+  text: string;
+  screen: number;
+}
+
+export interface SystemItem {
+  project: string;
+  screen: number;
+  tag: string;
+  title: string;
+  text: string;
+}
+
 export interface SiteData {
   name: 'Fatma Hazem';
   title: 'UI/UX & Product Designer';
   heroLine: string;
   heroLinePending: true;
+  bio: string;
   email: string;
   linkedin: string;
   behance: string;
@@ -25,6 +42,8 @@ export interface SiteData {
     period: string;
   };
   experience: ExperienceItem[];
+  processSteps: ProcessStep[];
+  systems: SystemItem[];
   education: EducationItem[];
   tools: string[];
   skills: string[];
@@ -33,8 +52,9 @@ export interface SiteData {
 export const site: SiteData = {
   name: 'Fatma Hazem',
   title: 'UI/UX & Product Designer',
-  heroLine: 'I turn complex financial and transactional workflows into simple, intuitive interfaces.',
+  heroLine: 'Fatma Hazem designs products that make complicated things feel simple.',
   heroLinePending: true,
+  bio: 'Fatma studied Computer Science and AI at Helwan University, then trained in UI/UX at ITI. Since October 2024 she has designed web and app products at 34ML, and she builds her own sites in Framer.',
   email: 'fatmahazem233@gmail.com',
   linkedin: 'https://www.linkedin.com/in/fatma-hazem-38221b240',
   behance: 'https://www.behance.net/fatmahazem1',
@@ -47,27 +67,88 @@ export const site: SiteData = {
   experience: [
     {
       client: 'Premium Card',
+      short: 'Website + app',
       what: "Designed and built the marketing website end to end in Framer, from wireframes to a responsive, launch-ready site, and designed the app's end-to-end flows: authentication, billing, voucher redemption and Waffarha offers.",
       url: 'https://premiumcard.net/',
     },
     {
       client: 'Knfrm',
+      short: 'Web',
       what: 'Designed core web pages for an e-signature and contract management platform, turning multi-step legal workflows into a clear, guided UI.',
       url: 'https://knfrm.com/',
     },
     {
       client: 'Lugmety',
+      short: 'Website + research',
       what: 'Designed and built the website for a premium food delivery service in Saudi Arabia in Framer, and worked with the team on the app revamp: market research, user journeys and personas.',
       url: 'https://lugmety.com/',
     },
     {
       client: 'Argaam',
+      short: 'Leaderboard',
       what: "End-to-end design of the competition and leaderboard feature for Saudi Arabia's financial markets platform, from ranking logic and entry flow to the live leaderboard, plus Google and Apple sign-in flows.",
     },
     {
       client: '34ML Careers',
+      short: 'Careers page',
       what: 'Designed the Open Positions section of the company careers page, with a clear layout for browsing roles and applying.',
       url: 'https://34ml.com/careers/',
+    },
+  ],
+  processSteps: [
+    {
+      label: 'Research',
+      title: 'Personas',
+      text: 'Rider and driver goals, motivations and frustrations.',
+      screen: 2,
+    },
+    {
+      label: 'Define',
+      title: 'User flow',
+      text: 'Every path from booking to arrival, before any screen.',
+      screen: 5,
+    },
+    {
+      label: 'Sketch',
+      title: 'Paper sketches',
+      text: 'Fast layouts on paper to test ideas cheaply.',
+      screen: 7,
+    },
+    {
+      label: 'Design',
+      title: 'Final screens',
+      text: 'The interface, built on what the research found.',
+      screen: 0,
+    },
+  ],
+  systems: [
+    {
+      project: 'ser-el-sanaa',
+      screen: 7,
+      tag: 'Ser El Sanaa / Design system',
+      title: 'A component library for an Arabic-first shop',
+      text: 'Radius, icons, inputs, colour scales and buttons, defined once and reused across the customer app, the landing page and the admin dashboard.',
+    },
+    {
+      project: 'book-store',
+      screen: 6,
+      tag: 'Book Store / Colour',
+      title: 'The 60/30/10 rule',
+      text: 'An analogous palette, balanced so one colour leads and two support.',
+    },
+    {
+      project: 'educational-dashboard',
+      screen: 4,
+      tag: 'Eduplex / Principles',
+      title: 'Contrast, proximity, an 8 px rhythm',
+      text: 'Visual principles annotated on the dashboard sidebar.',
+    },
+    {
+      project: 'educational-dashboard',
+      screen: 5,
+      tag: 'Eduplex / Colour',
+      title: 'A four-colour palette',
+      text: 'Lime on deep ink, with one neutral for light mode.',
     },
   ],
   education: [

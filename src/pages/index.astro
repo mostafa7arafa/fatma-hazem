@@ -1,23 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
-import Experience from '../components/Experience.astro';
-import HeroShell from '../components/HeroShell.astro';
-import WorkList from '../components/WorkList.astro';
 import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
-
-const allProjects = await getCollection('projects');
-const featuredProjects = allProjects
-  .filter((project) => project.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title={`${site.name} — ${site.title}`} description={site.heroLine}>
-  <HeroShell projects={featuredProjects} />
-  <WorkList projects={featuredProjects} />
-  <Experience />
-  <About />
-  <Contact />
+<Base title={`${site.name} — ${site.title}`} description={site.heroLine} canvasHome>
+  <h1>{site.heroLine}</h1>
 </Base>

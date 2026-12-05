@@ -1,41 +1,58 @@
 :root {
-  /* Palette */
-  --c-deep: #060c2e;
-  --c-ground: #0a1446;
-  --c-field: #152166;
-  --c-ink: #eef1ff;
-  --c-ink-muted: #aeb8ee;
-  --c-glow: #8fa3ff;
-  --c-spark: #ffb98a;
-
-  /* Typography */
-  --f-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;
-  --f-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
-
-  /* Space scale */
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-5: 1.5rem;
-  --s-6: 2.5rem;
-  --s-7: 4rem;
-  --s-8: 7rem;
-
-  /* Motion */
-  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --m-fast: 180ms;
-  --m-base: 420ms;
-  --m-slow: 900ms;
-
-  /* Radius */
-  --r-card: 14px;
+  --brand: #3346F0;
+  --edge: clamp(16px, 4vw, 64px);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bar-h: 52px;
+  --font-sans: 'Geist Variable', Geist, system-ui, sans-serif;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --m-fast: 0ms;
-    --m-base: 0ms;
-    --m-slow: 0ms;
+:root,
+[data-theme='light'] {
+  --canvas: #ECEDF0;
+  --dot: rgba(16, 18, 23, 0.09);
+  --board: #FFFFFF;
+  --ink: #111318;
+  --mute: #626975;
+  --faint: #868C97;
+  --hair: #DCDFE4;
+  --sk: #E4E6EA;
+  --plate: #FFFFFF;
+  --accent: #3346F0;
+  --bar: rgba(255, 255, 255, 0.86);
+  --shadow: 0 1px 2px rgba(16, 18, 23, 0.06);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: #131418;
+  --dot: rgba(255, 255, 255, 0.06);
+  --board: #1C1E23;
+  --ink: #ECEDF1;
+  --mute: #959BA6;
+  --faint: #6E737D;
+  --hair: #2B2E35;
+  --sk: #2A2D34;
+  --plate: #F1F2F4;
+  --accent: #8392FF;
+  --bar: rgba(28, 30, 35, 0.86);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #131418;
+    --dot: rgba(255, 255, 255, 0.06);
+    --board: #1C1E23;
+    --ink: #ECEDF1;
+    --mute: #959BA6;
+    --faint: #6E737D;
+    --hair: #2B2E35;
+    --sk: #2A2D34;
+    --plate: #F1F2F4;
+    --accent: #8392FF;
+    --bar: rgba(28, 30, 35, 0.86);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
   }
 }
