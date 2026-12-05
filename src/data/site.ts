@@ -3,6 +3,10 @@ export interface ExperienceItem {
   short: string;
   what: string;
   url?: string;
+  /** Brand colour from the client's own cover or logo (light theme). */
+  accent: string;
+  /** Optional dark-theme accent; falls back to `accent`. */
+  accentDark?: string;
   /** Store links: set only when the listing is confirmed. */
   appStore?: string;
   googlePlay?: string;
@@ -70,6 +74,8 @@ export const site: SiteData = {
   experience: [
     {
       client: 'Premium Card',
+      accent: '#957D2E',
+      accentDark: '#D2BD72',
       short: 'Website + app',
       what: "Designed and built the marketing website end to end in Framer, from wireframes to a responsive, launch-ready site, and designed the app's end-to-end flows: authentication, billing, voucher redemption and Waffarha offers.",
       url: 'https://premiumcard.net/',
@@ -77,24 +83,29 @@ export const site: SiteData = {
     },
     {
       client: 'Knfrm',
+      accent: '#55BF14',
       short: 'Web',
       what: 'Designed core web pages for an e-signature and contract management platform, turning multi-step legal workflows into a clear, guided UI.',
       url: 'https://knfrm.com/',
     },
     {
       client: 'Lugmety',
+      accent: '#D0AD6B',
       short: 'Website + research',
       what: 'Designed and built the website for a premium food delivery service in Saudi Arabia in Framer, and worked with the team on the app revamp: market research, user journeys and personas.',
       url: 'https://lugmety.com/',
     },
     {
       client: 'Argaam',
+      accent: '#F38020',
       short: 'Leaderboard',
       what: "End-to-end design of the competition and leaderboard feature for Saudi Arabia's financial markets platform, from ranking logic and entry flow to the live leaderboard, plus Google and Apple sign-in flows.",
       appStore: 'https://apps.apple.com/app/id6705133734',
     },
     {
       client: '34ML Careers',
+      accent: '#3B3C47',
+      accentDark: '#C0C0BF',
       short: 'Careers page',
       what: 'Designed the Open Positions section of the company careers page, with a clear layout for browsing roles and applying.',
       url: 'https://34ml.com/careers/',

@@ -2,6 +2,8 @@
 title: "TAXICO"
 slug: "taxico"
 featured: true
+accent: "#5E8C1E"
+accentDark: "#9BC94D"
 order: 2
 kind: "Ride-hailing"
 homeScreen: 0

@@ -5,6 +5,7 @@ import Board from '../../components/canvas/Board.astro';
 import Dock from '../../components/canvas/Dock.astro';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
+import { accentStyle } from '../../lib/accent';
 import { withBase } from '../../lib/url';
 import '../../styles/canvas.css';
 
@@ -36,7 +37,12 @@ const hasLearned = Boolean(data.learned && data.learned.trim().length > 0);
 const nextScreen = nextProject.data.screens[nextProject.data.homeScreen ?? 0];
 ---
 
-<Base title={`${data.title} — ${site.name}`} description={data.summary}>
+<Base
+  title={`${data.title} — ${site.name}`}
+  description={data.summary}
+  accent={data.accent}
+  accentDark={data.accentDark}
+>
   <article class="case-page">
     <header>
       <Board tag={`Case study / ${data.title}`} class="case-title">
@@ -172,7 +178,8 @@ const nextScreen = nextProject.data.screens[nextProject.data.homeScreen ?? 0];
       <Board
         tag="Next project"
         href={withBase(`/work/${nextProject.data.slug}/`)}
-        class="case-next-board"
+        class="case-next-board has-p"
+        style={accentStyle(nextProject.data.accent, nextProject.data.accentDark)}
       >
         <div class="case-next-grid">
           <div class="case-next-copy">

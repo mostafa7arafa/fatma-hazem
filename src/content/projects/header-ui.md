@@ -2,6 +2,8 @@
 title: "Header UI Design"
 slug: "header-ui"
 featured: false
+accent: "#B4731A"
+accentDark: "#E0A23A"
 order: 9
 summary: "Header UI design exploration created in Figma and Photoshop."
 year: 2024

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { accentStyle } from '../../lib/accent';
 import Board from './Board.astro';
 
 interface Props {
@@ -18,7 +19,14 @@ const { projects } = Astro.props;
   <div class="more" id="more">
     {
       projects.map((project) => (
-        <Board tag={`${project.data.title} ↗`} href={project.data.behanceUrl} media external>
+        <Board
+          tag={`${project.data.title} ↗`}
+          href={project.data.behanceUrl}
+          media
+          external
+          class="has-p"
+          style={accentStyle(project.data.accent, project.data.accentDark)}
+        >
           <Image
             src={project.data.cover}
             alt={project.data.title}

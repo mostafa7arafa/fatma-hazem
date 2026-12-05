@@ -227,6 +227,81 @@ a.board:focus-visible {
   outline: none;
 }
 
+/* ---------- project colour ----------
+   Each project carries one accent sampled from its own imagery. Its board,
+   figure or page gets class `has-p` plus inline --pl/--pil/--pol (light) and
+   --pd/--pid/--pod (dark) from src/lib/accent.ts, which enforces contrast:
+   --p (UI, >= 3:1), --p-ink (text, >= 4.5:1), --p-on (pill label). */
+.has-p {
+  --p: var(--pl);
+  --p-ink: var(--pil);
+  --p-on: var(--pol);
+  --p-tint: 8%;
+  --p-base: #F9F9FB;
+}
+
+[data-theme='dark'].has-p,
+[data-theme='dark'] .has-p {
+  --p: var(--pd);
+  --p-ink: var(--pid);
+  --p-on: var(--pod);
+  --p-tint: 10%;
+  --p-base: #131418;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']).has-p,
+  :root:not([data-theme='light']) .has-p {
+    --p: var(--pd);
+    --p-ink: var(--pid);
+    --p-on: var(--pod);
+    --p-tint: 10%;
+    --p-base: #131418;
+  }
+}
+
+.has-p .board .sel,
+.has-p .board .sel i,
+.board.has-p .sel,
+.board.has-p .sel i {
+  border-color: var(--p);
+}
+
+.has-p .board .dim,
+.board.has-p .dim {
+  background: var(--p);
+  color: var(--p-on);
+}
+
+.has-p a.board:hover .tag,
+.has-p a.board:focus-visible .tag,
+.has-p .board.drawing .tag,
+a.board.has-p:hover .tag,
+a.board.has-p:focus-visible .tag {
+  color: var(--p-ink);
+}
+
+html.building .has-p .board.drawing .tag > .layer:not(.raw) {
+  color: var(--p-ink) !important;
+}
+
+/* The frame label's marker: a small dot in the project's colour. The label's
+   padding is inherited by its typed overlay, so the build stays aligned. */
+:is(figure.has-p, .board.has-p, .has-p .case-title) .tag {
+  padding-left: 11px;
+}
+
+:is(figure.has-p, .board.has-p, .has-p .case-title) .tag::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p);
+}
+
 body {
   position: relative;
   overflow-x: clip;
@@ -581,6 +656,28 @@ html.building .work img {
   grid-column: 1 / 9;
 }
 
+/* While a Selected work item is hovered or being built, a faint wash of its
+   colour settles behind the whole item (opacity only). */
+.work figure.has-p {
+  position: relative;
+  isolation: isolate;
+}
+
+.work figure.has-p::before {
+  content: '';
+  position: absolute;
+  inset: -28px -24px -24px;
+  background: color-mix(in srgb, var(--p) 7%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.work figure.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before {
+  opacity: 1;
+}
+
 .work figcaption {
   margin-top: 46px;
   display: grid;
@@ -595,7 +692,7 @@ html.building .work img {
 }
 
 .work figcaption span {
-  color: var(--mute);
+  color: var(--p-ink, var(--mute));
   font-size: 13.5px;
   text-align: right;
 }
@@ -808,7 +905,7 @@ html.building .cl .logo {
 }
 
 .cl figcaption .short {
-  color: var(--mute);
+  color: var(--p-ink, var(--mute));
   font-size: 13.5px;
   text-align: right;
 }
@@ -1323,6 +1420,27 @@ html.js .dock {
 }
 
 /* ---------- case-study pages ---------- */
+/* Each case page is its project's own world: the canvas takes a faint tint
+   of the project's colour (a deep shade in dark mode), focus rings and links
+   take its UI and text colours. Fatma's ultramarine stays on the file bar. */
+html:root.has-p {
+  --accent: var(--p);
+  background-color: color-mix(in srgb, var(--p) var(--p-tint), var(--p-base));
+}
+
+.has-p .case-title .face {
+  box-shadow: inset 0 3px 0 var(--p), var(--shadow);
+}
+
+.has-p .case-page .ul:not(.mute) {
+  color: var(--p-ink);
+  text-decoration-color: color-mix(in srgb, var(--p) 45%, transparent);
+}
+
+.has-p .case-page .ul:not(.mute):hover {
+  text-decoration-color: currentColor;
+}
+
 .case-page {
   max-width: 1180px;
   margin: 0 auto;
@@ -1446,7 +1564,7 @@ html.js .dock {
 
 .case-list li::before {
   content: '0' counter(step);
-  color: var(--mute);
+  color: var(--p-ink, var(--mute));
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   padding-top: 3px;

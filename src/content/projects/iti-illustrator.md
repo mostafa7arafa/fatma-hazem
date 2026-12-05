@@ -2,6 +2,8 @@
 title: "Logo & Flat Character"
 slug: "iti-illustrator"
 featured: false
+accent: "#94712A"
+accentDark: "#C9A24F"
 order: 10
 summary: "Logo and flat character design tasks created in Illustrator."
 year: 2024

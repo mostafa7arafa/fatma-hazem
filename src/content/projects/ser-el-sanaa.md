@@ -2,6 +2,8 @@
 title: "Ser El Sanaa"
 slug: "ser-el-sanaa"
 featured: true
+accent: "#B36125"
+accentDark: "#E0905A"
 order: 1
 kind: "E-commerce"
 homeScreen: 3

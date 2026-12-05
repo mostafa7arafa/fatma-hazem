@@ -5,19 +5,29 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 
 import { site } from '../data/site';
+import { accentStyle } from '../lib/accent';
 import { withBase } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
   canvasHome?: boolean;
+  /** A project's accent pair: the page takes on that project's colour. */
+  accent?: string;
+  accentDark?: string;
 }
 
-const { title, description, canvasHome = false } = Astro.props;
+const { title, description, canvasHome = false, accent, accentDark } = Astro.props;
+const pageAccent = accentStyle(accent, accentDark);
 ---
 
 <!doctype html>
-<html lang="en" data-canvas-home={canvasHome ? 'true' : undefined}>
+<html
+  lang="en"
+  data-canvas-home={canvasHome ? 'true' : undefined}
+  class={pageAccent ? 'has-p' : undefined}
+  style={pageAccent}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
