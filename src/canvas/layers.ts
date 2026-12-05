@@ -1,0 +1,396 @@
+import { cursorInk, type Cursor } from './cursors';
+import { speedFactor } from './ease';
+import { styleName } from './gate';
+
+interface ActiveLayer {
+  layer: HTMLSpanElement;
+  restore: () => void;
+}
+
+interface TrackedBox {
+  box: HTMLDivElement;
+  target: HTMLElement;
+  edges: [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  handles: [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  pill: HTMLSpanElement;
+  caret: HTMLElement;
+}
+
+let layerGen = 0;
+let currentSpeed = 1;
+let boxRaf = 0;
+
+const activeLayers = new Map<HTMLElement, ActiveLayer>();
+const boxes = new Map<HTMLElement, TrackedBox>();
+const fadingBoxes = new Set<HTMLDivElement>();
+const activeChips = new Set<HTMLDivElement>();
+const timers = new Set<number>();
+
+export function setLayerSpeed(speed: number): void {
+  currentSpeed = speed;
+}
+
+function getSpeed(): number {
+  if (typeof window !== 'undefined' && currentSpeed === 1) {
+    return speedFactor(window.location.search);
+  }
+  return currentSpeed;
+}
+
+function wait(ms: number): Promise<void> {
+  const duration = Math.max(0, ms);
+  return new Promise((resolve) => {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      resolve();
+    }, duration);
+    timers.add(id);
+  });
+}
+
+function textNodes(root: Node): Text[] {
+  const out: Text[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    out.push(walker.currentNode as Text);
+  }
+  return out;
+}
+
+function docRect(el: Element): { x: number; y: number; w: number; h: number } {
+  const r = el.getBoundingClientRect();
+  return {
+    x: r.left + window.scrollX,
+    y: r.top + window.scrollY,
+    w: r.width,
+    h: r.height,
+  };
+}
+
+function measureTarget(target: HTMLElement): {
+  r: DOMRect;
+  caretX: number;
+  caretY: number;
+  caretH: number;
+} {
+  const rg = document.createRange();
+  rg.selectNodeContents(target);
+  let r = rg.getBoundingClientRect();
+  if (!r.width || !r.height) {
+    const er = target.getBoundingClientRect();
+    const cs = getComputedStyle(target);
+    r = new DOMRect(
+      er.left + parseFloat(cs.paddingLeft),
+      er.top + parseFloat(cs.paddingTop),
+      2,
+      22,
+    );
+  }
+
+  let caretX = r.right + 2;
+  let caretY = r.top + 2;
+  let caretH = Math.min(r.height, 18);
+
+  if (target.classList.contains('typing')) {
+    const nodes = textNodes(target);
+    let lastNonEmpty: Text | null = null;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      if (nodes[i].data.length > 0) {
+        lastNonEmpty = nodes[i];
+        break;
+      }
+    }
+    if (lastNonEmpty) {
+      const cr = document.createRange();
+      cr.setStart(lastNonEmpty, lastNonEmpty.data.length);
+      cr.collapse(true);
+      const rect = cr.getBoundingClientRect();
+      if (rect.height > 0) {
+        caretX = rect.right + 2;
+        caretY = rect.top + rect.height * 0.08;
+        caretH = rect.height * 0.84;
+      }
+    }
+  }
+
+  return { r, caretX, caretY, caretH };
+}
+
+function positionBox(entry: TrackedBox): void {
+  const { box, target, edges, handles, pill, caret } = entry;
+  const { r, caretX, caretY, caretH } = measureTarget(target);
+
+  const bx = r.left + window.scrollX - 3;
+  const by = r.top + window.scrollY - 2;
+  const w = r.width + 6;
+  const h = r.height + 4;
+
+  box.style.transform = `translate(${bx}px,${by}px)`;
+
+  edges[0].style.transform = `scaleX(${w})`;
+  edges[1].style.transform = `translateY(${h}px) scaleX(${w})`;
+  edges[2].style.transform = `scaleY(${h})`;
+  edges[3].style.transform = `translateX(${w}px) scaleY(${h})`;
+
+  handles[0].style.transform = 'translate(0px,0px)';
+  handles[1].style.transform = `translate(${w}px,0px)`;
+  handles[2].style.transform = `translate(0px,${h}px)`;
+  handles[3].style.transform = `translate(${w}px,${h}px)`;
+
+  if (box.classList.contains('dims')) {
+    pill.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+    pill.style.transform = `translate(${w / 2}px,${h + 5}px) translateX(-50%)`;
+  }
+
+  if (target.classList.contains('typing')) {
+    const cx = caretX + window.scrollX - bx;
+    const cy = caretY + window.scrollY - by;
+    caret.style.opacity = '1';
+    caret.style.transform = `translate(${cx}px,${cy}px) scaleY(${Math.max(0.5, caretH / 16)})`;
+  } else {
+    caret.style.opacity = '0';
+  }
+}
+
+function loopBoxes(): void {
+  if (boxRaf) return;
+  const step = (): void => {
+    boxes.forEach((entry) => {
+      if (!entry.target.isConnected) return;
+      positionBox(entry);
+    });
+    boxRaf = boxes.size ? requestAnimationFrame(step) : 0;
+  };
+  boxRaf = requestAnimationFrame(step);
+}
+
+function boxOn(el: HTMLElement, target: HTMLElement, dims: boolean): void {
+  const cursorsLayer = document.getElementById('cursors');
+  if (!cursorsLayer) return;
+  if (boxes.has(el)) {
+    boxOff(el, true);
+  }
+  const box = document.createElement('div');
+  box.className = dims ? 'tbox dims' : 'tbox';
+  box.innerHTML =
+    '<u class="e"></u><u class="e"></u><u class="e"></u><u class="e"></u>' +
+    '<i></i><i></i><i></i><i></i><span></span><b class="caret"></b>';
+
+  const edges = Array.from(box.querySelectorAll<HTMLElement>('u.e')) as [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const handles = Array.from(box.querySelectorAll<HTMLElement>('i')) as [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const pill = box.querySelector<HTMLSpanElement>('span')!;
+  const caret = box.querySelector<HTMLElement>('b.caret')!;
+
+  const entry: TrackedBox = { box, target, edges, handles, pill, caret };
+  positionBox(entry);
+  cursorsLayer.appendChild(box);
+  boxes.set(el, entry);
+  loopBoxes();
+}
+
+function boxOff(el: HTMLElement, immediate = false): void {
+  const entry = boxes.get(el);
+  if (!entry) return;
+  boxes.delete(el);
+  if (immediate) {
+    entry.box.remove();
+    return;
+  }
+  entry.box.style.opacity = '0';
+  fadingBoxes.add(entry.box);
+  const id = window.setTimeout(() => {
+    timers.delete(id);
+    fadingBoxes.delete(entry.box);
+    entry.box.remove();
+  }, Math.max(0, 320 * getSpeed()));
+  timers.add(id);
+}
+
+function showChip(el: HTMLElement, cursor: Cursor | undefined, text: string): void {
+  const cursorsLayer = document.getElementById('cursors');
+  if (!cursorsLayer) return;
+  const r = docRect(el);
+  const d = document.createElement('div');
+  d.className = 'chip';
+  d.textContent = text;
+  if (cursor) {
+    d.style.background = cursor.color;
+    d.style.color = cursorInk(cursor.name);
+  }
+  d.style.transform = `translate(${r.x}px,${Math.max(0, r.y - 30)}px)`;
+  cursorsLayer.appendChild(d);
+  activeChips.add(d);
+
+  const spd = getSpeed();
+  const fadeId = window.setTimeout(() => {
+    timers.delete(fadeId);
+    d.style.opacity = '0';
+    const removeId = window.setTimeout(() => {
+      timers.delete(removeId);
+      activeChips.delete(d);
+      d.remove();
+    }, Math.max(0, 400 * spd));
+    timers.add(removeId);
+  }, Math.max(0, 1300 * spd));
+  timers.add(fadeId);
+}
+
+export async function typeLayer(
+  el: HTMLElement,
+  ms: number,
+  opts: { dims: boolean },
+): Promise<void> {
+  const gen = layerGen;
+  const existing = activeLayers.get(el);
+  if (existing) existing.restore();
+
+  el.classList.add('on');
+  const cs = getComputedStyle(el);
+  const targetColor = cs.color;
+  const fontSize = parseFloat(cs.fontSize) || 15;
+  const lineH = parseFloat(cs.lineHeight) || fontSize * 1.4;
+  const rect = el.getBoundingClientRect();
+  const isInlineHost =
+    cs.display === 'inline' || (el.matches('a:not(.big), span') && rect.height <= lineH * 1.6);
+
+  const layer = document.createElement('span');
+  layer.className = isInlineHost ? 'layer notr raw typing nowrap' : 'layer notr raw typing';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.color = targetColor;
+
+  for (const child of Array.from(el.childNodes)) {
+    if (child instanceof HTMLElement && child.classList.contains('layer')) continue;
+    layer.appendChild(child.cloneNode(true));
+  }
+
+  const nodes = textNodes(layer);
+  const full = nodes.map((n) => n.data);
+  const totalLen = full.join('').length;
+  nodes.forEach((n) => {
+    n.data = '';
+  });
+
+  const restore = (): void => {
+    activeLayers.delete(el);
+    layer.remove();
+    el.classList.remove('layered');
+    boxOff(el, false);
+  };
+
+  activeLayers.set(el, { layer, restore });
+  el.classList.add('layered');
+  el.appendChild(layer);
+  void layer.offsetWidth;
+  layer.classList.remove('notr');
+  boxOn(el, layer, opts.dims);
+
+  const duration = Math.max(1, ms);
+  const start = performance.now();
+
+  await new Promise<void>((resolve) => {
+    function frame(): void {
+      if (gen !== layerGen || !activeLayers.has(el)) {
+        resolve();
+        return;
+      }
+      const p = Math.min(1, (performance.now() - start) / duration);
+      const k = Math.round(p * totalLen);
+      let left = k;
+      for (let i = 0; i < nodes.length; i++) {
+        const chunk = full[i];
+        const next = chunk.slice(0, Math.max(0, left));
+        if (nodes[i].data !== next) nodes[i].data = next;
+        left -= chunk.length;
+      }
+      if (k < totalLen && p < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        for (let i = 0; i < nodes.length; i++) {
+          if (nodes[i].data !== full[i]) nodes[i].data = full[i];
+        }
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+
+  if (gen === layerGen && activeLayers.has(el)) {
+    layer.classList.remove('typing');
+  }
+}
+
+export async function styleLayers(
+  els: HTMLElement[],
+  cursor?: Cursor,
+  chip = false,
+): Promise<void> {
+  const gen = layerGen;
+  const spd = getSpeed();
+  const entries = els
+    .map((el) => ({ el, rec: activeLayers.get(el) }))
+    .filter((item): item is { el: HTMLElement; rec: ActiveLayer } => Boolean(item.rec));
+
+  if (!entries.length) return;
+
+  // Step 1: font swap (Times -> Geist)
+  entries.forEach(({ rec }) => rec.layer.classList.add('raw2'));
+  await wait(220 * spd);
+  if (gen !== layerGen) return;
+
+  // Step 2: optional style chip on the lead element (real element holds final typography)
+  if (chip && entries[0]) {
+    const lead = entries[0].el;
+    const cs = getComputedStyle(lead);
+    const label = styleName(parseFloat(cs.fontSize), Number(cs.fontWeight) || 400);
+    showChip(lead, cursor, label);
+  }
+
+  // Step 3: animate size, weight, tracking, colour to final style
+  entries.forEach(({ rec }) => rec.layer.classList.remove('raw', 'raw2'));
+  await wait(480 * spd);
+  if (gen !== layerGen) return;
+
+  entries.forEach(({ rec }) => rec.restore());
+}
+
+export function finishLayers(): void {
+  layerGen++;
+
+  if (boxRaf) {
+    cancelAnimationFrame(boxRaf);
+    boxRaf = 0;
+  }
+
+  timers.forEach((id) => window.clearTimeout(id));
+  timers.clear();
+
+  activeLayers.forEach(({ layer }, el) => {
+    layer.remove();
+    el.classList.remove('layered');
+  });
+  activeLayers.clear();
+
+  boxes.forEach(({ box }) => box.remove());
+  boxes.clear();
+
+  fadingBoxes.forEach((box) => box.remove());
+  fadingBoxes.clear();
+
+  activeChips.forEach((chip) => chip.remove());
+  activeChips.clear();
+
+  document.querySelectorAll('.layer, .tbox, .chip').forEach((n) => n.remove());
+  document
+    .querySelectorAll('.layered, .raw, .raw2, .typing, .notr')
+    .forEach((n) => n.classList.remove('layered', 'raw', 'raw2', 'typing', 'notr'));
+}

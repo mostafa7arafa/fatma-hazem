@@ -33,6 +33,16 @@ const { title, description, canvasHome = false } = Astro.props;
         } catch (e) {}
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         r.dataset.theme = t;
+        var isHome = r.dataset.canvasHome === 'true';
+        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var built = false;
+        try {
+          built = sessionStorage.getItem('fh-built') === '1';
+        } catch (e) {}
+        var force = new URLSearchParams(location.search).get('build') === 'force';
+        if (isHome && !reduced && (force || !built)) {
+          r.classList.add('prebuild', 'building', 'wire');
+        }
       })();
     </script>
     <link

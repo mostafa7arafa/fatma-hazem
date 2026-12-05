@@ -202,27 +202,88 @@ a.board:focus-visible {
   outline: none;
 }
 
-.unbuilt .face,
-.prebuild .face {
+body {
+  position: relative;
+  overflow-x: clip;
+}
+
+#cursors {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+html.wire .share {
+  color: #545b67;
+}
+
+[data-theme='dark'].wire .share {
+  color: var(--mute);
+}
+
+html.building .unbuilt .face,
+html.prebuild .face {
   clip-path: inset(0 100% 100% 0);
 }
 
-.prebuild .tag,
-.unbuilt .tag {
+html.prebuild .tag,
+html.building .unbuilt .tag {
   opacity: 0;
 }
 
-/* ---------- low-fi state: the wireframe ---------- */
-.lofi .sk:not(.on),
-.lofi .sk:not(.on) * {
-  visibility: hidden;
+html.prebuild main :is(.cap, figcaption, .step),
+html.prebuild main :is(.cap, figcaption, .step) * {
+  color: transparent !important;
+  text-decoration-color: transparent !important;
 }
 
-.lofi :is(ul, li) {
+/* ---------- low-fi state: the wireframe ---------- */
+html.building .lofi .sk:not(.on),
+html.building .lofi .sk:not(.on) :not(.layer):not(.layer *),
+html.building .sk.layered,
+html.building .sk.layered :not(.layer):not(.layer *) {
+  color: transparent !important;
+  text-decoration-color: transparent !important;
+}
+
+.sk.layered {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: inherit;
+  pointer-events: none;
+  z-index: 1;
+  text-decoration: none;
+  transition:
+    font-size calc(0.46s * var(--spd, 1)) var(--ease),
+    letter-spacing calc(0.46s * var(--spd, 1)) var(--ease),
+    line-height calc(0.46s * var(--spd, 1)) var(--ease),
+    font-weight calc(0.4s * var(--spd, 1)),
+    color calc(0.45s * var(--spd, 1));
+}
+
+.layer * {
+  transition:
+    font-size calc(0.46s * var(--spd, 1)) var(--ease),
+    letter-spacing calc(0.46s * var(--spd, 1)) var(--ease),
+    line-height calc(0.46s * var(--spd, 1)) var(--ease),
+    font-weight calc(0.4s * var(--spd, 1)),
+    color calc(0.45s * var(--spd, 1));
+}
+
+.layer.nowrap {
+  white-space: nowrap;
+}
+
+html.building .lofi :is(ul, li) {
   border-color: transparent !important;
 }
 
-.lofi .board.texted :is(ul, li) {
+html.building .lofi .board.texted :is(ul, li) {
   border-color: var(--hair) !important;
 }
 
@@ -230,21 +291,16 @@ a.board:focus-visible {
   transition: border-color 0.5s;
 }
 
-.lofi .media:not(.placed) img {
+html.building .lofi .media:not(.placed) img {
   opacity: 0;
 }
 
-.media img {
-  transition: opacity 0.5s var(--ease);
+html.building .media img {
+  transition: opacity calc(0.5s * var(--spd, 1)) var(--ease);
 }
 
-.sk.on,
-.filled .sk:not(.on) {
-  animation: pop 0.4s var(--ease);
-}
-
-.raw,
-.raw * {
+.layer.raw,
+.layer.raw * {
   font-family: 'Times New Roman', Times, serif !important;
   font-size: 16px !important;
   font-weight: 400 !important;
@@ -254,19 +310,9 @@ a.board:focus-visible {
   text-decoration-color: transparent !important;
 }
 
-.raw.raw2,
-.raw.raw2 * {
+.layer.raw.raw2,
+.layer.raw.raw2 * {
   font-family: var(--font-sans) !important;
-}
-
-.sk,
-.sk * {
-  transition:
-    font-size 0.46s var(--ease),
-    letter-spacing 0.46s var(--ease),
-    line-height 0.46s var(--ease),
-    font-weight 0.4s,
-    color 0.45s;
 }
 
 .notr,
@@ -297,17 +343,6 @@ a.board:focus-visible {
   to {
     opacity: 1;
   }
-}
-
-.typing::after {
-  content: '';
-  display: inline-block;
-  width: 2px;
-  height: 0.9em;
-  margin-left: 3px;
-  vertical-align: -0.08em;
-  background: var(--accent);
-  animation: blink 0.9s steps(1) infinite;
 }
 
 @keyframes blink {
@@ -473,8 +508,12 @@ a.board:focus-visible {
   height: 100%;
   object-fit: contain;
   padding: 5%;
+  transition: transform 0.8s var(--ease);
+}
+
+html.building .work img {
   transition:
-    opacity 0.5s var(--ease),
+    opacity calc(0.5s * var(--spd, 1)) var(--ease),
     transform 0.8s var(--ease);
 }
 
@@ -779,7 +818,7 @@ a.board:focus-visible {
   transition: background-color 0.5s;
 }
 
-.lofi.contact .face {
+html.building .lofi.contact .face {
   background: var(--board);
   color: var(--ink);
 }
@@ -826,45 +865,38 @@ a.board:focus-visible {
   position: absolute;
   left: 0;
   top: 0;
-  border: 1px solid var(--accent);
+  width: 0;
+  height: 0;
   pointer-events: none;
   transition: opacity 0.3s;
   z-index: 29;
 }
 
+.tbox u.e {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: 0 0;
+  text-decoration: none;
+}
+
 .tbox i {
   position: absolute;
+  left: -3px;
+  top: -3px;
   width: 6px;
   height: 6px;
   background: var(--board);
   border: 1px solid var(--accent);
 }
 
-.tbox i:nth-child(1) {
-  left: -3.5px;
-  top: -3.5px;
-}
-
-.tbox i:nth-child(2) {
-  right: -3.5px;
-  top: -3.5px;
-}
-
-.tbox i:nth-child(3) {
-  left: -3.5px;
-  bottom: -3.5px;
-}
-
-.tbox i:nth-child(4) {
-  right: -3.5px;
-  bottom: -3.5px;
-}
-
 .tbox span {
   position: absolute;
-  left: 50%;
-  top: calc(100% + 5px);
-  translate: -50% 0;
+  left: 0;
+  top: 0;
   background: var(--accent);
   color: #fff;
   font: 500 10.5px / 1.6 var(--font-sans);
@@ -872,6 +904,17 @@ a.board:focus-visible {
   border-radius: 3px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.tbox b.caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  background: var(--accent);
+  transform-origin: 0 0;
+  animation: blink 0.9s steps(1) infinite;
 }
 
 [data-theme='dark'] .tbox span {
@@ -963,6 +1006,7 @@ html.js .dock {
 .dock .count {
   font-variant-numeric: tabular-nums;
   color: var(--mute);
+  min-width: 126px;
 }
 
 .dock .count b {
@@ -990,6 +1034,12 @@ html.js .dock {
   padding: 6px 11px;
   border-radius: 7px;
   transition: background-color 0.15s;
+}
+
+#skip,
+#replay {
+  min-width: 66px;
+  text-align: center;
 }
 
 .dock .btn:hover {
@@ -1093,8 +1143,10 @@ html.js .dock {
   list-style: none;
   padding: 8px 12px 10px;
   display: grid;
+  grid-template-rows: repeat(4, 21px);
   gap: 5px;
-  min-height: 96px;
+  height: 117px;
+  overflow: hidden;
 }
 
 .log li {
@@ -1104,7 +1156,6 @@ html.js .dock {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  animation: pop 0.3s;
 }
 
 .log time {
