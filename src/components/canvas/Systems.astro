@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { site } from '../../data/site';
+import { accentStyle } from '../../lib/accent';
 import { withBase } from '../../lib/url';
 import Board from './Board.astro';
 
@@ -20,7 +21,8 @@ const items = site.systems.map((item) => {
   if (!screen) {
     throw new Error(`Systems item references invalid screen ${item.screen} for ${item.project}`);
   }
-  return { ...item, screenData: screen };
+  // Each artefact carries the colour of the project it comes from.
+  return { ...item, screenData: screen, style: accentStyle(project.data.accent, project.data.accentDark) };
 });
 
 const [first, second, third, fourth] = items;
@@ -32,7 +34,7 @@ const [first, second, third, fourth] = items;
     <p>Systems, not just screens: the colours, rules and components behind her work.</p>
   </div>
   <div class="sys">
-    <figure class="s-a">
+    <figure class="s-a has-p" style={first.style}>
       <Board tag={first.tag} href={withBase(`/work/${first.project}/`)} media class={first.screenData.plate ? 'plate' : undefined} stop>
         <Image
           src={first.screenData.src}
@@ -49,7 +51,7 @@ const [first, second, third, fourth] = items;
     </figure>
 
     <div class="col">
-      <figure class="s-b">
+      <figure class="s-b has-p" style={second.style}>
         <Board tag={second.tag} href={withBase(`/work/${second.project}/`)} media class={second.screenData.plate ? 'plate' : undefined}>
           <Image
             src={second.screenData.src}
@@ -65,7 +67,7 @@ const [first, second, third, fourth] = items;
         </figcaption>
       </figure>
 
-      <figure class="s-c">
+      <figure class="s-c has-p" style={third.style}>
         <Board tag={third.tag} href={withBase(`/work/${third.project}/`)} media class={third.screenData.plate ? 'plate' : undefined}>
           <Image
             src={third.screenData.src}
@@ -82,7 +84,7 @@ const [first, second, third, fourth] = items;
       </figure>
     </div>
 
-    <figure class="s-d">
+    <figure class="s-d has-p" style={fourth.style}>
       <Board tag={fourth.tag} href={withBase(`/work/${fourth.project}/`)} media class={fourth.screenData.plate ? 'plate' : undefined}>
         <Image
           src={fourth.screenData.src}

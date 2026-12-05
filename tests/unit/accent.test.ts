@@ -6,12 +6,16 @@ import { site } from '../../src/data/site';
 import {
   CASE_BASE,
   CASE_TINT,
+  HERO_AURA,
+  HOME_WASH,
   SURFACES,
   TEXT_MIN,
   UI_MIN,
   accentFor,
   caseCanvas,
   contrast,
+  heroAuraPeak,
+  homeWash,
   surfacesFor,
 } from '../../src/lib/accent';
 
@@ -28,7 +32,7 @@ const clients = site.experience.map((c) => ({ name: c.client, accent: c.accent, 
 const all = [...projects, ...clients];
 
 // Theme text tokens that must stay readable on a tinted case-page canvas.
-const MUTE = { light: '#626975', dark: '#959BA6' } as const;
+const MUTE = { light: '#5B626E', dark: '#959BA6' } as const;
 const INK = { light: '#111318', dark: '#ECEDF1' } as const;
 
 describe('project accents', () => {
@@ -115,5 +119,37 @@ describe('text link colours', () => {
         }
       });
     }
+  }
+});
+
+describe('home colour washes', () => {
+  const tokens = fs.readFileSync(path.resolve('src/styles/tokens.css'), 'utf-8');
+  const pct = (name: string): number[] =>
+    Array.from(tokens.matchAll(new RegExp(`--${name}:\\s*([\\d.]+)%`, 'g'))).map((m) => Number(m[1]) / 100);
+
+  it('tokens.css wash and aura strengths match the ones the contrast check uses', () => {
+    expect(pct('wash')).toEqual([HOME_WASH.light, HOME_WASH.dark, HOME_WASH.dark]);
+    expect(pct('aura')).toEqual([HERO_AURA.light.cool, HERO_AURA.dark.cool, HERO_AURA.dark.cool]);
+    expect(pct('aura-warm')).toEqual([HERO_AURA.light.warm, HERO_AURA.dark.warm, HERO_AURA.dark.warm]);
+    expect(tokens).toContain(`--canvas: ${SURFACES.light.canvas}`);
+    expect(tokens).toContain(`--mute: ${MUTE.light}`);
+    expect(tokens).toContain(`--mute: ${MUTE.dark}`);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    it(`muted text and frame labels (${theme}) keep AA on the hero aura peak`, () => {
+      const peak = heroAuraPeak(theme);
+      expect(contrast(MUTE[theme], peak), `mute on ${peak}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      expect(contrast(INK[theme], peak), `ink on ${peak}`).toBeGreaterThanOrEqual(TEXT_MIN);
+    });
+
+    it(`muted text (${theme}) keeps AA on every project's home wash peak`, () => {
+      const peaks = all.map((p) => ({ name: p.name, bg: homeWash(theme, accentFor(p.accent, p.accentDark)[theme].ui) }));
+      const worst = peaks.reduce((a, b) => (contrast(MUTE[theme], b.bg) < contrast(MUTE[theme], a.bg) ? b : a));
+      expect(contrast(MUTE[theme], worst.bg), `mute on ${worst.name} wash ${worst.bg}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      for (const p of peaks) {
+        expect(contrast(INK[theme], p.bg), `ink on ${p.name} wash`).toBeGreaterThanOrEqual(TEXT_MIN);
+      }
+    });
   }
 });

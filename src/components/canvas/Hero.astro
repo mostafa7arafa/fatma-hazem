@@ -1,5 +1,6 @@
 ---
-import { site } from '../../data/site';
+import { clientId, site } from '../../data/site';
+import { accentStyle } from '../../lib/accent';
 import { withBase } from '../../lib/url';
 import Board from './Board.astro';
 
@@ -32,9 +33,12 @@ const heroLead = hasSoftSuffix ? site.heroLine.slice(0, -softSuffix.length) : si
     <ul>
       {
         site.experience.map((item) => (
-          <li>
-            <span>{item.client === '34ML Careers' ? '34ML' : item.client}</span>
-            <span>{item.short}</span>
+          <li class="has-p" style={accentStyle(item.accent, item.accentDark)}>
+            <a href={`#${clientId(item.client)}`}>
+              <i class="sw" aria-hidden="true" />
+              <span>{item.client === '34ML Careers' ? '34ML' : item.client}</span>
+              <span>{item.short}</span>
+            </a>
           </li>
         ))
       }

@@ -124,8 +124,11 @@
   position: relative;
   overflow: hidden;
   height: 100%;
-  box-shadow: var(--shadow);
-  transition: background-color 0.35s;
+  /* A hairline ring keeps white boards crisp on the brighter canvas. */
+  box-shadow: 0 0 0 1px var(--board-ring), var(--shadow);
+  transition:
+    background-color 0.35s,
+    transform 0.12s var(--ease);
 }
 
 .media .face {
@@ -163,6 +166,25 @@
   height: 8px;
   background: var(--board);
   border: 1.5px solid var(--accent);
+  /* Handles spring out from their corners, one after another. */
+  transform: scale(0.55);
+  transition: transform 0.24s var(--spring);
+}
+
+.board .sel i:nth-child(2) {
+  transition-delay: 15ms;
+}
+
+.board .sel i:nth-child(3) {
+  transition-delay: 30ms;
+}
+
+.board .sel i:nth-child(4) {
+  transition-delay: 45ms;
+}
+
+:is(a.board:hover, a.board:focus-visible, .board.drawing) .sel i {
+  transform: none;
 }
 
 .board .sel i:nth-child(1) {
@@ -198,10 +220,24 @@
   border-radius: 4px;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.15s;
+  transform: translateY(6px) scale(0.94);
+  transform-origin: top center;
+  transition:
+    opacity 0.15s,
+    transform 0.26s var(--spring);
   z-index: 3;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+:is(a.board:hover, a.board:focus-visible) .dim,
+.board .dim.live {
+  transform: none;
+}
+
+/* Press: the frame gives a little under the click. */
+a.board:active .face {
+  transform: scale(0.993);
 }
 
 [data-theme='dark'] .board .dim {
@@ -293,11 +329,11 @@ html.building .has-p .board.drawing .tag > .layer:not(.raw) {
 
 /* The frame label's marker: a small dot in the project's colour. The label's
    padding is inherited by its typed overlay, so the build stays aligned. */
-:is(figure.has-p, .board.has-p, .has-p .case-title) .tag {
+:is(figure.has-p, .flow.has-p, .board.has-p, .has-p .case-title) .tag {
   padding-left: 11px;
 }
 
-:is(figure.has-p, .board.has-p, .has-p .case-title) .tag::before {
+:is(figure.has-p, .flow.has-p, .board.has-p, .has-p .case-title) .tag::before {
   content: '';
   position: absolute;
   left: 0;
@@ -474,6 +510,35 @@ html.building .media img {
   animation: pop 0.25s;
 }
 
+/* Colour chips: a fill style (the hero bloom) or a sampled swatch (the
+   eyedropper on an image drop). A small square shows the colour itself. */
+.chip.fill,
+.chip.swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.fill i,
+.chip.swatch i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.chip.swatch {
+  padding-left: 6px;
+  background: var(--board);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--hair), 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.chip.swatch i {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -490,6 +555,11 @@ html.building .media img {
 }
 
 /* ---------- cursors ---------- */
+/* After the build Fatma's cursor idles softly in the background. */
+.cur.idle > * {
+  opacity: 0.78;
+}
+
 .cur {
   position: absolute;
   left: 0;
@@ -552,6 +622,44 @@ html.building .media img {
   padding-bottom: 56px;
 }
 
+/* Hero aura: Fatma's ultramarine behind the Intro and a whisper of Research
+   coral behind Currently. Static radial gradients on the canvas; only their
+   opacity changes, when the build applies the colour styles. */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--edge) * -1) -96px;
+  z-index: -1;
+  pointer-events: none;
+  /* The lobes sit where the canvas shows: around the Intro's top-left corner
+     and down the right gutter beside Currently. */
+  background:
+    radial-gradient(52% 62% at 8% 16%, color-mix(in srgb, var(--accent) var(--aura), transparent) 18%, transparent),
+    radial-gradient(36% 58% at 100% 62%, color-mix(in srgb, #E25A3C var(--aura-warm), transparent) 12%, transparent);
+  transition: opacity 0.6s var(--ease);
+}
+
+/* The Intro carries Fatma's colour on its top edge (a layer, so it fades). */
+.intro .face::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+
+html.wire .hero::before,
+html.wire .intro .face::before {
+  opacity: 0;
+}
+
 .intro .face {
   padding: clamp(28px, 4vw, 64px);
   display: flex;
@@ -608,15 +716,45 @@ html.building .media img {
 }
 
 .now li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
   border-bottom: 1px solid var(--hair);
   font-size: 14px;
 }
 
+/* Each client row is a small colour index: a dot in the client's colour,
+   and the row glides to that client's work below. */
+.now li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.now li .sw {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: -3px;
+  border-radius: 50%;
+  background: var(--p);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.26s var(--spring);
+}
+
+html.wire .now li .sw {
+  opacity: 0;
+}
+
+.now li a:is(:hover, :focus-visible) .sw {
+  transform: scale(1.6);
+}
+
+.now li a:is(:hover, :focus-visible) span:first-of-type {
+  color: var(--p-ink);
+}
+
 .now li span:last-child {
+  margin-left: auto;
   color: var(--mute);
   text-align: right;
 }
@@ -646,9 +784,6 @@ html.building .work img {
     transform 0.8s var(--ease);
 }
 
-.work a.board:hover img {
-  transform: scale(1.025);
-}
 
 .w-a {
   grid-column: 1 / 8;
@@ -670,27 +805,6 @@ html.building .work img {
   grid-column: 1 / 9;
 }
 
-/* While a Selected work item is hovered or being built, a faint wash of its
-   colour settles behind the whole item (opacity only). */
-.work figure.has-p {
-  position: relative;
-  isolation: isolate;
-}
-
-.work figure.has-p::before {
-  content: '';
-  position: absolute;
-  inset: -28px -24px -24px;
-  background: color-mix(in srgb, var(--p) 7%, transparent);
-  opacity: 0;
-  transition: opacity 0.35s var(--ease);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.work figure.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before {
-  opacity: 1;
-}
 
 .work figcaption {
   margin-top: 46px;
@@ -834,8 +948,12 @@ html.building .cl .face img {
     transform 0.8s var(--ease);
 }
 
-.cl a.board:hover .face img {
-  transform: scale(1.02);
+/* Hover: the work leans in (scale) and, on fine pointers, drifts a few px
+   against the pointer (--px/--py from src/canvas/parallax.ts). */
+:is(.work, .cl) a.board:hover .face img {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.035);
+  transition-duration: 0.4s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .c-a {
@@ -938,6 +1056,69 @@ html.building .cl .logo {
   gap: 6px 20px;
   margin-top: 6px;
   font-size: 13.5px;
+}
+
+/* ---------- project washes ----------
+   Behind each client, case study, Systems artefact and the TAXICO process, a
+   faint radial field of the project's colour sits on the canvas. It breathes
+   in as the item scrolls through the viewport (scroll-driven, compositor
+   only) and shows while an item is hovered, focused or being drawn. The
+   gradient is static; only its opacity moves. Peak strength is --wash
+   (7% light, 11% dark), checked for AA in tests/unit/accent.test.ts. */
+:is(.cl, .work, .sys) figure.has-p,
+.flow.has-p {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.cl, .work, .sys) figure.has-p::before,
+.flow.has-p::before {
+  content: '';
+  position: absolute;
+  inset: -80px -56px -72px;
+  /* Full strength across the item itself, fading out over the canvas
+     around it, so the colour reads at the frame edges and caption. */
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--p) var(--wash), transparent) 55%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+
+:is(.cl, .work, .sys) figure.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before,
+.flow.has-p:has(a.board:hover, a.board:focus-visible, .board.drawing)::before {
+  opacity: 1;
+}
+
+@keyframes wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  32%,
+  68% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not(.building):not(.prebuild) :is(.cl, .work, .sys) figure.has-p::before,
+    html:not(.building):not(.prebuild) .flow.has-p::before {
+      /* Longhands: the minifier would fold a shorthand + timeline into one
+         `animation` that browsers reject. */
+      animation-name: wash;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+  }
 }
 
 /* ---------- more work ---------- */
@@ -1460,7 +1641,7 @@ html:root.has-p {
 }
 
 .has-p .case-title .face {
-  box-shadow: inset 0 3px 0 var(--p), var(--shadow);
+  box-shadow: inset 0 3px 0 var(--p), 0 0 0 1px var(--board-ring), var(--shadow);
 }
 
 .case-page {

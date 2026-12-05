@@ -1,6 +1,7 @@
 import { initHomeBuild } from './build';
 import { initDesignMode } from './inspector';
 import { drawNoodles } from './noodles';
+import { initParallax } from './parallax';
 import { buildRulers, syncRulerScroll } from './rulers';
 import { initNavigation } from './scroll';
 import { initTheme } from './theme';
@@ -17,6 +18,7 @@ export function initCanvas(): void {
   initNavigation();
   initTour();
   initHomeBuild();
+  initParallax();
 
   const updateLayoutDecor = (): void => {
     buildRulers();

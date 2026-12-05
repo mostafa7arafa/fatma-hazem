@@ -190,3 +190,8 @@ export const site: SiteData = {
     'Motion & interaction design',
   ],
 };
+
+/** Anchor id of a 34ML client on the home page, e.g. `client-premium-card`. */
+export function clientId(client: string): string {
+  return `client-${client.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}

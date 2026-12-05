@@ -22,15 +22,15 @@
       "canvas-light": {
         "role": "neutral",
         "displayName": "Canvas Light",
-        "canonical": "#ECEDF0",
+        "canonical": "#F2F3F6",
         "tonalRamp": [
           "#111318",
-          "#626975",
+          "#5B626E",
           "#868C97",
           "#B5BAC4",
           "#DCDFE4",
           "#E4E6EA",
-          "#ECEDF0",
+          "#F2F3F6",
           "#FFFFFF"
         ]
       },
@@ -56,7 +56,7 @@
         "tonalRamp": [
           "#DCDFE4",
           "#E4E6EA",
-          "#ECEDF0",
+          "#F2F3F6",
           "#F1F2F4",
           "#F7F8FA",
           "#FFFFFF"
@@ -185,7 +185,7 @@
       "refersTo": "artboard",
       "description": "Sharp-cornered canvas frame with top-left tag, 1.5px accent selection border, four 8x8px corner handles, and bottom action/dimension pill.",
       "html": "<a class=\"board media\" href=\"#\"><span class=\"tag\">Work / Ser El Sanaa</span><div class=\"face\"><div style=\"aspect-ratio:4/3;background:#F1F2F4\"></div></div><span class=\"sel\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span><span class=\"dim\" aria-hidden=\"true\">Open case study</span></a>",
-      "css": ".board{position:relative;display:block;font-family:'Geist Variable',Geist,system-ui,sans-serif}.board .tag{position:absolute;left:0;bottom:calc(100% + 7px);font-size:12px;color:#626975}.board .face{background:#FFFFFF;overflow:hidden;box-shadow:0 1px 2px rgba(16,18,23,.06)}.board .sel{position:absolute;inset:-1px;border:1.5px solid #3346F0;opacity:0;pointer-events:none;transition:opacity .15s}.board .sel i{position:absolute;width:8px;height:8px;background:#FFFFFF;border:1.5px solid #3346F0}.board .dim{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;background:#3346F0;color:#fff;font-size:11.5px;font-weight:500;padding:2px 7px;border-radius:4px;opacity:0;transition:opacity .15s}.board:hover .sel,.board:hover .dim{opacity:1}.board:hover .tag{color:#3346F0}"
+      "css": ".board{position:relative;display:block;font-family:'Geist Variable',Geist,system-ui,sans-serif}.board .tag{position:absolute;left:0;bottom:calc(100% + 7px);font-size:12px;color:#5B626E}.board .face{background:#FFFFFF;overflow:hidden;box-shadow:0 1px 2px rgba(16,18,23,.06)}.board .sel{position:absolute;inset:-1px;border:1.5px solid #3346F0;opacity:0;pointer-events:none;transition:opacity .15s}.board .sel i{position:absolute;width:8px;height:8px;background:#FFFFFF;border:1.5px solid #3346F0}.board .dim{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;background:#3346F0;color:#fff;font-size:11.5px;font-weight:500;padding:2px 7px;border-radius:4px;opacity:0;transition:opacity .15s}.board:hover .sel,.board:hover .dim{opacity:1}.board:hover .tag{color:#3346F0}"
     },
     {
       "name": "File Bar",
@@ -193,7 +193,7 @@
       "refersTo": "file-bar",
       "description": "Sticky 52px Figma-style file header with translucent blur, section links, and ultramarine primary CTA.",
       "html": "<header class=\"bar\"><a class=\"file\" href=\"#\"><b>Fatma Hazem</b><span class=\"mute\">/ Portfolio 2026</span></a><nav><a href=\"#work\">Work</a><a href=\"#process\">Process</a><a href=\"#about\">About</a></nav><a class=\"share\" href=\"#contact\">Get in touch</a></header>",
-      "css": ".bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid #DCDFE4;font-family:'Geist Variable',Geist,system-ui,sans-serif;font-size:13.5px;color:#111318}.bar nav{display:flex;gap:22px}.bar nav a,.bar .mute{color:#626975;text-decoration:none}.bar .share{background:#3346F0;color:#fff;font-weight:550;padding:7px 14px;border-radius:7px;text-decoration:none}"
+      "css": ".bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid #DCDFE4;font-family:'Geist Variable',Geist,system-ui,sans-serif;font-size:13.5px;color:#111318}.bar nav{display:flex;gap:22px}.bar nav a,.bar .mute{color:#5B626E;text-decoration:none}.bar .share{background:#3346F0;color:#fff;font-weight:550;padding:7px 14px;border-radius:7px;text-decoration:none}"
     },
     {
       "name": "Dock",
@@ -208,7 +208,7 @@
     "northStar": "The Page Designs Itself",
     "overview": "**Creative North Star: \"The Page Designs Itself\"**\n\nThe portfolio is a calm, Figma-like design canvas where every section sits inside crisp artboards over a dot-grid workspace. On a first visit, five named cursors replay Fatma's own design process in reading order — drawing empty frames, dragging real project files into place, typing raw text, and styling it up into Geist — while an auto tour glides down the page. Without JavaScript or under `prefers-reduced-motion: reduce`, the complete finished page renders immediately with zero layout shift.",
     "keyCharacteristics": [
-      "Light-first dot-grid canvas (#ECEDF0, #FFFFFF boards) with a dark theme (#131418, #1C1E23 boards) that keeps light plates (#F1F2F4) under project imagery.",
+      "Light-first dot-grid canvas (#F2F3F6, #FFFFFF boards) with a dark theme (#131418, #1C1E23 boards) that keeps light plates (#F1F2F4) under project imagery.",
       "Single accent (#3346F0 light, #8392FF dark) plus five named cursor colours reserved for cursors, chips, dots, and build-log badges.",
       "Single typeface: self-hosted Geist Variable, with Times New Roman 16px used only for the raw unstyled layer during live typing.",
       "Zero layout shift: real text stays in the DOM and accessibility tree while an aria-hidden overlay animates on top.",

@@ -21,7 +21,7 @@ export type Rgb = [number, number, number];
 
 /** Theme surfaces (src/styles/tokens.css). */
 export const SURFACES = {
-  light: { canvas: '#ECEDF0', board: '#FFFFFF' },
+  light: { canvas: '#F2F3F6', board: '#FFFFFF' },
   dark: { canvas: '#131418', board: '#1C1E23' },
 } as const;
 
@@ -36,6 +36,31 @@ export const CASE_BASE = { light: '#F9F9FB', dark: '#131418' } as const;
 /** The tinted case-page canvas for a UI colour. */
 export function caseCanvas(theme: 'light' | 'dark', ui: string): string {
   return mix(ui, CASE_BASE[theme], CASE_TINT[theme]);
+}
+
+/**
+ * Home-page colour washes (tokens.css --wash, --aura, --aura-warm): radial
+ * fields of a colour over the canvas. These are their peaks, the darkest
+ * (light theme) or brightest (dark theme) point a caption or frame label can
+ * sit on. Keep in step with tokens.css.
+ */
+export const HOME_WASH = { light: 0.07, dark: 0.11 } as const;
+export const HERO_AURA = {
+  light: { accent: '#3346F0', cool: 0.09, warm: 0.045 },
+  dark: { accent: '#8392FF', cool: 0.14, warm: 0.07 },
+} as const;
+/** Research cursor coral, the hero aura's warm lobe. */
+export const AURA_WARM = '#E25A3C';
+
+/** A project's wash peak on the home canvas. */
+export function homeWash(theme: 'light' | 'dark', ui: string): string {
+  return mix(ui, SURFACES[theme].canvas, HOME_WASH[theme]);
+}
+
+/** The hero aura where both lobes overlap at full strength (worst case). */
+export function heroAuraPeak(theme: 'light' | 'dark'): string {
+  const a = HERO_AURA[theme];
+  return mix(AURA_WARM, mix(a.accent, SURFACES[theme].canvas, a.cool), a.warm);
 }
 
 export const UI_MIN = 3;
@@ -87,7 +112,7 @@ export function mix(a: string, b: string, t: number): string {
 /** Surfaces a colour must hold its contrast against, per theme. */
 export function surfacesFor(theme: 'light' | 'dark', ui: string): string[] {
   const s = SURFACES[theme];
-  return [s.canvas, s.board, caseCanvas(theme, ui)];
+  return [s.canvas, s.board, caseCanvas(theme, ui), homeWash(theme, ui)];
 }
 
 /**
@@ -123,7 +148,14 @@ function onColour(ui: string): string {
 
 function forTheme(hex: string, theme: 'light' | 'dark'): ThemeAccent {
   const s = SURFACES[theme];
-  let ui = ensure(hex, [s.canvas, s.board, caseCanvas(theme, hex)], UI_MIN, theme);
+  // The tinted surfaces are made from the UI colour itself, so deepening it
+  // moves them too: walk until it clears the surfaces it produces.
+  let ui = rgbToHex(hexToRgb(hex));
+  for (let i = 0; i < 8; i++) {
+    const next = ensure(ui, [s.canvas, s.board, caseCanvas(theme, ui), homeWash(theme, ui)], UI_MIN, theme);
+    if (next === ui) break;
+    ui = next;
+  }
   // The pill label sits on the UI colour: if neither ink reaches AA, deepen
   // (light) or lift (dark) the UI colour until the paired ink does.
   const pillInk = theme === 'light' ? INK_DARK : INK_LIGHT;

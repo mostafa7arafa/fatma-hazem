@@ -251,44 +251,82 @@ function fill(sec: HTMLElement): void {
   sec.dataset.built = '1';
 }
 
+let idleWanted = false;
+let idleBound = false;
+let lastVisitorMove = -Infinity;
+/** The idle cursor holds still while the visitor's own pointer is moving. */
+const VISITOR_STILL_MS = 5000;
+
 function stopIdle(): void {
+  idleWanted = false;
   if (idleTimer) {
     window.clearTimeout(idleTimer);
     idleTimer = 0;
   }
+  cursors?.Fatma.el.classList.remove('idle');
 }
 
+function bindIdleListeners(): void {
+  if (idleBound) return;
+  idleBound = true;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'touch') lastVisitorMove = performance.now();
+    },
+    { passive: true },
+  );
+  // A hidden tab sleeps; the cursor picks up again when the visitor is back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    } else if (idleWanted && !idleTimer) {
+      idleTimer = window.setTimeout(idleHop, 1200);
+    }
+  });
+}
+
+/**
+ * After the build, Fatma's cursor drifts politely between frames: softer
+ * (.cur.idle), paused while the visitor moves their own pointer, in Design
+ * mode, during a tour, and while the tab is hidden.
+ */
 function startIdle(): void {
   stopIdle();
   if (isReducedMotion()) return;
   const c = ensureCursors();
   if (!c) return;
-  const me = c.Fatma;
+  bindIdleListeners();
+  idleWanted = true;
+  c.Fatma.el.classList.add('idle');
+  idleHop();
+}
 
-  const hop = (): void => {
-    if (
-      !me.busy &&
-      !document.documentElement.classList.contains('building') &&
-      !isTourActive()
-    ) {
-      const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
-        .map((el) => docRect(el))
-        .filter(
-          (r) =>
-            r.y + r.h > window.scrollY + 80 && r.y < window.scrollY + window.innerHeight - 120,
-        );
-      if (stops.length > 0) {
-        const r = stops[Math.floor(Math.random() * stops.length)];
-        const x = r.x + r.w * (0.2 + Math.random() * 0.6);
-        const y =
-          Math.max(r.y, window.scrollY + 90) +
-          Math.min(r.h, window.innerHeight * 0.6) * (0.2 + Math.random() * 0.6);
-        void moveTo(me, x, y, 1500);
-      }
+function idleHop(): void {
+  idleTimer = 0;
+  if (!idleWanted || document.hidden || !cursors) return;
+  const me = cursors.Fatma;
+  const root = document.documentElement.classList;
+  const sinceMove = performance.now() - lastVisitorMove;
+  const still = sinceMove >= VISITOR_STILL_MS;
+  if (still && !me.busy && !root.contains('building') && !root.contains('design') && !isTourActive()) {
+    const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
+      .map((el) => docRect(el))
+      .filter(
+        (r) => r.y + r.h > window.scrollY + 80 && r.y < window.scrollY + window.innerHeight - 120,
+      );
+    if (stops.length > 0) {
+      const r = stops[Math.floor(Math.random() * stops.length)];
+      const x = r.x + r.w * (0.2 + Math.random() * 0.6);
+      const y =
+        Math.max(r.y, window.scrollY + 90) +
+        Math.min(r.h, window.innerHeight * 0.6) * (0.2 + Math.random() * 0.6);
+      void moveTo(me, x, y, 1500 + Math.random() * 400);
     }
-    idleTimer = window.setTimeout(hop, 2800 + Math.random() * 1800);
-  };
-  hop();
+  }
+  const next = still ? 2800 + Math.random() * 1800 : VISITOR_STILL_MS - sinceMove + 100;
+  idleTimer = window.setTimeout(idleHop, next);
 }
 
 const tagTyping = new Map<HTMLElement, Promise<void>>();
@@ -452,6 +490,67 @@ async function writeText(
   await Promise.all([headsP, restP]);
 }
 
+/** Runs fn after ms unless the build is reset first (prepare/finishBuild clear timers). */
+function later(ms: number, fn: () => void): void {
+  const tid = window.setTimeout(() => {
+    timers.delete(tid);
+    fn();
+  }, Math.max(0, ms));
+  timers.add(tid);
+}
+
+/**
+ * Wireframe to hi-fi: UI clicks the Intro's top edge, a fill-style chip
+ * names Fatma's ultramarine, and html.wire comes off so the hero aura, the
+ * Intro's top edge, the client dots and the CTA bloom in (opacity only).
+ */
+async function bloomColour(c: Cursor, intro: HTMLElement, id: number): Promise<void> {
+  const root = document.documentElement;
+  const face = intro.querySelector<HTMLElement>('.face');
+  const layer = document.getElementById('cursors');
+  if (!face || !layer) {
+    root.classList.remove('wire');
+    return;
+  }
+  const r = docRect(face);
+  const x = r.x + r.w - Math.min(72, r.w * 0.2);
+  const y = r.y + 14;
+  c.busy = true;
+  await moveTo(c, x, y, 520 * currentSpeed);
+  if (!alive(id)) return;
+
+  const arrow = c.el.querySelector('svg');
+  if (arrow && typeof arrow.animate === 'function') {
+    arrow.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.86)' }, { transform: 'scale(1)' }], {
+      duration: Math.max(1, 160 * currentSpeed),
+      easing: 'ease-out',
+    });
+  }
+
+  const chip = document.createElement('div');
+  chip.className = 'chip fill';
+  chip.style.background = c.color;
+  chip.style.color = cursorInk(c.name);
+  const sw = document.createElement('i');
+  sw.style.background = '#3346F0';
+  chip.append(sw, 'Fill · #3346F0 Ultramarine');
+  // To the left of the cursor, so it stays over the board.
+  chip.style.transform = `translate(${x - 10}px,${y + 8}px) translateX(-100%)`;
+  layer.appendChild(chip);
+
+  log(c, 'applied the colour styles');
+  root.classList.remove('wire');
+
+  later(1100 * currentSpeed, () => {
+    chip.style.opacity = '0';
+    later(380 * currentSpeed, () => chip.remove());
+  });
+  await wait(260 * currentSpeed);
+  if (!alive(id)) return;
+  c.busy = false;
+  park(c, 700);
+}
+
 async function buildHero(id: number): Promise<void> {
   const hero = document.querySelector<HTMLElement>('.hero');
   const intro = document.querySelector<HTMLElement>('.intro');
@@ -545,9 +644,9 @@ async function buildHero(id: number): Promise<void> {
   await settleTags(hero);
   if (!alive(id)) return;
 
-  document.documentElement.classList.remove('wire');
+  await bloomColour(ui, intro, id);
+  if (!alive(id)) return;
   fill(hero);
-  log(me, 'applied the colour styles');
   tick();
 
   await moveTo(me, hr.x + hr.w * 0.92, hr.y + hr.h * 0.4, 700 * currentSpeed);

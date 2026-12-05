@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { site } from '../../data/site';
+import { accentStyle } from '../../lib/accent';
 import { withBase } from '../../lib/url';
 import Board from './Board.astro';
 
@@ -19,7 +20,11 @@ const { taxico } = Astro.props;
       How she works, shown on TAXICO: understand people first, then shape the flow, then the pixels.
     </p>
   </div>
-  <div class="flow" id="flow">
+  <div
+    class="flow has-p"
+    id="flow"
+    style={accentStyle(taxico.data.accent, taxico.data.accentDark)}
+  >
     <svg id="noodles" aria-hidden="true"></svg>
     {
       site.processSteps.map((step, i) => {
