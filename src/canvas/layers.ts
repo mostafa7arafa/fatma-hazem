@@ -12,6 +12,8 @@ interface TrackedBox {
   target: HTMLElement;
   pill: HTMLSpanElement;
   caret: HTMLElement;
+  /** In edit mode (typing, until its style is applied) the caret shows. */
+  editing: boolean;
 }
 
 let layerGen = 0;
@@ -65,11 +67,57 @@ function docRect(el: Element): { x: number; y: number; w: number; h: number } {
   };
 }
 
-function measureTarget(target: HTMLElement): {
+/**
+ * Where the text caret goes: right after the last typed character, on the last
+ * line, as tall as that line's glyph box. Uses the last client rect of a
+ * collapsed range at the end of the last non-empty text node; if that range
+ * sits at a line break (no rect, or a zero-height one) it falls back to the
+ * last character's own rect. With no text yet, a zero-width space is measured
+ * where the first character will land, so the caret has the line's real size
+ * from its first frame instead of a default.
+ */
+function caretRect(target: HTMLElement): DOMRect | null {
+  const nodes = textNodes(target);
+  let last: Text | null = null;
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].data.length > 0) {
+      last = nodes[i];
+      break;
+    }
+  }
+  const rg = document.createRange();
+  if (last) {
+    const len = last.data.length;
+    rg.setStart(last, len);
+    rg.collapse(true);
+    const rects = rg.getClientRects();
+    const end = rects[rects.length - 1];
+    if (end && end.height > 0) return new DOMRect(end.right, end.top, 0, end.height);
+    rg.setStart(last, len - 1);
+    rg.setEnd(last, len);
+    const chars = rg.getClientRects();
+    const ch = chars[chars.length - 1];
+    if (ch && ch.height > 0) return new DOMRect(ch.right, ch.top, 0, ch.height);
+    return null;
+  }
+  const probe = document.createTextNode('\u200b');
+  const first = nodes[0];
+  if (first?.parentNode) first.parentNode.insertBefore(probe, first);
+  else target.appendChild(probe);
+  rg.setStart(probe, probe.data.length);
+  rg.collapse(true);
+  const rects = rg.getClientRects();
+  const at = rects[rects.length - 1];
+  probe.remove();
+  return at && at.height > 0 ? new DOMRect(at.right, at.top, 0, at.height) : null;
+}
+
+function measureTarget(
+  target: HTMLElement,
+  editing: boolean,
+): {
   r: DOMRect;
-  caretX: number;
-  caretY: number;
-  caretH: number;
+  caret: { x: number; y: number; h: number } | null;
 } {
   const rg = document.createRange();
   rg.selectNodeContents(target);
@@ -81,37 +129,22 @@ function measureTarget(target: HTMLElement): {
       er.left + parseFloat(cs.paddingLeft),
       er.top + parseFloat(cs.paddingTop),
       2,
-      22,
+      parseFloat(cs.lineHeight) || 22,
     );
   }
 
-  let caretX = r.right + 2;
-  let caretY = r.top + 2;
-  let caretH = Math.min(r.height, 18);
-
-  if (target.classList.contains('typing')) {
-    const nodes = textNodes(target);
-    let lastNonEmpty: Text | null = null;
-    for (let i = nodes.length - 1; i >= 0; i--) {
-      if (nodes[i].data.length > 0) {
-        lastNonEmpty = nodes[i];
-        break;
-      }
-    }
-    if (lastNonEmpty) {
-      const cr = document.createRange();
-      cr.setStart(lastNonEmpty, lastNonEmpty.data.length);
-      cr.collapse(true);
-      const rect = cr.getBoundingClientRect();
-      if (rect.height > 0) {
-        caretX = rect.right + 2;
-        caretY = rect.top + rect.height * 0.08;
-        caretH = rect.height * 0.84;
-      }
+  let caret: { x: number; y: number; h: number } | null = null;
+  if (editing) {
+    const c = caretRect(target);
+    if (c) {
+      caret = { x: c.x, y: c.y + c.height * 0.08, h: c.height * 0.84 };
+    } else {
+      // Nothing measurable: start of the content box, one line tall.
+      caret = { x: r.left, y: r.top, h: r.height };
     }
   }
 
-  return { r, caretX, caretY, caretH };
+  return { r, caret };
 }
 
 /** Snap a CSS pixel value to the device pixel grid so the 1px outline stays crisp. */
@@ -130,13 +163,13 @@ function snap(v: number): number {
 type BoxMeasure = ReturnType<typeof measureTarget>;
 
 function positionBox(entry: TrackedBox): void {
-  writeBox(entry, measureTarget(entry.target));
+  writeBox(entry, measureTarget(entry.target, entry.editing));
 }
 
 /** Write-only: applies a measurement to the box without reading layout. */
 function writeBox(entry: TrackedBox, m: BoxMeasure): void {
-  const { box, target, pill, caret } = entry;
-  const { r, caretX, caretY, caretH } = m;
+  const { box, pill, caret } = entry;
+  const { r } = m;
 
   const left = snap(r.left + window.scrollX - 3);
   const top = snap(r.top + window.scrollY - 2);
@@ -153,15 +186,17 @@ function writeBox(entry: TrackedBox, m: BoxMeasure): void {
     pill.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
   }
 
-  if (target.classList.contains('typing')) {
+  if (m.caret) {
     // Children are laid out from the padding box, 1px inside the border.
-    const cx = snap(caretX + window.scrollX) - left - 1;
-    const cy = snap(caretY + window.scrollY) - top - 1;
-    caret.style.opacity = '1';
-    caret.style.height = `${snap(Math.max(8, caretH))}px`;
+    const cx = snap(m.caret.x + window.scrollX) - left - 1;
+    const cy = snap(m.caret.y + window.scrollY) - top - 1;
+    caret.style.height = `${snap(Math.max(2, m.caret.h))}px`;
     caret.style.transform = `translate(${cx}px,${cy}px)`;
+    // visibility, not opacity: the blink animation owns opacity and would
+    // override an inline value, leaving the caret stranded once editing ends.
+    caret.style.visibility = 'visible';
   } else {
-    caret.style.opacity = '0';
+    caret.style.visibility = 'hidden';
   }
 }
 
@@ -182,7 +217,9 @@ function loopBoxes(): void {
     // instead of a read/write pair per box.
     const measured: [TrackedBox, BoxMeasure][] = [];
     boxes.forEach((entry) => {
-      if (entry.target.isConnected) measured.push([entry, measureTarget(entry.target)]);
+      if (entry.target.isConnected) {
+        measured.push([entry, measureTarget(entry.target, entry.editing)]);
+      }
     });
     for (const [entry, m] of measured) writeBox(entry, m);
     boxRaf = boxes.size ? requestAnimationFrame(step) : 0;
@@ -204,7 +241,7 @@ function boxOn(el: HTMLElement, target: HTMLElement, dims: boolean): void {
   const pill = box.querySelector<HTMLSpanElement>('span')!;
   const caret = box.querySelector<HTMLElement>('b.caret')!;
 
-  const entry: TrackedBox = { box, target, pill, caret };
+  const entry: TrackedBox = { box, target, pill, caret, editing: true };
   positionBox(entry);
   cursorsLayer.appendChild(box);
   boxes.set(el, entry);
@@ -373,7 +410,10 @@ export async function styleLayers(
 
   // Step 1: font swap (Times -> Geist). font-family cannot transition, so the text
   // width jumps now: re-measure in this task or the box paints one frame late.
+  // Applying a style ends edit mode, as in Figma: the caret goes, the box stays.
   entries.forEach(({ el, rec }) => {
+    const entry = boxes.get(el);
+    if (entry) entry.editing = false;
     rec.layer.classList.add('raw2');
     syncBox(el);
   });

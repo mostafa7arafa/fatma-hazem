@@ -404,3 +404,154 @@ test('every text in main is typed before it becomes visible', async ({ page }) =
   });
   expect(popped, 'text that appeared without being typed').toEqual([]);
 });
+
+interface CaretReport {
+  frames: number;
+  checked: number;
+  firstShown: number;
+  styled: number;
+  /** Visible carets away from the end of their typed text. */
+  off: string[];
+  /** Visible carets left in a box whose layer is already being styled. */
+  stranded: string[];
+  state: string | undefined;
+}
+
+/**
+ * Samples every animation frame of a build: for each visible text box, finds the
+ * overlay it tracks and compares its caret with the end of that overlay's text
+ * (the last client rect of a collapsed range at the end of the last text node,
+ * or where the first character will land while nothing is typed yet).
+ */
+async function sampleCarets(page: Page): Promise<CaretReport> {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./?speed=0.25&build=force');
+  return page.evaluate(
+    () =>
+      new Promise<CaretReport>((resolve) => {
+        const report: CaretReport = {
+          frames: 0,
+          checked: 0,
+          firstShown: 0,
+          styled: 0,
+          off: [],
+          stranded: [],
+          state: undefined,
+        };
+        const seen = new WeakSet<Element>();
+        const texts = (root: Node): Text[] => {
+          const out: Text[] = [];
+          const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) out.push(w.currentNode as Text);
+          return out;
+        };
+        const lastRect = (rg: Range): DOMRect | null => {
+          const rs = rg.getClientRects();
+          const r = rs[rs.length - 1];
+          return r && r.height > 0 ? r : null;
+        };
+        // Where the caret belongs: x and the glyph box's vertical extent.
+        const textEnd = (layer: Element): { x: number; top: number; bottom: number } | null => {
+          const nodes = texts(layer);
+          const last = [...nodes].reverse().find((n) => n.data.length > 0);
+          const rg = document.createRange();
+          if (last) {
+            rg.setStart(last, last.data.length);
+            rg.collapse(true);
+            let r = lastRect(rg);
+            if (r) return { x: r.right, top: r.top, bottom: r.bottom };
+            // At a line break: the last character's own rect.
+            rg.setStart(last, last.data.length - 1);
+            r = lastRect(rg);
+            return r ? { x: r.right, top: r.top, bottom: r.bottom } : null;
+          }
+          const probe = document.createTextNode('​');
+          if (nodes[0]?.parentNode) nodes[0].parentNode.insertBefore(probe, nodes[0]);
+          else layer.appendChild(probe);
+          rg.setStart(probe, 1);
+          rg.collapse(true);
+          const r = lastRect(rg);
+          probe.remove();
+          return r ? { x: r.right, top: r.top, bottom: r.bottom } : null;
+        };
+        const overlap = (a: DOMRect, b: DOMRect): number =>
+          Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+          Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+        const sample = (): void => {
+          report.frames++;
+          const layers = Array.from(document.querySelectorAll<HTMLElement>('.layer')).map((layer) => {
+            const rg = document.createRange();
+            rg.selectNodeContents(layer);
+            let r = rg.getBoundingClientRect();
+            if (!r.width || !r.height) {
+              const end = textEnd(layer);
+              r = end ? new DOMRect(end.x - 1, end.top, 2, end.bottom - end.top) : layer.getBoundingClientRect();
+            }
+            return { layer, r };
+          });
+          document.querySelectorAll<HTMLElement>('.tbox').forEach((box) => {
+            if (box.style.opacity === '0') return; // fading out
+            const caret = box.querySelector<HTMLElement>('b.caret');
+            if (!caret || getComputedStyle(caret).visibility === 'hidden' || !caret.checkVisibility()) return;
+            const br = box.getBoundingClientRect();
+            let owner: (typeof layers)[number] | null = null;
+            for (const l of layers) {
+              if (overlap(br, l.r) > (owner ? overlap(br, owner.r) : 0)) owner = l;
+            }
+            if (!owner) return;
+            const first = !seen.has(caret);
+            seen.add(caret);
+            const cls = owner.layer.classList;
+            const label = (owner.layer.textContent ?? '').trim().slice(0, 30);
+            const cr = caret.getBoundingClientRect();
+            const styled = cls.contains('raw2') || !cls.contains('raw');
+            if (styled) {
+              report.styled++;
+              if (report.stranded.length < 20) {
+                report.stranded.push(`"${label}" caret at ${cr.left.toFixed(1)},${cr.top.toFixed(1)}`);
+              }
+            }
+            const end = textEnd(owner.layer);
+            if (!end) return;
+            report.checked++;
+            if (first) report.firstShown++;
+            const dx = cr.left - end.x;
+            const dy = (cr.top + cr.bottom) / 2 - (end.top + end.bottom) / 2;
+            if ((Math.abs(dx) > 2 || Math.abs(dy) > 2) && report.off.length < 20) {
+              report.off.push(
+                `"${label}"${first ? ' (first frame)' : ''}${styled ? ' (styled)' : ''}: dx ${dx.toFixed(1)}, dy ${dy.toFixed(1)}, h ${cr.height.toFixed(1)}`,
+              );
+            }
+          });
+        };
+
+        const started = performance.now();
+        const tick = (): void => {
+          sample();
+          report.state = (window as CanvasWindow).__canvas?.state;
+          if (report.state === 'done' || performance.now() - started > 50_000) resolve(report);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+test('the caret sits at the end of the typed text from its first frame', async ({ page }) => {
+  test.setTimeout(60_000);
+  const report = await sampleCarets(page);
+  expect(report.state).toBe('done');
+  expect(report.checked).toBeGreaterThan(50);
+  expect(report.firstShown).toBeGreaterThan(5);
+  expect(report.off, 'carets away from the end of the typed text').toEqual([]);
+});
+
+test('no caret is left behind once a text layer is styled', async ({ page }) => {
+  test.setTimeout(60_000);
+  const report = await sampleCarets(page);
+  expect(report.state).toBe('done');
+  expect(report.frames).toBeGreaterThan(100);
+  expect(report.stranded, 'visible carets in boxes whose text is being styled').toEqual([]);
+  expect(report.off, 'visible carets away from the end of the text').toEqual([]);
+});
