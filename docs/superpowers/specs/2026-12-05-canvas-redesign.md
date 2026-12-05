@@ -20,12 +20,12 @@ Fatma loves sites where the page builds itself (avivashishta.com/lab/agents-at-w
 
 Order, top to bottom (all copy from the prototype, all facts from `PRODUCT.md` / `src/data/site.ts` / the project files):
 
-1. **File bar** (sticky): "Fatma Hazem / Portfolio 2026", links Work · Process · About, primary button "Get in touch".
+1. **File bar** (sticky): "Fatma Hazem / Portfolio 2026", links Work (lands on Client work at 34ML) · Process · About, primary button "Get in touch".
 2. **Hero:** Intro artboard (headline, role + city, Email / LinkedIn / Behance / CV) and a "Currently" artboard (34ML role since Oct 2024, five client rows, education line).
-3. **Selected work:** 5 featured projects as media boards on a 12-column staggered grid, each with title, type label (e.g. "E-commerce, team"), and summary. Each links to its case study.
-4. **Process:** four TAXICO artefacts (personas, user flow, sketches, final screens) linked by prototype arrows (SVG noodles).
-5. **Systems:** Ser El Sanaa design system, Book Store 60/30/10, Eduplex principles, Eduplex palette, each with a caption.
-6. **At 34ML:** the five client rows (name, what she did, live link where public).
+3. **Client work at 34ML:** the five clients as the lead work section (covers, logo, what she did, live link where public). Comes first, right after the hero (decision: Fatma, 2026-12-05).
+4. **Selected work:** 5 featured projects as media boards on a 12-column staggered grid, each with title, type label (e.g. "E-commerce, team"), and summary. Each links to its case study.
+5. **Process:** four TAXICO artefacts (personas, user flow, sketches, final screens) linked by prototype arrows (SVG noodles).
+6. **Systems:** Ser El Sanaa design system, Book Store 60/30/10, Eduplex principles, Eduplex palette, each with a caption.
 7. **More work:** the six non-featured projects, small media boards linking to Behance.
 8. **About:** bio, Education, Tools, Skills.
 9. **Contact:** the blue board with the big email, LinkedIn, Behance, Download CV, © line.

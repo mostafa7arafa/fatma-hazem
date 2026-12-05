@@ -152,3 +152,26 @@ for (const theme of ['light', 'dark'] as const) {
     ).toEqual([]);
   });
 }
+
+test('34ML client work leads: it comes right after the hero, then Selected work', async ({
+  page,
+}) => {
+  await page.addInitScript(() => sessionStorage.setItem('fh-built', '1'));
+  await page.goto('./');
+
+  const order = await page
+    .locator('main > section')
+    .evaluateAll((els) => els.map((el) => (el.classList.contains('hero') ? 'hero' : el.id)));
+  expect(order.slice(0, 3)).toEqual(['hero', 'clients', 'work']);
+  expect(order.slice(3)).toEqual(['process', 'systems', 'more-work', 'about', 'contact']);
+
+  await expect(page.locator('#clients .cap h2')).toHaveText('Client work at 34ML');
+  await expect(page.locator('#work .cap h2')).toHaveText('Selected work');
+
+  // The bar's Work link lands on the 34ML section, the first work.
+  await expect(page.locator('.bar nav a', { hasText: 'Work' })).toHaveAttribute(
+    'href',
+    '/fatma-hazem/#clients',
+  );
+  await expect(page.locator('.bar nav a')).toHaveText(['Work', 'Process', 'About']);
+});

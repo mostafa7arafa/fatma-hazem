@@ -33,6 +33,7 @@ A designer obsessed with the craft, who also has a Computer Science and AI degre
 ## Brand Commitments
 - Canvas direction ("the page designs itself", approved 2026-12-05): a calm Figma-like dot-grid canvas with crisp artboards, light and dark themes (keeping light image plates in dark mode), ultramarine `#3346F0` accent, and `Geist Variable` typography. On a first visit, named cursors replay Fatma's own design process in reading order while an auto tour glides down the page.
 - Inspired by Fatma's three references for pages that build themselves: `avivashishta.com/lab/agents-at-work`, `brandon-ta.com/styles/studio`, and `califa.github.io/swarm-site`.
+- Her 34ML client work is the lead work on the home page: its section ("Client work at 34ML") comes first, right after the hero, followed by Selected work (her case studies), and the bar's Work link lands on it (decision: Fatma, 2026-12-05).
 - Supersedes the rejected v1 visual direction (which was cut as hard on the eyes and generic).
 
 ## Evidence on Hand
