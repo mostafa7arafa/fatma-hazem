@@ -212,11 +212,18 @@ function renderLog(): void {
   ol.replaceChildren(...rows);
 }
 
+/** Elapsed build time as mm:ss.s (e.g. 03:31.8). */
+export function logTime(ms: number): string {
+  const tenths = Math.max(0, Math.round(ms / 100));
+  const min = Math.floor(tenths / 600);
+  const sec = (tenths % 600) / 10;
+  return `${String(min).padStart(2, '0')}:${sec.toFixed(1).padStart(4, '0')}`;
+}
+
 function log(c: Cursor | null, msg: string): void {
   if (!c) return;
-  const s = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0');
   logEntries.push({
-    time: `00:${s}`,
+    time: logTime(performance.now() - t0),
     color: c.color,
     ink: cursorInk(c.name),
     name: c.name,
