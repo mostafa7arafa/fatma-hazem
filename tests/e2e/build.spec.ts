@@ -243,9 +243,9 @@ interface AlignSample {
 }
 
 test('typed text starts exactly where the real text lands', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./?speed=1&build=force');
+  await page.goto('./?speed=0.25&build=force');
 
   const result = await page.evaluate(
     () =>
@@ -314,7 +314,7 @@ test('typed text starts exactly where the real text lands', async ({ page }) => 
         const timer = window.setInterval(() => {
           sample();
           const state = (window as CanvasWindow).__canvas?.state;
-          if (state === 'done' || performance.now() - started > 150_000) {
+          if (state === 'done' || performance.now() - started > 50_000) {
             window.clearInterval(timer);
             resolve({ samples, state });
           }
@@ -336,7 +336,7 @@ test('typed text starts exactly where the real text lands', async ({ page }) => 
 });
 
 test('every text in main is typed before it becomes visible', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(60_000);
   await page.addInitScript(() => {
     const typed = new WeakSet<Element>();
     new MutationObserver((records) => {
@@ -391,9 +391,9 @@ test('every text in main is typed before it becomes visible', async ({ page }) =
     window.setInterval(poll, 40);
   });
 
-  await page.goto('./?speed=1&build=force');
+  await page.goto('./?speed=0.25&build=force');
   await page.waitForFunction(() => (window as CanvasWindow).__canvas?.state === 'done', undefined, {
-    timeout: 160_000,
+    timeout: 50_000,
     polling: 250,
   });
   await page.waitForTimeout(600);

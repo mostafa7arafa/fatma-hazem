@@ -294,8 +294,11 @@ function typeTag(board: HTMLElement): void {
   const tag = board.querySelector<HTMLElement>(':scope > .tag');
   const len = tag?.textContent?.trim().length ?? 0;
   if (!tag || !len) return;
+  const id = run;
+  // Only the run that typed the label may style it: after Replay, an old run's
+  // promise must not style or remove the new run's overlay.
   const p = typeLayer(tag, clamp(len * 7, 180, 460) * currentSpeed, { dims: false })
-    .then(() => styleLayers([tag]))
+    .then(() => (alive(id) ? styleLayers([tag]) : undefined))
     .finally(() => {
       if (tagTyping.get(board) === p) tagTyping.delete(board);
     });
