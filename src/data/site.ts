@@ -3,6 +3,9 @@ export interface ExperienceItem {
   short: string;
   what: string;
   url?: string;
+  /** Store links: set only when the listing is confirmed. */
+  appStore?: string;
+  googlePlay?: string;
 }
 
 export interface EducationItem {
@@ -70,6 +73,7 @@ export const site: SiteData = {
       short: 'Website + app',
       what: "Designed and built the marketing website end to end in Framer, from wireframes to a responsive, launch-ready site, and designed the app's end-to-end flows: authentication, billing, voucher redemption and Waffarha offers.",
       url: 'https://premiumcard.net/',
+      appStore: 'https://apps.apple.com/eg/app/premium-card/id551094202',
     },
     {
       client: 'Knfrm',
@@ -87,6 +91,7 @@ export const site: SiteData = {
       client: 'Argaam',
       short: 'Leaderboard',
       what: "End-to-end design of the competition and leaderboard feature for Saudi Arabia's financial markets platform, from ranking logic and entry flow to the live leaderboard, plus Google and Apple sign-in flows.",
+      appStore: 'https://apps.apple.com/app/id6705133734',
     },
     {
       client: '34ML Careers',

@@ -6,11 +6,21 @@ interface Props {
   external?: boolean;
   stop?: boolean;
   class?: string;
+  /** Hover pill text. Internal links default to "Open case study"; external links show none unless set. */
+  pill?: string;
 }
 
-const { tag, href, media = false, external = false, stop = false, class: className } = Astro.props;
+const {
+  tag,
+  href,
+  media = false,
+  external = false,
+  stop = false,
+  class: className,
+  pill,
+} = Astro.props;
 const classes = ['board', media && 'media', className].filter(Boolean).join(' ');
-const isInternalLink = Boolean(href && !external);
+const pillText = pill ?? (href && !external ? 'Open case study' : undefined);
 ---
 
 {
@@ -32,9 +42,9 @@ const isInternalLink = Boolean(href && !external);
         <i />
         <i />
       </span>
-      {isInternalLink && (
+      {pillText && (
         <span class="dim" aria-hidden="true">
-          Open case study
+          {pillText}
         </span>
       )}
     </a>

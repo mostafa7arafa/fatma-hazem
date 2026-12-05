@@ -157,6 +157,18 @@ describe('site data', () => {
     expect(site.cvPath).toBe('/cv/Fatma_Hazem_CV.pdf');
   });
 
+  it('lists only confirmed store links', () => {
+    const byClient = new Map(site.experience.map((entry) => [entry.client, entry]));
+    expect(byClient.get('Premium Card')?.appStore).toBe(
+      'https://apps.apple.com/eg/app/premium-card/id551094202',
+    );
+    expect(byClient.get('Argaam')?.appStore).toBe('https://apps.apple.com/app/id6705133734');
+    const withStores = site.experience.filter((e) => e.appStore || e.googlePlay);
+    expect(withStores.map((e) => e.client)).toEqual(['Premium Card', 'Argaam']);
+    expect(site.experience.filter((e) => e.googlePlay)).toEqual([]);
+    expect(byClient.get('Lugmety')?.appStore).toBeUndefined();
+  });
+
   it('gives every experience entry a non-empty short label', () => {
     for (const entry of site.experience) {
       expect(typeof entry.short, `missing short for ${entry.client}`).toBe('string');

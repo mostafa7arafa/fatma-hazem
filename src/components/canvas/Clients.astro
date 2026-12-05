@@ -1,30 +1,205 @@
 ---
-import { site } from '../../data/site';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { site, type ExperienceItem } from '../../data/site';
 import Board from './Board.astro';
+
+import ml34Careers from '../../assets/clients/34ml-careers.webp';
+import argaamApp from '../../assets/clients/argaam-app.webp';
+import knfrmWeb from '../../assets/clients/knfrm-web.webp';
+import ml34Logo from '../../assets/clients/logos/34ml.svg';
+import argaamLogo from '../../assets/clients/logos/argaam.png';
+import knfrmLogo from '../../assets/clients/logos/knfrm.svg';
+import lugmetyLogo from '../../assets/clients/logos/lugmety.png';
+import premiumCardLogo from '../../assets/clients/logos/premium-card.png';
+import lugmetyWeb from '../../assets/clients/lugmety-web.webp';
+import premiumCardApp from '../../assets/clients/premium-card-app.webp';
+import premiumCardWeb from '../../assets/clients/premium-card-web.webp';
+
+interface Cover {
+  tag: string;
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+}
+
+interface Logo {
+  src: ImageMetadata;
+  /** Rendered height in px; wide wordmarks sit a little lower than marks. */
+  h: number;
+  /** The logo is light-on-dark on its own site, so it keeps a dark chip. */
+  dark?: boolean;
+}
+
+interface ClientVisuals {
+  grid: string;
+  /** App name for store link labels, when it differs from the client name. */
+  app?: string;
+  covers: Cover[];
+  logo: Logo;
+}
+
+// Covers are Fatma's own; Lugmety's is a header screenshot of the live site.
+// Logos come from each client's public site header (decision 2026-12-05).
+const VISUALS: Record<string, ClientVisuals> = {
+  'Premium Card': {
+    grid: 'c-a',
+    covers: [
+      {
+        tag: 'Premium Card / Mobile app',
+        src: premiumCardApp,
+        alt: 'Premium Card mobile app: home screen in light and dark mode beside the gold card',
+        sizes: '(max-width: 900px) 100vw, 56vw',
+      },
+      {
+        tag: 'Premium Card / Website',
+        src: premiumCardWeb,
+        alt: 'Premium Card website on a tablet: navigation, Arabic hero banner with the gold card and the "Buy Now. Pay Later" headline',
+        sizes: '(max-width: 900px) 100vw, 38vw',
+      },
+    ],
+    logo: { src: premiumCardLogo, h: 24 },
+  },
+  Knfrm: {
+    grid: 'c-b',
+    covers: [
+      {
+        tag: 'Knfrm',
+        src: knfrmWeb,
+        alt: 'Knfrm website on a laptop and a phone: "Safer Contracts. Seamless Compliance." hero and e-signature feature cards',
+        sizes: '(max-width: 900px) 100vw, 56vw',
+      },
+    ],
+    logo: { src: knfrmLogo, h: 16 },
+  },
+  Lugmety: {
+    grid: 'c-c',
+    covers: [
+      {
+        tag: 'Lugmety',
+        src: lugmetyWeb,
+        alt: 'Lugmety website header: "Premium Taste Delivered" over a grid of food photos',
+        sizes: '(max-width: 900px) 100vw, 40vw',
+      },
+    ],
+    logo: { src: lugmetyLogo, h: 22, dark: true },
+  },
+  Argaam: {
+    grid: 'c-d',
+    app: 'Argaam ON',
+    covers: [
+      {
+        tag: 'Argaam',
+        src: argaamApp,
+        alt: 'Argaam ON app on two phones: a stock chart for Saudi Aramco and an Arabic financial results screen',
+        sizes: '(max-width: 900px) 100vw, 40vw',
+      },
+    ],
+    logo: { src: argaamLogo, h: 18 },
+  },
+  '34ML Careers': {
+    grid: 'c-e',
+    covers: [
+      {
+        tag: '34ML Careers',
+        src: ml34Careers,
+        alt: '34ML careers page: the Open Positions section with team filters and a list of roles',
+        sizes: '(max-width: 900px) 100vw, 48vw',
+      },
+    ],
+    logo: { src: ml34Logo, h: 22, dark: true },
+  },
+};
+
+const clients = site.experience.map((item: ExperienceItem) => {
+  const visuals = VISUALS[item.client];
+  if (!visuals) throw new Error(`No covers or logo for client: ${item.client}`);
+  // Boards open the live site, or the app listing when there is no site (Argaam ON).
+  const href = item.url ?? item.appStore;
+  const pill = item.url ? 'Open site' : item.appStore ? 'Open in App Store' : undefined;
+  return { item, href, pill, ...visuals, app: visuals.app ?? item.client };
+});
+
+const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
-<section class="sec" id="clients" data-name="the 34ML list">
+<section class="sec" id="clients" data-name="the 34ML clients">
   <div class="cap">
     <h2>At 34ML</h2>
-    <p>Client work, described here and live on the web.</p>
+    <p>Client work, shown here and live on the web.</p>
   </div>
-  <Board tag="Client work" class="xp" stop>
-    <ul>
-      {
-        site.experience.map((item) => (
-          <li>
+  <div class="cl">
+    {
+      clients.map(({ item, href, pill, app, grid, covers, logo }, i) => (
+        <figure class={grid}>
+          <div class={covers.length > 1 ? 'pair' : 'one'}>
+            {covers.map((cover, j) => (
+              <Board
+                tag={cover.tag}
+                href={href}
+                external={Boolean(href)}
+                pill={pill}
+                media
+                stop={i % 2 === 0 && j === 0}
+              >
+                <Image
+                  src={cover.src}
+                  alt={cover.alt}
+                  sizes={cover.sizes}
+                  widths={[480, 800, 1200]}
+                  loading="lazy"
+                />
+              </Board>
+            ))}
+          </div>
+          <figcaption>
+            <span class:list={['logo', { dark: logo.dark }]}>
+              <Image
+                src={logo.src}
+                alt={`${item.client} logo`}
+                height={logo.h}
+                width={Math.round((logo.src.width / logo.src.height) * logo.h)}
+                densities={[1, 2]}
+                loading="lazy"
+              />
+            </span>
             <b>{item.client}</b>
+            <span class="short">{item.short}</span>
             <p>{item.what}</p>
-            {item.url ? (
-              <a class="ul" href={item.url} target="_blank" rel="noopener noreferrer">
-                {item.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗
-              </a>
-            ) : (
-              <i aria-hidden="true" />
+            {(item.url || item.appStore || item.googlePlay) && (
+              <div class="links">
+                {item.url && (
+                  <a class="ul" href={item.url} target="_blank" rel="noopener noreferrer">
+                    {host(item.url)} ↗
+                  </a>
+                )}
+                {item.appStore && (
+                  <a
+                    class="ul"
+                    href={item.appStore}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${app} on the App Store`}
+                  >
+                    App Store ↗
+                  </a>
+                )}
+                {item.googlePlay && (
+                  <a
+                    class="ul"
+                    href={item.googlePlay}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${app} on Google Play`}
+                  >
+                    Google Play ↗
+                  </a>
+                )}
+              </div>
             )}
-          </li>
-        ))
-      }
-    </ul>
-  </Board>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
 </section>
