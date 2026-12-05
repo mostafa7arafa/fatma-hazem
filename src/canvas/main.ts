@@ -1,0 +1,38 @@
+import { initDesignMode } from './inspector';
+import { drawNoodles } from './noodles';
+import { buildRulers, syncRulerScroll } from './rulers';
+import { initNavigation } from './scroll';
+import { initTheme } from './theme';
+
+let initialized = false;
+
+export function initCanvas(): void {
+  if (initialized) return;
+  initialized = true;
+
+  initTheme();
+  initDesignMode();
+  initNavigation();
+
+  const updateLayoutDecor = (): void => {
+    buildRulers();
+    syncRulerScroll();
+    const flow = document.getElementById('flow');
+    if (flow && !document.documentElement.classList.contains('building')) {
+      drawNoodles(flow, false);
+    }
+  };
+
+  updateLayoutDecor();
+  window.addEventListener('load', updateLayoutDecor);
+  window.addEventListener('resize', () => {
+    const flow = document.getElementById('flow');
+    if (flow && !document.documentElement.classList.contains('building')) {
+      drawNoodles(flow, false);
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  initCanvas();
+}
