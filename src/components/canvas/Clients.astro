@@ -175,7 +175,7 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
               <div class="links">
                 {item.url && (
                   <a class="ul" href={item.url} target="_blank" rel="noopener noreferrer">
-                    {host(item.url)} ↗
+                    {host(item.url)} <span class="arr">↗</span>
                   </a>
                 )}
                 {item.appStore && (
@@ -186,7 +186,7 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
                     rel="noopener noreferrer"
                     aria-label={`${app} on the App Store`}
                   >
-                    App Store ↗
+                    App Store <span class="arr">↗</span>
                   </a>
                 )}
                 {item.googlePlay && (
@@ -197,7 +197,7 @@ const host = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, '').re
                     rel="noopener noreferrer"
                     aria-label={`${app} on Google Play`}
                   >
-                    Google Play ↗
+                    Google Play <span class="arr">↗</span>
                   </a>
                 )}
               </div>

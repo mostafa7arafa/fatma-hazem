@@ -260,6 +260,12 @@ a.board:focus-visible {
   }
 }
 
+/* Text links inside a project or client take its text-safe colour. */
+html:root.has-p,
+.has-p {
+  --link: var(--p-ink);
+}
+
 .has-p .board .sel,
 .has-p .board .sel i,
 .board.has-p .sel,
@@ -335,6 +341,14 @@ html.prebuild main :is(.cap, figcaption, .step),
 html.prebuild main :is(.cap, figcaption, .step) * {
   color: transparent !important;
   text-decoration-color: transparent !important;
+}
+
+/* A link's underline is drawn by pseudo-elements: hidden while its text is,
+   it fades in as the typed overlay hands over to the real link. */
+html.prebuild main :is(.cap, figcaption, .step) .ul::before,
+html.building .lofi .sk.ul:not(.on)::before,
+html.building .sk.ul.layered::before {
+  opacity: 0;
 }
 
 /* ---------- low-fi state: the wireframe ---------- */
@@ -1032,12 +1046,29 @@ html.building .lofi.contact .face {
   white-space: nowrap;
 }
 
+/* On the blue board links stay the board's own white (ink while wireframed). */
 .contact .ul {
-  text-decoration-color: rgba(255, 255, 255, 0.4);
+  color: inherit;
 }
 
-.contact .ul:hover {
-  text-decoration-color: #fff;
+/* The address wraps at the @ on phones, so it underlines as text instead of
+   with the one-line sweep. */
+.contact .big.ul {
+  white-space: normal;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 0.26s var(--ease);
+}
+
+.contact .big.ul::before,
+.contact .big.ul::after {
+  content: none;
+}
+
+.contact .big.ul:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 
 /* ---------- text layer boxes while text is being built ---------- */
@@ -1430,15 +1461,6 @@ html:root.has-p {
 
 .has-p .case-title .face {
   box-shadow: inset 0 3px 0 var(--p), var(--shadow);
-}
-
-.has-p .case-page .ul:not(.mute) {
-  color: var(--p-ink);
-  text-decoration-color: color-mix(in srgb, var(--p) 45%, transparent);
-}
-
-.has-p .case-page .ul:not(.mute):hover {
-  text-decoration-color: currentColor;
 }
 
 .case-page {

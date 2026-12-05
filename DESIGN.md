@@ -132,6 +132,7 @@ Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localSt
 - `--sk`: `#E4E6EA` — segmented control track, hover button fill, wireframe CTA fill.
 - `--plate`: `#FFFFFF` — media artboard face.
 - `--accent`: `#3346F0` — selections, handles, focus rings, dimension pills, prototype arrows.
+- `--link`: `#3346F0` — text links outside a project (hero, Contact row, 404); ≥ 4.5:1 on canvas and board.
 - `--bar`: `rgba(255, 255, 255, 0.86)` — translucent file bar, dock, and build log.
 - `--shadow`: `0 1px 2px rgba(16, 18, 23, 0.06)` — subtle hairline artboard elevation.
 
@@ -146,6 +147,7 @@ Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localSt
 - `--sk`: `#2A2D34` — segmented control track, hover fills, wireframe CTA fill.
 - `--plate`: `#F1F2F4` — light plate retained for `.media` boards so light mockups do not clash.
 - `--accent`: `#8392FF` — dark-theme selections, handles, focus rings, dimension pills (paired with `#0b0c10` pill ink for contrast).
+- `--link`: `#8392FF` — dark-theme text links outside a project.
 - `--bar`: `rgba(28, 30, 35, 0.86)` — translucent file bar, dock, and build log.
 - `--shadow`: `0 1px 2px rgba(0, 0, 0, 0.4)` — subtle artboard shadow.
 
@@ -229,6 +231,12 @@ Cursor colours are reserved strictly for live cursors, their name tags, style/fi
 - **Face (`.face`)**: crisp sharp-cornered surface (`--board` or `--plate`) with `var(--shadow)` and `overflow: hidden`.
 - **Selection & Handles (`.sel`)**: `1.5px solid var(--accent)` (the project's `--p` inside `.has-p`) inset `-1px` with four `8×8px` square corner handles (`<i>` filled with `--board` and stroked `1.5px solid var(--accent)`). Shown on link hover/focus-visible and while `.drawing`.
 - **Dimension / Action Pill (`.dim`)**: centered `8px` below the frame in `--accent`, showing `"Open case study"` on internal links or live `W × H` while being drawn.
+
+### Text Links (`.ul` in `src/styles/global.css`)
+- Colour: `--link` (Fatma's ultramarine); inside `.has-p` it is the project's `--p-ink`; on the Contact board links stay the board's white. Bar nav and dock buttons are UI, not text links.
+- Rest: a 1px line in the link colour at 38% (`::before`), so links read as links on touch.
+- Hover / focus-visible: a full-colour line sweeps in from the left (`::after`, `scaleX 0 → 1`, `0.26s var(--ease)`) and leaves to the right; the arrow span (`.arr`) nudges 2px up-right for ↗, 3px for → (`.e`) and ← (`.w`). Reduced motion: no nudge, the line is instant.
+- Links are one line (`nowrap`). The Contact address wraps at the @, so it underlines with `text-decoration` (40% tint, full on hover) instead.
 
 ### File Bar (`.bar` in `src/layouts/Base.astro`)
 Sticky `52px` header with translucent `--bar` fill, `blur(12px)`, and `1px` `--hair` bottom border. Displays `Fatma Hazem / Portfolio 2026` left, `Work · Process · About` center, and the `--brand` `"Get in touch"` button right (desaturated to `--sk` while `.wire` is active).
