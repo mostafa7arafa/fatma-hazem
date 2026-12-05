@@ -149,3 +149,52 @@ test('Tour button replays on a built page', async ({ page }) => {
   const touringAfterStop = await page.evaluate(() => (window as CanvasWindow).__canvas?.touring);
   expect(touringAfterStop).toBe(false);
 });
+
+test('tour builds the 34ML section first after the hero, then every section in page order', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const started: string[] = [];
+    (window as unknown as { __started: string[] }).__started = started;
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const el = r.target as HTMLElement;
+        if (
+          el.matches('main > section') &&
+          el.id &&
+          el.dataset.started &&
+          !started.includes(el.id)
+        ) {
+          started.push(el.id);
+        }
+      }
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-started'],
+    });
+  });
+  await page.goto('./?speed=0.03&build=force');
+
+  await page.waitForFunction(
+    () => {
+      const c = (window as CanvasWindow).__canvas;
+      return !c?.touring && c?.state === 'done';
+    },
+    undefined,
+    { timeout: 45_000 },
+  );
+
+  const state = await page.evaluate(() => (window as CanvasWindow).__canvas);
+  expect(state?.built).toBe(state?.total);
+
+  const started = await page.evaluate(
+    () => (window as unknown as { __started: string[] }).__started,
+  );
+  const domOrder = await page
+    .locator('main > section[id]')
+    .evaluateAll((els) => els.map((el) => el.id));
+  expect(started[0]).toBe('clients');
+  expect(started[1]).toBe('work');
+  expect(started).toEqual(domOrder);
+});
