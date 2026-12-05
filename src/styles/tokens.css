@@ -17,6 +17,7 @@
   --hair: #DCDFE4;
   --sk: #E4E6EA;
   --plate: #FFFFFF;
+  --media-plate: #FFFFFF;
   --accent: #3346F0;
   --bar: rgba(255, 255, 255, 0.86);
   --shadow: 0 1px 2px rgba(16, 18, 23, 0.06);
@@ -33,6 +34,7 @@
   --hair: #2B2E35;
   --sk: #2A2D34;
   --plate: #F1F2F4;
+  --media-plate: #E6E7EA;
   --accent: #8392FF;
   --bar: rgba(28, 30, 35, 0.86);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -50,6 +52,8 @@
     --hair: #2B2E35;
     --sk: #2A2D34;
     --plate: #F1F2F4;
+    --media-plate: #E6E7EA;
+  --media-plate: #E6E7EA;
     --accent: #8392FF;
     --bar: rgba(28, 30, 35, 0.86);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
