@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Board from './Board.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="sec" id="more-work" data-name="More work">
+  <div class="cap">
+    <h2>More work</h2>
+    <p>Smaller explorations, on Behance.</p>
+  </div>
+  <div class="more" id="more">
+    {
+      projects.map((project) => (
+        <Board tag={`${project.data.title} ↗`} href={project.data.behanceUrl} media external>
+          <Image
+            src={project.data.cover}
+            alt={project.data.title}
+            sizes="(max-width: 900px) 50vw, 17vw"
+            widths={[320, 640]}
+            loading="lazy"
+          />
+        </Board>
+      ))
+    }
+  </div>
+</section>

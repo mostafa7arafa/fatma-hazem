@@ -1,0 +1,41 @@
+---
+import { site } from '../../data/site';
+import Board from './Board.astro';
+---
+
+<section class="sec" id="about" data-name="About">
+  <div class="cap">
+    <h2>About</h2>
+    <p>A designer with a computer science degree, who builds what she designs.</p>
+  </div>
+  <Board tag="About Fatma" class="about" stop>
+    <p class="bio">{site.bio}</p>
+    <div>
+      <h3>Education</h3>
+      <ul>
+        {
+          site.education.map((ed) => (
+            <li>
+              <b>{ed.program}</b>
+              <span>
+                {ed.institution}, {ed.period}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        {site.tools.map((tool) => <li>{tool}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Skills</h3>
+      <ul>
+        {site.skills.map((skill) => <li>{skill}</li>)}
+      </ul>
+    </div>
+  </Board>
+</section>

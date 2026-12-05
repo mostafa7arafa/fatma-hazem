@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../../lib/url';
+import Board from './Board.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+
+const GRID_CLASSES = ['w-a', 'w-b', 'w-c', 'w-d', 'w-e'] as const;
+const SIZES = [
+  '(max-width: 900px) 100vw, 58vw',
+  '(max-width: 900px) 100vw, 42vw',
+  '(max-width: 900px) 100vw, 42vw',
+  '(max-width: 900px) 100vw, 50vw',
+  '(max-width: 900px) 100vw, 67vw',
+] as const;
+---
+
+<section class="sec" id="work" data-name="Selected work">
+  <div class="cap">
+    <h2>Selected work</h2>
+    <p>Five case studies, each taken from research to final screens.</p>
+  </div>
+  <div class="work" id="workgrid">
+    {
+      projects.map((project, i) => {
+        const screen = project.data.screens[project.data.homeScreen ?? 0];
+        const gridClass = GRID_CLASSES[i] ?? 'w-e';
+        const sizes = SIZES[i] ?? '(max-width: 900px) 100vw, 58vw';
+        return (
+          <figure class={gridClass}>
+            <Board
+              tag={project.data.title}
+              href={withBase(`/work/${project.data.slug}/`)}
+              media
+              stop={i % 2 === 0}
+            >
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                sizes={sizes}
+                widths={[480, 800, 1200]}
+                loading="lazy"
+              />
+            </Board>
+            <figcaption>
+              <b>{project.data.title}</b>
+              <span>
+                {project.data.kind}, {project.data.team ? 'team' : 'solo'}
+              </span>
+              <p>
+                {project.data.summary}
+                {project.data.team ? ' Fatma led design and research.' : ''}
+              </p>
+            </figcaption>
+          </figure>
+        );
+      })
+    }
+  </div>
+</section>

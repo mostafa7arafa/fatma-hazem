@@ -1,8 +1,41 @@
 ---
+import { getCollection } from 'astro:content';
+import About from '../components/canvas/About.astro';
+import Clients from '../components/canvas/Clients.astro';
+import Contact from '../components/canvas/Contact.astro';
+import Dock from '../components/canvas/Dock.astro';
+import Hero from '../components/canvas/Hero.astro';
+import MoreWork from '../components/canvas/MoreWork.astro';
+import Process from '../components/canvas/Process.astro';
+import Systems from '../components/canvas/Systems.astro';
+import Work from '../components/canvas/Work.astro';
 import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
+import '../styles/canvas.css';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+const moreProjects = allProjects
+  .filter((p) => !p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const projectsBySlug = new Map(allProjects.map((p) => [p.data.slug, p]));
+const taxico = projectsBySlug.get('taxico');
+if (!taxico) {
+  throw new Error('Missing required project: taxico');
+}
 ---
 
 <Base title={`${site.name} — ${site.title}`} description={site.heroLine} canvasHome>
-  <h1>{site.heroLine}</h1>
+  <Hero />
+  <Work projects={featuredProjects} />
+  <Process taxico={taxico} />
+  <Systems projectsBySlug={projectsBySlug} />
+  <Clients />
+  <MoreWork projects={moreProjects} />
+  <About />
+  <Contact />
+  <Dock />
 </Base>

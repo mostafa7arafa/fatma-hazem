@@ -1,0 +1,30 @@
+---
+import { site } from '../../data/site';
+import Board from './Board.astro';
+---
+
+<section class="sec" id="clients" data-name="the 34ML list">
+  <div class="cap">
+    <h2>At 34ML</h2>
+    <p>Client work, described here and live on the web.</p>
+  </div>
+  <Board tag="Client work" class="xp" stop>
+    <ul>
+      {
+        site.experience.map((item) => (
+          <li>
+            <b>{item.client}</b>
+            <p>{item.what}</p>
+            {item.url ? (
+              <a class="ul" href={item.url} target="_blank" rel="noopener noreferrer">
+                {item.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗
+              </a>
+            ) : (
+              <i aria-hidden="true" />
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </Board>
+</section>

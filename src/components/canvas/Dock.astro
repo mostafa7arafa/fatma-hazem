@@ -1,0 +1,63 @@
+---
+---
+
+<div class="ruler x" aria-hidden="true"><i class="band"></i></div>
+<div class="ruler y" aria-hidden="true">
+  <div class="strip"></div>
+  <i class="band"></i>
+</div>
+<div id="insp" aria-hidden="true"><span class="t"></span></div>
+<div class="pad" aria-hidden="true"></div>
+<div class="pad" aria-hidden="true"></div>
+<div class="pad" aria-hidden="true"></div>
+<div class="pad" aria-hidden="true"></div>
+
+<aside class="log" aria-hidden="true">
+  <header>
+    <span>Build log</span>
+    <span id="logcount"></span>
+  </header>
+  <ol id="logrows"></ol>
+</aside>
+
+<div class="dock" role="toolbar" aria-label="Page controls">
+  <div class="build">
+    <span class="dots" id="dots"></span>
+    <span class="count" id="count"></span>
+    <span class="prog"><i id="prog"></i></span>
+  </div>
+  <button type="button" class="btn" id="skip">Skip</button>
+  <button type="button" class="btn" id="replay" hidden>Replay</button>
+  <button type="button" class="btn" id="tourbtn" aria-pressed="false">Tour</button>
+  <span class="sep s2" aria-hidden="true"></span>
+  <div class="seg" role="group" aria-label="View mode">
+    <button type="button" id="m-prev" aria-pressed="true">Preview</button>
+    <button type="button" id="m-des" aria-pressed="false">Design</button>
+  </div>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" class="icon" id="theme" aria-label="Toggle dark mode">
+    <svg
+      class="moon"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"></path>
+    </svg>
+    <svg
+      class="sun"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="3"></circle>
+      <path
+        d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"
+      ></path>
+    </svg>
+  </button>
+</div>

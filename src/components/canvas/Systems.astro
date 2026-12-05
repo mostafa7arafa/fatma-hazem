@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+import Board from './Board.astro';
+
+interface Props {
+  projectsBySlug: Map<string, CollectionEntry<'projects'>>;
+}
+
+const { projectsBySlug } = Astro.props;
+
+const items = site.systems.map((item) => {
+  const project = projectsBySlug.get(item.project);
+  if (!project) {
+    throw new Error(`Systems item references unknown project: ${item.project}`);
+  }
+  const screen = project.data.screens[item.screen];
+  if (!screen) {
+    throw new Error(`Systems item references invalid screen ${item.screen} for ${item.project}`);
+  }
+  return { ...item, screenData: screen };
+});
+
+const [first, second, third, fourth] = items;
+---
+
+<section class="sec" id="systems" data-name="Systems">
+  <div class="cap">
+    <h2>Systems</h2>
+    <p>Systems, not just screens: the colours, rules and components behind her work.</p>
+  </div>
+  <div class="sys">
+    <figure class="s-a">
+      <Board tag={first.tag} href={withBase(`/work/${first.project}/`)} media stop>
+        <Image
+          src={first.screenData.src}
+          alt={first.screenData.alt}
+          sizes="(max-width: 900px) 100vw, 58vw"
+          widths={[480, 800, 1200]}
+          loading="lazy"
+        />
+      </Board>
+      <figcaption>
+        <b>{first.title}</b>
+        <p>{first.text}</p>
+      </figcaption>
+    </figure>
+
+    <div class="col">
+      <figure class="s-b">
+        <Board tag={second.tag} href={withBase(`/work/${second.project}/`)} media>
+          <Image
+            src={second.screenData.src}
+            alt={second.screenData.alt}
+            sizes="(max-width: 900px) 100vw, 42vw"
+            widths={[480, 800]}
+            loading="lazy"
+          />
+        </Board>
+        <figcaption>
+          <b>{second.title}</b>
+          <p>{second.text}</p>
+        </figcaption>
+      </figure>
+
+      <figure class="s-c">
+        <Board tag={third.tag} href={withBase(`/work/${third.project}/`)} media>
+          <Image
+            src={third.screenData.src}
+            alt={third.screenData.alt}
+            sizes="(max-width: 900px) 100vw, 42vw"
+            widths={[480, 800]}
+            loading="lazy"
+          />
+        </Board>
+        <figcaption>
+          <b>{third.title}</b>
+          <p>{third.text}</p>
+        </figcaption>
+      </figure>
+    </div>
+
+    <figure class="s-d">
+      <Board tag={fourth.tag} href={withBase(`/work/${fourth.project}/`)} media>
+        <Image
+          src={fourth.screenData.src}
+          alt={fourth.screenData.alt}
+          sizes="(max-width: 900px) 100vw, 58vw"
+          widths={[480, 800, 1200]}
+          loading="lazy"
+        />
+      </Board>
+      <figcaption>
+        <b>{fourth.title}</b>
+        <p>{fourth.text}</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>

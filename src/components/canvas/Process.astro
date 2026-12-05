@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+import Board from './Board.astro';
+
+interface Props {
+  taxico: CollectionEntry<'projects'>;
+}
+
+const { taxico } = Astro.props;
+---
+
+<section class="sec" id="process" data-name="Process">
+  <div class="cap">
+    <h2>Process</h2>
+    <p>
+      How she works, shown on TAXICO: understand people first, then shape the flow, then the pixels.
+    </p>
+  </div>
+  <div class="flow" id="flow">
+    <svg id="noodles" aria-hidden="true"></svg>
+    {
+      site.processSteps.map((step, i) => {
+        const screen = taxico.data.screens[step.screen];
+        return (
+          <div class="pstep">
+            <Board
+              tag={step.label}
+              href={withBase(`/work/${taxico.data.slug}/`)}
+              media
+              stop={i % 2 === 0}
+            >
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                sizes="(max-width: 900px) 50vw, 25vw"
+                widths={[360, 640]}
+                loading="lazy"
+              />
+            </Board>
+            <div class="step">
+              <b>{step.title}</b>
+              <p>{step.text}</p>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+import Board from './Board.astro';
+
+const softSuffix = 'feel simple.';
+const hasSoftSuffix = site.heroLine.endsWith(softSuffix);
+const heroLead = hasSoftSuffix ? site.heroLine.slice(0, -softSuffix.length) : site.heroLine;
+---
+
+<section class="hero" data-name="the intro">
+  <Board tag="Intro" class="intro" stop>
+    <h1>
+      {heroLead}{hasSoftSuffix && <span class="soft">{softSuffix}</span>}
+    </h1>
+    <div class="foot">
+      <span class="mute">{site.title}, Cairo</span>
+      <nav aria-label="Contact">
+        <a class="ul" href={`mailto:${site.email}`}>Email</a>
+        <a class="ul" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="ul" href={site.behance} target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="ul" href={withBase(site.cvPath)}>CV</a>
+      </nav>
+    </div>
+  </Board>
+
+  <Board tag="Currently" class="now" stop>
+    <p class="role">
+      {site.currentRole.title} at {site.currentRole.company}<br />
+      <span class="mute">since October 2024</span>
+    </p>
+    <ul>
+      {
+        site.experience.map((item) => (
+          <li>
+            <span>{item.client === '34ML Careers' ? '34ML' : item.client}</span>
+            <span>{item.short}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="edu">B.Sc. Computer Science &amp; AI, Helwan University. ITI UI/UX Design Track.</p>
+  </Board>
+</section>

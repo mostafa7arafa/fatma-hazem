@@ -1,0 +1,20 @@
+---
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+import Board from './Board.astro';
+---
+
+<section class="contact" id="contact" data-name="Contact">
+  <Board tag="Contact" stop>
+    <h2>Let's talk</h2>
+    <a class="big ul" href={`mailto:${site.email}`}>{site.email}</a>
+    <div class="row">
+      <div>
+        <a class="ul" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="ul" href={site.behance} target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="ul" href={withBase(site.cvPath)}>Download CV</a>
+      </div>
+      <span>© 2026 {site.name}</span>
+    </div>
+  </Board>
+</section>

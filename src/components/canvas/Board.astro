@@ -1,0 +1,55 @@
+---
+interface Props {
+  tag: string;
+  href?: string;
+  media?: boolean;
+  external?: boolean;
+  stop?: boolean;
+  class?: string;
+}
+
+const { tag, href, media = false, external = false, stop = false, class: className } = Astro.props;
+const classes = ['board', media && 'media', className].filter(Boolean).join(' ');
+const isInternalLink = Boolean(href && !external);
+---
+
+{
+  href ? (
+    <a
+      class={classes}
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      data-stop={stop ? '' : undefined}
+    >
+      <span class="tag">{tag}</span>
+      <div class="face">
+        <slot />
+      </div>
+      <span class="sel" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      {isInternalLink && (
+        <span class="dim" aria-hidden="true">
+          Open case study
+        </span>
+      )}
+    </a>
+  ) : (
+    <div class={classes} data-stop={stop ? '' : undefined}>
+      <span class="tag">{tag}</span>
+      <div class="face">
+        <slot />
+      </div>
+      <span class="sel" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  )
+}
