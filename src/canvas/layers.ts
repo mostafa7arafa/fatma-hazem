@@ -127,9 +127,16 @@ function snap(v: number): number {
  * drift apart. The box lives in the out-of-flow #cursors overlay and only its
  * size changes by layout; every moving piece moves by transform (no CLS).
  */
+type BoxMeasure = ReturnType<typeof measureTarget>;
+
 function positionBox(entry: TrackedBox): void {
+  writeBox(entry, measureTarget(entry.target));
+}
+
+/** Write-only: applies a measurement to the box without reading layout. */
+function writeBox(entry: TrackedBox, m: BoxMeasure): void {
   const { box, target, pill, caret } = entry;
-  const { r, caretX, caretY, caretH } = measureTarget(target);
+  const { r, caretX, caretY, caretH } = m;
 
   const left = snap(r.left + window.scrollX - 3);
   const top = snap(r.top + window.scrollY - 2);
@@ -171,10 +178,13 @@ function syncBox(el: HTMLElement): void {
 function loopBoxes(): void {
   if (boxRaf) return;
   const step = (): void => {
+    // Read every box first, then write every box: one forced layout per frame
+    // instead of a read/write pair per box.
+    const measured: [TrackedBox, BoxMeasure][] = [];
     boxes.forEach((entry) => {
-      if (!entry.target.isConnected) return;
-      positionBox(entry);
+      if (entry.target.isConnected) measured.push([entry, measureTarget(entry.target)]);
     });
+    for (const [entry, m] of measured) writeBox(entry, m);
     boxRaf = boxes.size ? requestAnimationFrame(step) : 0;
   };
   boxRaf = requestAnimationFrame(step);
@@ -352,7 +362,8 @@ export async function styleLayers(
 
   if (!entries.length) return;
 
-  // Step 1: font swap (Times -> Geist)
+  // Step 1: font swap (Times -> Geist). font-family cannot transition, so the text
+  // width jumps now: re-measure in this task or the box paints one frame late.
   entries.forEach(({ el, rec }) => {
     rec.layer.classList.add('raw2');
     syncBox(el);
@@ -368,11 +379,8 @@ export async function styleLayers(
     showChip(lead, cursor, label);
   }
 
-  // Step 3: animate size, weight, tracking, colour to final style
-  entries.forEach(({ el, rec }) => {
-    rec.layer.classList.remove('raw', 'raw2');
-    syncBox(el);
-  });
+  // Step 3: animate size, weight, tracking, colour to final style (the rAF box loop tracks the transition)
+  entries.forEach(({ rec }) => rec.layer.classList.remove('raw', 'raw2'));
   await wait(480 * spd);
   if (gen !== layerGen) return;
 
