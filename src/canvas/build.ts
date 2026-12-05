@@ -251,44 +251,82 @@ function fill(sec: HTMLElement): void {
   sec.dataset.built = '1';
 }
 
+let idleWanted = false;
+let idleBound = false;
+let lastVisitorMove = -Infinity;
+/** The idle cursor holds still while the visitor's own pointer is moving. */
+const VISITOR_STILL_MS = 5000;
+
 function stopIdle(): void {
+  idleWanted = false;
   if (idleTimer) {
     window.clearTimeout(idleTimer);
     idleTimer = 0;
   }
+  cursors?.Fatma.el.classList.remove('idle');
 }
 
+function bindIdleListeners(): void {
+  if (idleBound) return;
+  idleBound = true;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'touch') lastVisitorMove = performance.now();
+    },
+    { passive: true },
+  );
+  // A hidden tab sleeps; the cursor picks up again when the visitor is back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    } else if (idleWanted && !idleTimer) {
+      idleTimer = window.setTimeout(idleHop, 1200);
+    }
+  });
+}
+
+/**
+ * After the build, Fatma's cursor drifts politely between frames: softer
+ * (.cur.idle), paused while the visitor moves their own pointer, in Design
+ * mode, during a tour, and while the tab is hidden.
+ */
 function startIdle(): void {
   stopIdle();
   if (isReducedMotion()) return;
   const c = ensureCursors();
   if (!c) return;
-  const me = c.Fatma;
+  bindIdleListeners();
+  idleWanted = true;
+  c.Fatma.el.classList.add('idle');
+  idleHop();
+}
 
-  const hop = (): void => {
-    if (
-      !me.busy &&
-      !document.documentElement.classList.contains('building') &&
-      !isTourActive()
-    ) {
-      const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
-        .map((el) => docRect(el))
-        .filter(
-          (r) =>
-            r.y + r.h > window.scrollY + 80 && r.y < window.scrollY + window.innerHeight - 120,
-        );
-      if (stops.length > 0) {
-        const r = stops[Math.floor(Math.random() * stops.length)];
-        const x = r.x + r.w * (0.2 + Math.random() * 0.6);
-        const y =
-          Math.max(r.y, window.scrollY + 90) +
-          Math.min(r.h, window.innerHeight * 0.6) * (0.2 + Math.random() * 0.6);
-        void moveTo(me, x, y, 1500);
-      }
+function idleHop(): void {
+  idleTimer = 0;
+  if (!idleWanted || document.hidden || !cursors) return;
+  const me = cursors.Fatma;
+  const root = document.documentElement.classList;
+  const sinceMove = performance.now() - lastVisitorMove;
+  const still = sinceMove >= VISITOR_STILL_MS;
+  if (still && !me.busy && !root.contains('building') && !root.contains('design') && !isTourActive()) {
+    const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
+      .map((el) => docRect(el))
+      .filter(
+        (r) => r.y + r.h > window.scrollY + 80 && r.y < window.scrollY + window.innerHeight - 120,
+      );
+    if (stops.length > 0) {
+      const r = stops[Math.floor(Math.random() * stops.length)];
+      const x = r.x + r.w * (0.2 + Math.random() * 0.6);
+      const y =
+        Math.max(r.y, window.scrollY + 90) +
+        Math.min(r.h, window.innerHeight * 0.6) * (0.2 + Math.random() * 0.6);
+      void moveTo(me, x, y, 1500 + Math.random() * 400);
     }
-    idleTimer = window.setTimeout(hop, 2800 + Math.random() * 1800);
-  };
-  hop();
+  }
+  const next = still ? 2800 + Math.random() * 1800 : VISITOR_STILL_MS - sinceMove + 100;
+  idleTimer = window.setTimeout(idleHop, next);
 }
 
 const tagTyping = new Map<HTMLElement, Promise<void>>();

@@ -126,7 +126,9 @@
   height: 100%;
   /* A hairline ring keeps white boards crisp on the brighter canvas. */
   box-shadow: 0 0 0 1px var(--board-ring), var(--shadow);
-  transition: background-color 0.35s;
+  transition:
+    background-color 0.35s,
+    transform 0.12s var(--ease);
 }
 
 .media .face {
@@ -164,6 +166,25 @@
   height: 8px;
   background: var(--board);
   border: 1.5px solid var(--accent);
+  /* Handles spring out from their corners, one after another. */
+  transform: scale(0.55);
+  transition: transform 0.24s var(--spring);
+}
+
+.board .sel i:nth-child(2) {
+  transition-delay: 15ms;
+}
+
+.board .sel i:nth-child(3) {
+  transition-delay: 30ms;
+}
+
+.board .sel i:nth-child(4) {
+  transition-delay: 45ms;
+}
+
+:is(a.board:hover, a.board:focus-visible, .board.drawing) .sel i {
+  transform: none;
 }
 
 .board .sel i:nth-child(1) {
@@ -199,10 +220,24 @@
   border-radius: 4px;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.15s;
+  transform: translateY(6px) scale(0.94);
+  transform-origin: top center;
+  transition:
+    opacity 0.15s,
+    transform 0.26s var(--spring);
   z-index: 3;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+:is(a.board:hover, a.board:focus-visible) .dim,
+.board .dim.live {
+  transform: none;
+}
+
+/* Press: the frame gives a little under the click. */
+a.board:active .face {
+  transform: scale(0.993);
 }
 
 [data-theme='dark'] .board .dim {
@@ -520,6 +555,11 @@ html.building .media img {
 }
 
 /* ---------- cursors ---------- */
+/* After the build Fatma's cursor idles softly in the background. */
+.cur.idle > * {
+  opacity: 0.78;
+}
+
 .cur {
   position: absolute;
   left: 0;
@@ -744,9 +784,6 @@ html.building .work img {
     transform 0.8s var(--ease);
 }
 
-.work a.board:hover img {
-  transform: scale(1.025);
-}
 
 .w-a {
   grid-column: 1 / 8;
@@ -911,8 +948,12 @@ html.building .cl .face img {
     transform 0.8s var(--ease);
 }
 
-.cl a.board:hover .face img {
-  transform: scale(1.02);
+/* Hover: the work leans in (scale) and, on fine pointers, drifts a few px
+   against the pointer (--px/--py from src/canvas/parallax.ts). */
+:is(.work, .cl) a.board:hover .face img {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.035);
+  transition-duration: 0.4s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .c-a {

@@ -155,3 +155,54 @@ test('project washes follow the scroll on Clients, Work, Process and Systems, ne
   });
   await expect.poll(() => pseudoOpacity(page, '#client-knfrm')).toBe('1');
 });
+
+test('hovering a work frame drifts its image at most 6px, and never while building', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => sessionStorage.setItem('fh-built', '1'));
+  await page.goto('./');
+  const board = page.locator('#work .w-a a.board');
+  await board.scrollIntoViewIfNeeded();
+  const box = (await board.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width - 4, box.y + 4, { steps: 6 });
+
+  const shift = (): Promise<number[]> =>
+    board.evaluate((el) => [
+      parseFloat(el.style.getPropertyValue('--px') || '0'),
+      parseFloat(el.style.getPropertyValue('--py') || '0'),
+    ]);
+  await expect.poll(async () => (await shift())[0]).toBeLessThan(-3);
+  const [px, py] = await shift();
+  expect(Math.abs(px)).toBeLessThanOrEqual(6);
+  expect(Math.abs(py)).toBeLessThanOrEqual(6);
+  expect(py).toBeGreaterThan(0);
+
+  // Leaving the frame lets it settle back.
+  await page.mouse.move(2, 400, { steps: 4 });
+  await expect.poll(async () => (await shift()).join(',')).toBe('0,0');
+
+  // While the page builds, the image holds still.
+  await page.evaluate(() => document.documentElement.classList.add('building'));
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + 6, box.y + 6, { steps: 4 });
+  expect((await shift()).join(',')).toBe('0,0');
+});
+
+test('the idle cursor is soft and holds still while the visitor moves their pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => sessionStorage.setItem('fh-built', '1'));
+  await page.goto('./');
+  const fatma = page.locator('#cursors .cur.idle');
+  await expect(fatma).toHaveCount(1);
+  expect(await fatma.locator('svg').evaluate((el) => getComputedStyle(el).opacity)).toBe('0.78');
+
+  await page.waitForTimeout(2200); // its first drift settles
+  const at = (): Promise<string> => fatma.evaluate((el) => el.style.transform);
+  await page.mouse.move(600, 400);
+  const before = await at();
+  for (let i = 0; i < 14; i++) {
+    await page.mouse.move(600 + (i % 2) * 40, 400 + i * 5);
+    await page.waitForTimeout(300);
+  }
+  expect(await at()).toBe(before);
+});
