@@ -1,4 +1,9 @@
 ---
+interface Props {
+  showBuild?: boolean;
+}
+
+const { showBuild = true } = Astro.props;
 ---
 
 <div class="ruler x" aria-hidden="true"><i class="band"></i></div>
@@ -12,29 +17,47 @@
 <div class="pad" aria-hidden="true"></div>
 <div class="pad" aria-hidden="true"></div>
 
-<aside class="log" aria-hidden="true">
-  <header>
-    <span>Build log</span>
-    <span id="logcount"></span>
-  </header>
-  <ol id="logrows"></ol>
-</aside>
+{
+  showBuild && (
+    <aside class="log" aria-hidden="true">
+      <header>
+        <span>Build log</span>
+        <span id="logcount" />
+      </header>
+      <ol id="logrows" />
+    </aside>
+  )
+}
 
 <div class="dock" role="toolbar" aria-label="Page controls">
-  <div class="build">
-    <span class="dots" id="dots"></span>
-    <span class="count" id="count"></span>
-    <span class="prog"><i id="prog"></i></span>
-  </div>
-  <button type="button" class="btn" id="skip">Skip</button>
-  <button type="button" class="btn" id="replay" hidden>Replay</button>
-  <button type="button" class="btn" id="tourbtn" aria-pressed="false">Tour</button>
-  <span class="sep s2" aria-hidden="true"></span>
+  {
+    showBuild && (
+      <>
+        <div class="build">
+          <span class="dots" id="dots" />
+          <span class="count" id="count" />
+          <span class="prog">
+            <i id="prog" />
+          </span>
+        </div>
+        <button type="button" class="btn" id="skip">
+          Skip
+        </button>
+        <button type="button" class="btn" id="replay" hidden>
+          Replay
+        </button>
+        <button type="button" class="btn" id="tourbtn" aria-pressed="false">
+          Tour
+        </button>
+        <span class="sep s2" aria-hidden="true" />
+      </>
+    )
+  }
   <div class="seg" role="group" aria-label="View mode">
     <button type="button" id="m-prev" aria-pressed="true">Preview</button>
     <button type="button" id="m-des" aria-pressed="false">Design</button>
   </div>
-  <span class="sep" aria-hidden="true"></span>
+  <span class:list={['sep', !showBuild && 's2']} aria-hidden="true"></span>
   <button type="button" class="icon" id="theme" aria-label="Toggle dark mode">
     <svg
       class="moon"

@@ -1,7 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Board from '../../components/canvas/Board.astro';
+import Dock from '../../components/canvas/Dock.astro';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
+import { withBase } from '../../lib/url';
+import '../../styles/canvas.css';
 
 export async function getStaticPaths() {
   const allProjects = await getCollection('projects');
@@ -18,10 +23,181 @@ export async function getStaticPaths() {
   }));
 }
 
-const { project } = Astro.props;
+const { project, nextProject } = Astro.props;
 const { data } = project;
+const { Content } = await render(project);
+
+const hasOverview = Boolean(project.body && project.body.trim().length > 0);
+const hasProblem = Boolean(data.problem && data.problem.trim().length > 0);
+const hasProcess = Boolean(data.process && data.process.length > 0);
+const hasScreens = data.screens.length > 0;
+const hasLearned = Boolean(data.learned && data.learned.trim().length > 0);
+
+const nextScreen = nextProject.data.screens[nextProject.data.homeScreen ?? 0];
 ---
 
 <Base title={`${data.title} — ${site.name}`} description={data.summary}>
-  <h1>{data.title}</h1>
+  <article class="case-page">
+    <header>
+      <Board tag={`Case study / ${data.title}`} class="case-title">
+        <h1>{data.title}</h1>
+        <p class="case-summary">{data.summary}</p>
+        <dl class="case-meta">
+          <div>
+            <dt>Role</dt>
+            <dd>{data.role}</dd>
+          </div>
+          <div>
+            <dt>Format</dt>
+            <dd>
+              {data.kind ? `${data.kind}, ` : ''}
+              {data.team ? 'Team' : 'Solo'}
+            </dd>
+          </div>
+          {
+            data.year && (
+              <div>
+                <dt>Year</dt>
+                <dd>{data.year}</dd>
+              </div>
+            )
+          }
+          {
+            data.context && (
+              <div>
+                <dt>Context</dt>
+                <dd>{data.context}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Tools</dt>
+            <dd>{data.tools.join(', ')}</dd>
+          </div>
+        </dl>
+        <div class="case-actions">
+          <a class="ul" href={data.behanceUrl} target="_blank" rel="noopener noreferrer">
+            View on Behance ↗
+          </a>
+          <a class="ul mute" href={withBase('/#work')}>← All work</a>
+        </div>
+      </Board>
+    </header>
+
+    {
+      hasOverview && (
+        <section aria-labelledby="case-overview">
+          <Board tag="Overview" class="case-text">
+            <h2 id="case-overview">Overview</h2>
+            <div class="case-body">
+              <Content />
+            </div>
+          </Board>
+        </section>
+      )
+    }
+
+    {
+      hasProblem && (
+        <section aria-labelledby="case-problem">
+          <Board tag="Problem" class="case-text">
+            <h2 id="case-problem">Problem</h2>
+            <div class="case-body">
+              <p>{data.problem}</p>
+            </div>
+          </Board>
+        </section>
+      )
+    }
+
+    {
+      hasProcess && (
+        <section aria-labelledby="case-process">
+          <Board tag="Process" class="case-text">
+            <h2 id="case-process">Process</h2>
+            <ol class="case-list">
+              {data.process!.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          </Board>
+        </section>
+      )
+    }
+
+    {
+      hasScreens && (
+        <section aria-labelledby="case-screens">
+          <h2 id="case-screens" class="vh">
+            Screens
+          </h2>
+          <div class="case-gallery">
+            {data.screens.map((screen, index) => (
+              <figure class="case-screen">
+                <Board
+                  tag={index === 0 ? 'Screens' : `Screens / ${String(index + 1).padStart(2, '0')}`}
+                  media
+                >
+                  <Image
+                    src={screen.src}
+                    alt={screen.alt}
+                    widths={[480, 960, 1440]}
+                    sizes="(max-width: 900px) 100vw, 1120px"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                </Board>
+                {screen.caption && <figcaption>{screen.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      hasLearned && (
+        <section aria-labelledby="case-learned">
+          <Board tag="What she learned" class="case-text">
+            <h2 id="case-learned">What she learned</h2>
+            <div class="case-body">
+              <p>{data.learned}</p>
+            </div>
+          </Board>
+        </section>
+      )
+    }
+
+    <nav aria-label="Next project">
+      <Board
+        tag="Next project"
+        href={withBase(`/work/${nextProject.data.slug}/`)}
+        class="case-next-board"
+      >
+        <div class="case-next-grid">
+          <div class="case-next-copy">
+            <span class="mute case-next-kicker">
+              {nextProject.data.kind}
+              {nextProject.data.team ? ', team' : ', solo'}
+            </span>
+            <strong class="case-next-title">{nextProject.data.title}</strong>
+            <p class="mute">{nextProject.data.summary}</p>
+          </div>
+          {
+            nextScreen && (
+              <div class="case-next-thumb">
+                <Image
+                  src={nextScreen.src}
+                  alt={nextScreen.alt}
+                  widths={[360, 640]}
+                  sizes="(max-width: 900px) 100vw, 280px"
+                  loading="lazy"
+                />
+              </div>
+            )
+          }
+        </div>
+      </Board>
+    </nav>
+  </article>
+  <Dock showBuild={false} />
 </Base>
