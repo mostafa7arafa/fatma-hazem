@@ -233,3 +233,104 @@ test('text boxes keep a complete outline around the typed text', async ({ page }
   expect(checked).toBeGreaterThan(0);
   expect(contained).toBeGreaterThan(0);
 });
+
+interface AlignSample {
+  host: string;
+  text: string;
+  align: 'left' | 'right';
+  typed: number;
+  real: number;
+}
+
+test('typed text starts exactly where the real text lands', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./?speed=1&build=force');
+
+  const result = await page.evaluate(
+    () =>
+      new Promise<{ samples: AlignSample[]; state: string | undefined }>((resolve) => {
+        const samples: AlignSample[] = [];
+        const describe = (el: Element): string => {
+          const parts: string[] = [];
+          for (let e: Element | null = el; e && e.tagName !== 'MAIN' && parts.length < 3; e = e.parentElement) {
+            const cls = Array.from(e.classList).filter((c) => !['sk', 'on', 'layered'].includes(c));
+            parts.unshift(e.tagName.toLowerCase() + (cls.length ? `.${cls.join('.')}` : ''));
+          }
+          return parts.join(' > ');
+        };
+        // Rects of the first rendered line of some text nodes.
+        const firstLine = (nodes: Text[]): DOMRect[] => {
+          const live = nodes.filter((n) => n.data.trim().length > 0);
+          if (!live.length) return [];
+          const first = live[0];
+          const last = live[live.length - 1];
+          const range = document.createRange();
+          range.setStart(first, first.data.length - first.data.trimStart().length);
+          range.setEnd(last, last.data.trimEnd().length);
+          const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+          if (!rects.length) return [];
+          const top = rects[0];
+          return rects.filter((r) => r.top < top.bottom - 1 && r.bottom > top.top + 1);
+        };
+        const textIn = (root: Element, skipLayer: boolean): Text[] => {
+          const out: Text[] = [];
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: (n) =>
+              skipLayer && n.parentElement?.closest('.layer')
+                ? NodeFilter.FILTER_REJECT
+                : NodeFilter.FILTER_ACCEPT,
+          });
+          while (walker.nextNode()) out.push(walker.currentNode as Text);
+          return out;
+        };
+
+        const sample = (): void => {
+          document.querySelectorAll<HTMLElement>('main .layer').forEach((layer) => {
+            const host = layer.parentElement;
+            if (!host) return;
+            const typedLine = firstLine(textIn(layer, false));
+            const realLine = firstLine(textIn(host, true));
+            if (!typedLine.length || !realLine.length) return;
+            const ta = getComputedStyle(host).textAlign;
+            const align = ta === 'right' || ta === 'end' ? 'right' : 'left';
+            samples.push({
+              host: describe(host),
+              text: (host.textContent ?? '').trim().slice(0, 30),
+              align,
+              typed:
+                align === 'left'
+                  ? Math.min(...typedLine.map((r) => r.left))
+                  : Math.max(...typedLine.map((r) => r.right)),
+              real:
+                align === 'left'
+                  ? Math.min(...realLine.map((r) => r.left))
+                  : Math.max(...realLine.map((r) => r.right)),
+            });
+          });
+        };
+
+        const started = performance.now();
+        const timer = window.setInterval(() => {
+          sample();
+          const state = (window as CanvasWindow).__canvas?.state;
+          if (state === 'done' || performance.now() - started > 150_000) {
+            window.clearInterval(timer);
+            resolve({ samples, state });
+          }
+        }, 45);
+      }),
+  );
+
+  expect(result.state).toBe('done');
+  const off = result.samples.filter((s) => Math.abs(s.typed - s.real) > 2);
+  expect(off, 'typed overlays that start away from the real text').toEqual([]);
+
+  // The sampler must actually have seen the element types that used to jump.
+  const seen = new Set(result.samples.map((s) => s.host));
+  const hosts = Array.from(seen).join('\n');
+  for (const needle of ['figcaption > b', 'figcaption > span', 'figcaption > p', 'li > span', 'span.tag']) {
+    expect(hosts, `sampled a ${needle} overlay`).toContain(needle);
+  }
+  expect(result.samples.some((s) => s.align === 'right')).toBe(true);
+});

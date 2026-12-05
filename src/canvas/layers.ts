@@ -3,7 +3,7 @@ import { speedFactor } from './ease';
 import { styleName } from './gate';
 
 interface ActiveLayer {
-  layer: HTMLSpanElement;
+  layer: HTMLElement;
   restore: () => void;
 }
 
@@ -276,8 +276,17 @@ export async function typeLayer(
   const isInlineHost =
     cs.display === 'inline' || (el.matches('a:not(.big), span') && rect.height <= lineH * 1.6);
 
-  const layer = document.createElement('span');
-  layer.className = isInlineHost ? 'layer notr raw typing nowrap' : 'layer notr raw typing';
+  // A custom element, not a <span>: page rules such as `.work figcaption span`
+  // (text-align: right) or `.now li span:last-child` would otherwise match the
+  // overlay itself and type the text somewhere other than where it lands.
+  const layer = document.createElement('fh-layer');
+  // Right-aligned one-line labels grow leftwards from their right edge: the raw
+  // type is wider than the final label, and would otherwise spill to the right.
+  const alignEnd =
+    cs.textAlign === 'right' || (cs.textAlign === 'end' && cs.direction === 'ltr');
+  layer.className = isInlineHost
+    ? `layer notr raw typing nowrap${alignEnd ? ' end' : ''}`
+    : 'layer notr raw typing';
   layer.setAttribute('aria-hidden', 'true');
   layer.style.color = targetColor;
 
