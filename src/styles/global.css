@@ -112,6 +112,7 @@ button {
 
 .bar .file {
   display: flex;
+  white-space: nowrap;
   gap: 8px;
   align-items: center;
 }
@@ -135,6 +136,7 @@ button {
 }
 
 .share {
+  white-space: nowrap;
   background: var(--brand);
   color: #fff;
   font-weight: 550;
@@ -169,6 +171,13 @@ main {
 
 @media (max-width: 900px) {
   .bar nav {
+    display: none;
+  }
+}
+
+/* Smallest phones: the name and the call to action each stay on one line. */
+@media (max-width: 359px) {
+  .bar .file .mute {
     display: none;
   }
 }

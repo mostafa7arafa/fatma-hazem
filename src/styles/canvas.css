@@ -927,7 +927,12 @@ html.building .lofi.contact .face {
 
 .contact .row div {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+
+.contact .row a {
+  white-space: nowrap;
 }
 
 .contact .ul {
@@ -1617,5 +1622,81 @@ html.js .dock {
 
   .dock .prog {
     display: none;
+  }
+
+  /* Phones and tablets: the page flows; no desktop-height boards or gaps. */
+  .sec {
+    padding-top: clamp(64px, 12vw, 104px);
+  }
+
+  .cap {
+    margin-bottom: 40px;
+  }
+
+  .hero {
+    min-height: 0;
+    padding-top: 48px;
+    padding-bottom: 0;
+  }
+
+  .intro .face {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+
+  .contact {
+    padding-top: clamp(72px, 14vw, 120px);
+  }
+
+  /* The dock fits with margins and keeps 40px touch targets. */
+  .dock {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .dock .build {
+    gap: 8px;
+  }
+
+  .dock .count {
+    min-width: 0;
+  }
+
+  .dock .btn,
+  .dock .icon {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Small phones: the client's one-liner drops under its name, so a wide
+   logo never pushes the name into it. */
+@media (max-width: 480px) {
+  .cl figcaption {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .cl figcaption .short {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .dock .dots,
+  .dock .count .w {
+    display: none;
+  }
+
+  .dock .build {
+    padding: 0 6px;
+  }
+
+  #skip,
+  #replay {
+    min-width: 58px;
   }
 }

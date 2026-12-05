@@ -160,7 +160,7 @@ function tick(n = 1): void {
   done = Math.min(total, done + n);
   const count = document.getElementById('count');
   if (count) {
-    count.innerHTML = `Built <b>${done}</b> / ${total} layers`;
+    count.innerHTML = `<span class="w">Built </span><b>${done}</b> / ${total}<span class="w"> layers</span>`;
   }
   const prog = document.getElementById('prog');
   if (prog) {
