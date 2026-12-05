@@ -105,7 +105,7 @@ The portfolio is a calm, Figma-like design canvas. Every section sits inside cri
 
 **Key Characteristics:**
 - Light-first canvas (`#ECEDF0` dot grid, `#FFFFFF` artboards) with a full dark theme (`#131418` canvas, `#1C1E23` text boards) that preserves light image plates (`#F1F2F4`) so white-background project mockups stay legible.
-- Single brand accent: ultramarine `#3346F0` (`#8392FF` in dark theme) for selections, handles, dimension pills, primary CTA, prototype arrows, and the Contact board.
+- Fatma's own colour is ultramarine `#3346F0` (`#8392FF` in dark theme): primary CTA, the Contact board, her cursor, prototype arrows, and any selection that belongs to the canvas rather than to a project. Each project and 34ML client carries one more colour of its own, sampled from its own imagery (see Project Colour).
 - Single typeface: self-hosted `Geist Variable` (`@fontsource-variable/geist`), with intentional `Times New Roman 16px` used only for the raw unstyled layer during live typing.
 - Zero layout shift during the build: real text remains in the DOM and accessibility tree at its final geometry while an `aria-hidden` overlay animates on top.
 - Desktop-only inspection tools: rulers, build log, and Design mode inspector (`>= 901px`).
@@ -149,6 +149,41 @@ Tokens are defined in `src/styles/tokens.css`. Theme resolution follows `localSt
 - `--bar`: `rgba(28, 30, 35, 0.86)` — translucent file bar, dock, and build log.
 - `--shadow`: `0 1px 2px rgba(0, 0, 0, 0.4)` — subtle artboard shadow.
 
+### Project Colour (`src/lib/accent.ts`)
+Every project carries one accent taken from its **own** imagery: `accent` (light theme) and an optional `accentDark` in project frontmatter (`src/content.config.ts`) and on each `site.experience` item (`src/data/site.ts`). Values were sampled with `sharp` from the covers and screens (saturated-pixel histograms) and, for 34ML clients, from the client's own logo or cover. Light values are deepened only as far as the 3:1 UI floor needs; the hue stays the image's.
+
+`accentStyle()` turns the pair into inline custom properties and **enforces contrast at build time**: `--p` (UI: outlines, handles, pill fill, marker dot; ≥ 3:1 on canvas, board and tinted case canvas), `--p-ink` (text: type labels, links, step numbers; ≥ 4.5:1 on all of those), `--p-on` (pill label, ≥ 4.5:1 on `--p`). `.has-p` picks the light or dark trio by theme. `tests/unit/accent.test.ts` re-checks every project and client in both themes, plus `--ink` and `--mute` on each tinted case canvas.
+
+| Project | accent (light) | accentDark | Sampled from |
+|---|---|---|---|
+| Ser El Sanaa | `#B36125` | `#E0905A` | terracotta "Ser Elsanaa" wordmark on the cover |
+| TAXICO | `#5E8C1E` | `#9BC94D` | lime of the cover, splash and user-flow screens (`#93BF49`), deepened for light |
+| Eduplex (Educational Dashboard) | `#3A3557` | `#C9DD7F` | the dashboard's deep-ink sidebar (light) and its lime highlight (dark) |
+| Resrvo | `#18797E` | `#5CC2C3` | teal of the cover and the dark-teal booking screens |
+| Book Store | `#7B55C7` | `#B49BDD` | lavender cover field (`#B49BDD`), deepened for light |
+| E-learning Website | `#1C9A61` | `#3CD490` | green UI tiles on the cover |
+| Ramadan Habit Tracker | `#8F8420` | `#E2D43A` | lantern gold-yellow |
+| Real Estate Landing Page | `#A15B4F` | `#D48A7D` | brick roof mark |
+| Header UI Design | `#B4731A` | `#E0A23A` | saffron of the food photography |
+| Logo & Flat Character | `#94712A` | `#C9A24F` | gold monogram on black |
+| Social Media Posts | `#1F7FAE` | `#5EB7E2` | sky-blue post backgrounds |
+| Premium Card | `#957D2E` | `#D2BD72` | gold card on the website and app covers |
+| Knfrm | `#55BF14` (UI `#459B10` in light) | — | logo green (`knfrm.svg`) |
+| Lugmety | `#D0AD6B` (UI `#A08552` in light) | — | gold wordmark on dark |
+| Argaam | `#F38020` (UI `#D16E1C` in light) | — | logo orange chip |
+| 34ML Careers | `#3B3C47` | `#C0C0BF` | the cover's charcoal-and-grey (34ML's own monochrome) |
+
+**Where project colour appears**
+- Home: a board's hover/focus selection outline, corner handles and "Open case study"/"Open site" pill; the 6px marker dot before every frame label; the item's type label (`.work figcaption span`, `.cl .short`). Selected work items also get a 7% wash of their colour behind the whole item while hovered, focused or being drawn (opacity cross-fade only).
+- Case pages (`html.has-p`): the canvas is `color-mix(in srgb, --p 8%, #F9F9FB)` in light and `color-mix(--p 10%, #131418)` in dark; the title artboard has a 3px inset top band in `--p`; the frame-label dot; links, focus rings and process step numbers use the project colour. The "Next project" board previews the next project's colour.
+
+**Rules**
+- One project, one colour. Never mix two project colours on one board; never use a project colour for body text (only labels, links, numbers).
+- Fatma's ultramarine is never replaced: file bar "Get in touch", skip link, Contact board, cursors, Process arrows, Design-mode inspector.
+- Colour changes are instant or cross-fade through opacity layers; nothing animates `color` or `background-color` for this system.
+- A new project needs an `accent` sampled from its own imagery; the unit test fails if one is missing or misses AA.
+- No extra brand colour for Fatma (e.g. a paper tint on About): with eleven project colours on the page, ultramarine on neutral grey is what keeps her own boards recognisably hers.
+
 ### Cursor Palette (`src/canvas/cursors.ts`)
 Cursor colours are reserved strictly for live cursors, their name tags, style/file chips, dock indicator dots, and build-log badges:
 - **Fatma**: `#3346F0` (ink `#fff`) — writes headlines, captions, and copy.
@@ -190,9 +225,9 @@ Cursor colours are reserved strictly for live cursors, their name tags, style/fi
 
 ### Artboard (`src/components/canvas/Board.astro`)
 - Renders an `<a>` (when `href` is provided) or `<div>` with `.board` (plus `.media` for image boards).
-- **Frame tag (`.tag`)**: positioned `7px` above top-left; turns `--accent` on hover, focus-visible, or `.drawing`.
+- **Frame tag (`.tag`)**: positioned `7px` above top-left, led by a 6px `--p` dot on project boards; turns `--accent` (`--p-ink` on project boards) on hover, focus-visible, or `.drawing`.
 - **Face (`.face`)**: crisp sharp-cornered surface (`--board` or `--plate`) with `var(--shadow)` and `overflow: hidden`.
-- **Selection & Handles (`.sel`)**: `1.5px solid var(--accent)` inset `-1px` with four `8×8px` square corner handles (`<i>` filled with `--board` and stroked `1.5px solid var(--accent)`). Shown on link hover/focus-visible and while `.drawing`.
+- **Selection & Handles (`.sel`)**: `1.5px solid var(--accent)` (the project's `--p` inside `.has-p`) inset `-1px` with four `8×8px` square corner handles (`<i>` filled with `--board` and stroked `1.5px solid var(--accent)`). Shown on link hover/focus-visible and while `.drawing`.
 - **Dimension / Action Pill (`.dim`)**: centered `8px` below the frame in `--accent`, showing `"Open case study"` on internal links or live `W × H` while being drawn.
 
 ### File Bar (`.bar` in `src/layouts/Base.astro`)
