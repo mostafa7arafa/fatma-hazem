@@ -94,6 +94,11 @@
 }
 
 /* ---------- artboards ---------- */
+:root {
+  /* Vertical room a frame label needs above its board. */
+  --tag-room: 36px;
+}
+
 .board {
   position: relative;
   display: block;
@@ -103,9 +108,14 @@
   position: absolute;
   left: 0;
   bottom: calc(100% + 7px);
+  max-width: 100%;
   font-size: 12px;
   color: var(--mute);
   white-space: nowrap;
+  /* A label never runs past its board into the neighbour's: it ends in an
+     ellipsis (the full text stays in the DOM for screen readers). */
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.15s, opacity 0.3s;
 }
 
@@ -1557,6 +1567,14 @@ html.js .dock {
 
   .more {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Wrapped grids: each row gap must clear the frame label that sits above
+     the board below it (7px offset + ~15px label + ~12px breathing room). */
+  .hero,
+  .flow,
+  .more {
+    row-gap: var(--tag-room);
   }
 
   .sys > *,
